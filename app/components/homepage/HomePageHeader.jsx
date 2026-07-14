@@ -1,18 +1,10 @@
-import Image from 'next/image'
 import { Link } from 'react-scroll'
+import Logo from '../utils/Logo'
 
 function HomePageHeader() {
   return (
     <header className="sticky top-0 z-50 flex w-full items-center justify-between border-b border-line bg-ink/95 px-4 py-3 backdrop-blur md:px-10">
-      <Image
-        className="h-10 w-auto object-contain md:h-12"
-        src="https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png"
-        width={220}
-        quality={100}
-        height={60}
-        priority
-        alt="dakiyBuilds logo"
-      />
+      <Logo tone="light" />
 
       <Link
         to="login-signup"

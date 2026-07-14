@@ -4,7 +4,7 @@ import ListItemText from '@mui/material/ListItemText'
 import DashboardIcon from '@mui/icons-material/Dashboard'
 import Divider from '@mui/material/Divider'
 import PeopleIcon from '@mui/icons-material/People'
-import Image from 'next/image'
+import Logo from '../utils/Logo'
 import Link from 'next/link'
 import {
   BusinessCenterRounded,
@@ -139,15 +139,9 @@ export const SecondaryListItems = () => {
   const { projects } = useContext(DakiyStore)
   return (
     <>
-      <Image
-        className="h-20 bg-base-200 object-cover"
-        src="https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png"
-        width={200}
-        quality={100}
-        height={70}
-        loading="lazy"
-        alt="logo"
-      />
+      <div className="flex h-20 items-center bg-base-200 px-4">
+        <Logo tone="dark" />
+      </div>
       <Link href="/add-job">
         <ListItemButton>
           <ListItemIcon>

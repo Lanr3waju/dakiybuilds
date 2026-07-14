@@ -1,5 +1,5 @@
-import Image from 'next/image'
 import Link from 'next/link'
+import Logo from '../utils/Logo'
 import {
   LinkedIn,
   MailSharp,
@@ -12,15 +12,7 @@ const HomePageFooter = () => (
   <footer className="border-t border-line bg-ink px-4 py-10 md:px-12">
     <div className="grid grid-cols-1 divide-y divide-line border border-line md:grid-cols-4 md:divide-x md:divide-y-0">
       <div className="p-5">
-        <Image
-          className="h-10 w-auto object-contain"
-          src="https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png"
-          width={220}
-          quality={100}
-          height={60}
-          loading="lazy"
-          alt="dakiyBuilds logo"
-        />
+        <Logo tone="light" />
         <p className="mt-3 font-Mono text-[10px] uppercase tracking-widest text-steel">
           Product
         </p>
