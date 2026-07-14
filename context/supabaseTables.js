@@ -26,7 +26,7 @@ const fetchUserAndOrganization = async () => {
 }
 
 export const updateAppTheme = async (selectedTheme) => {
-  const { organizations } = await fetchUserAndOrganization()
+  const { organizations } = (await fetchUserAndOrganization()) || {}
   if (!organizations) return;
 
   const { error } = await supabase
@@ -38,12 +38,12 @@ export const updateAppTheme = async (selectedTheme) => {
 }
 
 export const getAppTheme = async () => {
-  const { organizations } = await fetchUserAndOrganization()
+  const { organizations } = (await fetchUserAndOrganization()) || {}
   return organizations ? organizations.theme : null
 }
 
 export const getProjects = async () => {
-  const { organizations } = await fetchUserAndOrganization()
+  const { organizations } = (await fetchUserAndOrganization()) || {}
   if (!organizations) return [];
 
   const { data: projects, error } = await supabase
@@ -72,7 +72,7 @@ export const insertProjectPlusTable = async (projectData, { id }) => {
 }
 
 export const updateCurrentProject = async (currentProjectId) => {
-  const { organizations } = await fetchUserAndOrganization()
+  const { organizations } = (await fetchUserAndOrganization()) || {}
   if (!organizations) return;
 
   const { error } = await supabase
@@ -84,6 +84,6 @@ export const updateCurrentProject = async (currentProjectId) => {
 }
 
 export const fetchCurrentProjectId = async () => {
-  const { organizations } = await fetchUserAndOrganization()
+  const { organizations } = (await fetchUserAndOrganization()) || {}
   return organizations ? organizations.current_project : null
 }
