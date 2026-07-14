@@ -16,11 +16,11 @@ function GetStartedSection() {
             Get started
           </p>
           <h2 className="mt-2 font-Shoulders text-3xl font-black uppercase leading-tight text-concrete md:text-4xl">
-            Your first project, free
+            Start your 14-day free trial
           </h2>
           <p className="mt-4 max-w-md font-Plex text-base leading-relaxed text-steel">
-            No card required, no sales call. Create an account and add your
-            first job in under five minutes.
+            No card required. Create an account and add your first job in
+            under five minutes. $29.99/month after your trial ends.
           </p>
         </ScrollRevealComponent>
         <ScrollRevealComponent>

@@ -1,6 +1,7 @@
 import ScrollRevealComponent from './ScrollRevealComponent'
 import {
   AirSharp,
+  AutoAwesomeSharp,
   EngineeringSharp,
   PriceCheck,
   ShieldSharp,
@@ -10,8 +11,13 @@ import {
 const items = [
   {
     icon: EngineeringSharp,
-    title: 'Built by people who run sites',
-    body: 'dakiyBuilds is shaped around real construction workflows, not a generic project tool with construction labels stuck on.',
+    title: 'Built for every trade on site',
+    body: 'General contractors, electricians, plumbers, HVAC, masons, roofers: dakiyBuilds fits how each trade actually runs a project, not just the main build.',
+  },
+  {
+    icon: AutoAwesomeSharp,
+    title: 'AI daily summaries',
+    body: 'Each evening, dakiyBuilds turns the day\u2019s logs, spend, and progress into a short written summary, so nothing gets lost between site visits.',
   },
   {
     icon: AirSharp,
@@ -20,8 +26,8 @@ const items = [
   },
   {
     icon: PriceCheck,
-    title: 'A real free tier',
-    body: 'Document storage, team management, scheduling, and basic budget tracking, at no cost, for as long as you need it.',
+    title: 'Straightforward pricing',
+    body: 'One plan, $29.99 a month, everything included: unlimited projects, budgets, logs, team management, and document storage.',
   },
   {
     icon: ShieldSharp,

@@ -22,7 +22,7 @@ function HomePageHeader() {
         duration={1000}
         className="cursor-pointer rounded-sm border border-safety px-4 py-2 font-Mono text-xs uppercase tracking-widest text-safety transition-colors hover:bg-safety hover:text-ink md:px-6 md:py-2.5"
       >
-        Log in / Start free
+        Log in / Start trial
       </Link>
     </header>
   )
