@@ -10,16 +10,16 @@ export default function InputField({
   return (
     <>
       <input
-        className={` ${
-          isError && 'input-error'
-          } input input-bordered input-success mt-3 w-full font-Roboto focus:border-none focus:ring-0`}
+        className={`w-full rounded-sm border bg-ink px-4 py-3 font-Plex text-concrete placeholder:text-steel focus:border-chalk focus:outline-none focus:ring-0 ${
+          isError ? 'border-red-400' : 'border-line'
+        } mt-3`}
         name={name}
         type={type}
         value={value}
         onChange={onChange}
         placeholder={placeholder}
       />
-      <p className="mb-3 mt-1 text-sm font-semibold text-error">
+      <p className="mb-1 mt-1 font-Mono text-xs text-red-400">
         {isError ? errorMessage : ' '}
       </p>
     </>

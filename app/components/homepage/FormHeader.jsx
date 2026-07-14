@@ -10,15 +10,13 @@ export default function FormHeader({ createAccount, setCreateAccount, setFormDat
     setFormData(initialformData)
   }
   return (
-    <h2 className="font-Poppins text-lg font-semibold text-base-content/70">
-      {createAccount
-        ? 'Already have an account? '
-        : 'Login to access your projects, or '}
+    <h2 className="font-Plex text-sm text-steel">
+      {createAccount ? 'Already have an account? ' : 'New here? '}
       <button
-        className="link link-secondary"
+        className="font-Mono text-chalk underline underline-offset-4"
         onClick={handleLoginOrSignupForm}
       >
-        {createAccount ? 'click to login' : 'click to sign up:'}
+        {createAccount ? 'Log in instead' : 'Create an account'}
       </button>
     </h2>
   )

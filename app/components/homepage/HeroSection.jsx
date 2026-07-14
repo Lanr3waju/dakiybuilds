@@ -1,34 +1,56 @@
 import { ArrowForwardRounded } from '@mui/icons-material'
-import Carousel from './Carousel'
+import LiveBlueprint from './LiveBlueprint'
 import { Link } from 'react-scroll'
 
 function HeroSection() {
   return (
-    <section className="flex flex-col justify-center bg-gradient-to-b from-base-100 to-base-200 px-4 py-10 text-left md:flex-row md:px-2 md:py-16">
-      <Carousel />
-      <section className="md:mx-4 md:max-w-2xl md:text-left">
-        <h2 className="font-Poppins text-2xl font-bold text-success/70 md:text-2xl md:font-extrabold">
-          Construction Management Made Easy
-        </h2>
-        <h1 className="max-w-[600px] font-Poppins text-3xl font-extrabold leading-10 tracking-wider text-base-content/80 md:text-5xl md:leading-[65px]">
-          Ditch the paperwork, build smarter with{' '}
-          <span className="font-Fascinate text-secondary">dakiyBuilds</span>
-        </h1>
-        <p className="mx-auto py-4 font-Raleway text-xl font-normal leading-7 tracking-widest text-base-content/80  md:mx-0 md:max-w-[550px] md:py-2 md:font-light md:leading-8">
-          Join the revolution in construction management. Experience the future
-          of building projects with dakiyBuilds.
+    <section className="bg-blueprint-grid flex flex-col justify-center bg-ink px-4 py-14 text-left md:flex-row md:items-center md:px-10 md:py-24">
+      <section className="md:mx-4 md:max-w-xl md:text-left">
+        <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+          Construction operations, run live
         </p>
-        <Link
-          to="get-started"
-          spy={true}
-          smooth={true}
-          offset={0}
-          duration={1000}
-          className="btn btn-success mx-auto max-w-full !scroll-smooth px-9 text-white"
-        >
-          Get Started <ArrowForwardRounded />
-        </Link>
+        <h1 className="mt-3 max-w-[560px] font-Shoulders text-4xl font-black uppercase leading-[1.05] tracking-tight text-concrete md:text-6xl">
+          Run every site from one screen
+        </h1>
+        <p className="mx-auto mt-5 max-w-[520px] font-Plex text-lg font-normal leading-relaxed text-steel md:mx-0">
+          dakiyBuilds tracks budgets, crews, schedules, and site logs in real
+          time, so decisions get made from what&apos;s happening today, not a
+          two-week-old spreadsheet.
+        </p>
+
+        <div className="mt-7 flex flex-wrap items-center gap-4">
+          <Link
+            to="get-started"
+            spy={true}
+            smooth={true}
+            offset={0}
+            duration={1000}
+            className="flex cursor-pointer items-center gap-2 rounded-sm bg-safety px-7 py-3 font-Mono text-sm uppercase tracking-widest text-ink transition-transform hover:-translate-y-0.5"
+          >
+            Start building free <ArrowForwardRounded fontSize="small" />
+          </Link>
+          <Link
+            to="get-started"
+            spy={true}
+            smooth={true}
+            offset={0}
+            duration={1000}
+            className="cursor-pointer font-Mono text-sm uppercase tracking-widest text-chalk underline underline-offset-4"
+          >
+            See a live demo
+          </Link>
+        </div>
+
+        <div className="mt-10 flex flex-wrap gap-3 font-Mono text-[11px] uppercase tracking-widest text-steel">
+          <span className="rounded-sm border border-line px-3 py-1.5">Real-time site logs</span>
+          <span className="rounded-sm border border-line px-3 py-1.5">Live budget tracking</span>
+          <span className="rounded-sm border border-line px-3 py-1.5">Zero paper trail</span>
+        </div>
       </section>
+
+      <div className="mt-10 md:mt-0">
+        <LiveBlueprint />
+      </div>
     </section>
   )
 }

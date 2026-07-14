@@ -10,7 +10,7 @@ const HomeComponent = () => {
   return (
     <>
       <HomePageHeader />
-      <main className="text-center leading-loose">
+      <main>
         <HeroSection />
         <WPMSPromoSection />
         <DakiybuildsPromoSection />

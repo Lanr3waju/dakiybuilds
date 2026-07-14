@@ -7,71 +7,60 @@ import {
   SupportAgentSharp,
 } from '@mui/icons-material'
 
+const items = [
+  {
+    icon: EngineeringSharp,
+    title: 'Built by people who run sites',
+    body: 'dakiyBuilds is shaped around real construction workflows, not a generic project tool with construction labels stuck on.',
+  },
+  {
+    icon: AirSharp,
+    title: 'No training day required',
+    body: 'If you can use a phone, you can use dakiyBuilds. No IT department, no onboarding call, no manual to read first.',
+  },
+  {
+    icon: PriceCheck,
+    title: 'A real free tier',
+    body: 'Document storage, team management, scheduling, and basic budget tracking, at no cost, for as long as you need it.',
+  },
+  {
+    icon: ShieldSharp,
+    title: 'Built to keep pace',
+    body: 'The platform ships new modules and integrations on an ongoing basis, so it keeps working the way your business grows.',
+  },
+  {
+    icon: SupportAgentSharp,
+    title: 'Support that answers',
+    body: 'Reach a real person when something breaks or a workflow doesn\u2019t make sense. We\u2019d rather fix it than leave you guessing.',
+  },
+]
+
 function DakiybuildsPromoSection() {
   return (
-    <section className="border-t-4 border-b-base-300 bg-neutral-content px-4 py-12 md:px-12">
-      <h1 className="font-Poppins text-2xl font-bold md:text-3xl">
-        Why chose <span className="font-Fascinate">dakiyBuilds ? 🤨</span>
-      </h1>
+    <section className="bg-blueprint-grid bg-ink px-4 py-16 md:px-12 md:py-24">
+      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+        Sheet 02 — Why teams choose dakiyBuilds
+      </p>
+      <h2 className="mt-2 max-w-2xl font-Shoulders text-3xl font-black uppercase leading-tight text-concrete md:text-4xl">
+        Software that understands what a job site actually needs
+      </h2>
+
       <ScrollRevealComponent>
-        <ul className="mt-4 flex flex-wrap justify-center">
-          <li className="m-3 w-full p-7 md:w-5/12 ">
-            <ScrollRevealComponent>
-              <EngineeringSharp className="text-5xl" />
-              <h2 className="text-xl font-bold">
-                Built by the industry, for the industry:
-              </h2>
-              <p className="text-base-content/80">
-                {' '}
-                We understand your unique challenges and pain points.
-                Dakiybuilds is designed specifically for construction workflows.
+        <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {items.map(({ icon: Icon, title, body }) => (
+            <li
+              key={title}
+              className="rounded-sm border border-line bg-panel p-6 text-left"
+            >
+              <Icon className="text-safety" fontSize="large" />
+              <h3 className="mt-3 font-Plex text-lg font-semibold text-concrete">
+                {title}
+              </h3>
+              <p className="mt-2 font-Plex text-sm leading-relaxed text-steel">
+                {body}
               </p>
-            </ScrollRevealComponent>
-          </li>
-          <li className="m-3 w-full p-7 md:w-5/12 ">
-            <ScrollRevealComponent>
-              <AirSharp className="text-5xl" />
-              <h2 className="text-xl font-bold">
-                Simple to learn, powerful to use:
-              </h2>
-              <p className="text-base-content/80">
-                Get started quickly with our intuitive interface and
-                user-friendly features. No IT expertise needed.
-              </p>
-            </ScrollRevealComponent>
-          </li>
-          <li className="m-3 p-7 md:w-5/12">
-            <ScrollRevealComponent>
-              <PriceCheck className="text-5xl" />
-              <h2 className="text-xl font-bold">Provides a Free tier</h2>
-              <p className="text-base-content/80">
-                Access core features like document storage, team management,
-                scheduling, and basic budget tracking completely FREE
-              </p>
-            </ScrollRevealComponent>
-          </li>
-          <li className="m-3 w-full p-7 md:w-5/12 ">
-            <ScrollRevealComponent>
-              <ShieldSharp className="text-5xl" />
-              <h2 className="text-xl font-bold">Future proof your projects</h2>
-              <p className="text-base-content/80">
-                Get ready for the evolution! Dakiybuilds is constantly evolving,
-                with exciting AI-powered features and integrations coming soon.
-              </p>
-            </ScrollRevealComponent>
-          </li>
-          <li className="m-3 w-full p-7 md:w-5/12 ">
-            <ScrollRevealComponent>
-              <SupportAgentSharp className="text-5xl" />
-              <h2 className="text-xl font-bold">24/7 Customer Support</h2>
-              <p className="text-base-content/80">
-                We are here to help you every step of the way. Our support team
-                is available 24/7 to help you with any issues you may encounter.
-              </p>
-            </ScrollRevealComponent>
-          </li>
-          <li className="m-3 w-full rounded-lg p-7 md:w-5/12 ">
-          </li>
+            </li>
+          ))}
         </ul>
       </ScrollRevealComponent>
     </section>

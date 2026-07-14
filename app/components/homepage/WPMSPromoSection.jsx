@@ -8,77 +8,65 @@ import {
   UpdateSharp,
 } from '@mui/icons-material'
 
+const items = [
+  {
+    icon: UpdateSharp,
+    title: 'Everyone sees the same numbers',
+    body: 'A change one person makes shows up for everyone else instantly. No more working off a version someone forgot to send.',
+  },
+  {
+    icon: Diversity1Sharp,
+    title: 'Manage from anywhere',
+    body: 'Check budgets, logs, and schedules from the site, the office, or the road. No binder to carry, no file to hunt for.',
+  },
+  {
+    icon: HubSharp,
+    title: 'One place for every conversation',
+    body: 'Client updates, site notes, and payment records live in the same project, not scattered across calls and chats.',
+  },
+  {
+    icon: InsightsSharp,
+    title: 'Routine work runs itself',
+    body: 'Scheduling, progress tracking, and document filing happen automatically, so your time goes to decisions that need it.',
+  },
+  {
+    icon: EqualizerSharp,
+    title: 'See patterns before they cost you',
+    body: 'Spending and timeline data stay organized as you go, so overruns and delays show up early, not at handover.',
+  },
+  {
+    icon: ErrorOutlineSharp,
+    title: 'Fewer manual mistakes',
+    body: 'One shared system means less retyping numbers between spreadsheets, and fewer errors from doing it by hand.',
+  },
+]
+
 function WPMSPromoSection() {
   return (
-    <section className="border-t-4 border-base-300 px-4 py-12 md:px-12">
-      <h1 className="font-Poppins text-2xl font-bold md:text-3xl">
-        Why use a web-based management system ? 🤔
-      </h1>
+    <section className="bg-concrete px-4 py-16 md:px-12 md:py-24">
+      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-steel">
+        Sheet 01 — The case for going digital
+      </p>
+      <h2 className="mt-2 max-w-2xl font-Shoulders text-3xl font-black uppercase leading-tight text-ink md:text-4xl">
+        Your site already moved online. Your paperwork hasn&apos;t.
+      </h2>
+
       <ScrollRevealComponent>
-        <ul className="mt-4 flex flex-wrap justify-center">
-          <li className="m-3 w-full p-7 md:w-5/12 ">
-            <ScrollRevealComponent>
-              <UpdateSharp className="text-5xl" />
-              <h2 className="text-xl font-bold">Real-time updates: </h2>
-              <p className="text-base-content/80">
-                {' '}
-                Changes made by one user are instantly reflected for everyone,
-                ensuring everyone has the latest information and reducing the
-                risk of outdated data leading to errors.
+        <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+          {items.map(({ icon: Icon, title, body }) => (
+            <li
+              key={title}
+              className="rounded-sm border border-ink/10 bg-white/60 p-6 text-left"
+            >
+              <Icon className="text-safety" fontSize="large" />
+              <h3 className="mt-3 font-Plex text-lg font-semibold text-ink">
+                {title}
+              </h3>
+              <p className="mt-2 font-Plex text-sm leading-relaxed text-steel">
+                {body}
               </p>
-            </ScrollRevealComponent>
-          </li>
-          <li className="m-3 w-full p-7 md:w-5/12 ">
-            <ScrollRevealComponent>
-              <Diversity1Sharp className="text-5xl" />
-              <h2 className="text-xl font-bold">Remote Access</h2>
-              <p className="text-base-content/80">
-                Access your project from anywhere and at any time. No need to
-                carry around bulky files and documents.
-              </p>
-            </ScrollRevealComponent>
-          </li>
-          <li className="m-3 w-full p-7 md:w-5/12">
-            <ScrollRevealComponent>
-              <HubSharp className="text-5xl" />
-              <h2 className="text-xl font-bold">Centralized Communication</h2>
-              <p className="text-base-content/80">
-                Access your project from anywhere and at any time. No need to
-                carry around bulky files and documents.
-              </p>
-            </ScrollRevealComponent>
-          </li>
-          <li className="m-3 w-full p-7 md:w-5/12 ">
-            <ScrollRevealComponent>
-              <InsightsSharp className="text-5xl" />
-              <h2 className="text-xl font-bold">Automated Workflows</h2>
-              <p className="text-base-content/80">
-                Automate routine tasks like scheduling, progress tracking, and
-                document management, freeing up time for more strategic work.
-              </p>
-            </ScrollRevealComponent>
-          </li>
-          <li className="m-3 w-full p-7 md:w-5/12 ">
-            <ScrollRevealComponent>
-              <EqualizerSharp className="text-5xl" />
-              <h2 className="text-xl font-bold">Improved Data Analysis</h2>
-              <p className="text-base-content/80">
-                Data collected in the system can be easily analyzed to identify
-                trends, improve decision-making, and optimize project
-                performance.
-              </p>
-            </ScrollRevealComponent>
-          </li>
-          <li className="m-3 w-full p-7 md:w-5/12 ">
-            <ScrollRevealComponent>
-              <ErrorOutlineSharp className="text-5xl" />
-              <h2 className="text-xl font-bold">Reduced Errors</h2>
-              <p className="text-base-content/80">
-                Streamlined processes and centralized data minimize the risk of
-                errors caused by manual data entry and document management.
-              </p>
-            </ScrollRevealComponent>
-          </li>
+            </li>
+          ))}
         </ul>
       </ScrollRevealComponent>
     </section>

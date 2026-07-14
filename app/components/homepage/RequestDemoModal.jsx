@@ -5,14 +5,15 @@ function RequestDemoModal() {
   return (
     <dialog
       id="request_demo_modal"
-      className="modal modal-bottom rounded-lg bg-base-300/20 sm:modal-middle"
+      className="modal modal-bottom rounded-lg bg-ink/40 sm:modal-middle"
     >
-      <div className="modal-box">
+      <div className="modal-box border border-line bg-panel">
         <RequestDemoForm />
         <div className="modal-action">
           <form method="dialog">
-            {/* if there is a button in form, it will close the modal */}
-            <button className="btn">Close</button>
+            <button className="rounded-sm border border-line px-4 py-2 font-Mono text-xs uppercase tracking-widest text-steel">
+              Close
+            </button>
           </form>
         </div>
       </div>

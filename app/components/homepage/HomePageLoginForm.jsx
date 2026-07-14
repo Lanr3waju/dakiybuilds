@@ -98,11 +98,11 @@ function HomePageLoginForm() {
   return (
     <section
       id="login-signup"
-      className="mx-auto max-w-xl rounded-md bg-base-200/90 p-2 leading-loose text-base-content md:mx-0 md:w-3/6"
+      className="mx-auto max-w-xl rounded-sm border border-line bg-ink p-6 text-left leading-relaxed md:mx-0"
     >
-      <h1 className="font-Poppins text-lg font-semibold uppercase text-base-content">
-        {createAccount ? 'Create Account Form' : 'Login Form'}
-      </h1>
+      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+        {createAccount ? 'Create account' : 'Log in'}
+      </p>
       <HorizontalLine />
 
       <FormHeader
@@ -142,23 +142,21 @@ function HomePageLoginForm() {
             errorMessage={retypePassword}
           />
         )}
-        <div className="form-control">
-          <label className="label cursor-pointer">
-            <span className="label-text">Show Password</span>
-            <input onClick={togglePasswordVisibility} type="checkbox" className="checkbox-primary checkbox" />
-          </label>
-        </div>
+        <label className="mt-2 flex cursor-pointer items-center gap-2 font-Mono text-xs uppercase tracking-widest text-steel">
+          <input
+            onClick={togglePasswordVisibility}
+            type="checkbox"
+            className="h-4 w-4 accent-chalk"
+          />
+          Show password
+        </label>
 
         {!createAccount ? (
           <button
             disabled={email !== '' || password !== '' || isLoading}
-            className="btn btn-neutral btn-active mt-5 disabled:btn-disabled"
+            className="mt-6 rounded-sm bg-safety px-6 py-3 font-Mono text-sm uppercase tracking-widest text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isLoading ? (
-              <span className="loading loading-dots loading-lg"></span>
-            ) : (
-              'Login'
-            )}
+            {isLoading ? 'Logging in…' : 'Log in'}
           </button>
         ) : (
           <button
@@ -168,20 +166,16 @@ function HomePageLoginForm() {
               retypePassword !== '' ||
               isLoading
             }
-            className="btn btn-neutral btn-active mt-5 disabled:btn-disabled"
+            className="mt-6 rounded-sm bg-safety px-6 py-3 font-Mono text-sm uppercase tracking-widest text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isLoading ? (
-              <span className="loading loading-dots loading-lg"></span>
-            ) : (
-              'Signup'
-            )}
+            {isLoading ? 'Creating account…' : 'Create account'}
           </button>
         )}
-        <div className="my-2 h-fit p-3">
+        <div className="my-2 h-fit">
           {loginResponse && (
             <span
-              className={`text-base font-semibold ${
-                formData.status === 301 ? 'text-success' : 'text-error'
+              className={`font-Mono text-sm ${
+                formData.status === 301 ? 'text-chalk' : 'text-red-400'
               }`}
             >
               {loginResponse}
@@ -189,18 +183,31 @@ function HomePageLoginForm() {
           )}
         </div>
       </form>
-      <section className='mx-1 my-2  text-left font-Poppins font-medium tracking-wider text-warning-content/75 md:mt-0'>
-        <p className='text-sm'>If you want to preview or test the app, click <button className="link-secondary underline" onClick={() => document.getElementById('login_credentials').showModal()}>here</button> to view credentials to access the app</p>
+      <section className="mt-3 text-left font-Plex text-sm text-steel">
+        <p>
+          Want to look around first?{' '}
+          <button
+            className="text-chalk underline underline-offset-4"
+            onClick={() => document.getElementById('login_credentials').showModal()}
+          >
+            Use a demo account
+          </button>
+        </p>
         <dialog id="login_credentials" className="modal">
-          <div className="modal-box text-primary-content">
+          <div className="modal-box border border-line bg-panel text-concrete">
             <form method="dialog">
-              {/* if there is a button in form, it will close the modal */}
               <button className="btn btn-circle btn-ghost btn-sm absolute right-2 top-2">✕</button>
             </form>
-            <h2 className='mb-2 text-sm font-semibold'>Use the email and password below to access the app; please note, the password is case-sensitive:</h2>
+            <h2 className="mb-2 font-Mono text-xs uppercase tracking-widest text-chalk">
+              Demo credentials (case-sensitive password)
+            </h2>
             <HorizontalLine />
-            <h3>email: <span className="font-Roboto text-lg font-bold">dakiybuilds@gmail.com</span></h3>
-            <h3>password: <span className="font-Roboto text-lg font-bold">Dakiybuilds101</span></h3>
+            <p className="font-Plex text-sm">
+              Email: <span className="font-Mono font-semibold">dakiybuilds@gmail.com</span>
+            </p>
+            <p className="font-Plex text-sm">
+              Password: <span className="font-Mono font-semibold">Dakiybuilds101</span>
+            </p>
           </div>
         </dialog>
       </section>

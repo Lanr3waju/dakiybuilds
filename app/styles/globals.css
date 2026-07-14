@@ -1,5 +1,63 @@
-@import url('https://fonts.googleapis.com/css2?family=Fascinate&family=Poppins:wght@400;500;600;700;800&family=Raleway:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fascinate&family=Poppins:wght@400;500;600;700;800&family=Raleway:wght@300;400;500;600;700&family=Roboto:wght@300;400;500;700&family=Big+Shoulders+Display:wght@500;700;800;900&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
 
+/* stylelint-disable at-rule-no-unknown */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+/* stylelint-enable at-rule-no-unknown */
+
+@layer utilities {
+  .bg-blueprint-grid {
+    background-image:
+      linear-gradient(rgba(79, 195, 224, 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79, 195, 224, 0.08) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  .draw-in {
+    stroke-dasharray: 1000;
+    stroke-dashoffset: 1000;
+    animation: draw-line 2.2s ease forwards;
+  }
+
+  .marker-pulse {
+    animation: pulse-marker 2.4s ease-in-out infinite;
+  }
+
+  .gauge-sweep {
+    animation: gauge-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+}
+
+@keyframes draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes pulse-marker {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.55;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes gauge-sweep {
+  from {
+    stroke-dashoffset: 251;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .draw-in,
+  .marker-pulse,
+  .gauge-sweep {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
