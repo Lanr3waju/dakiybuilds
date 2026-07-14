@@ -19,8 +19,8 @@ function GetStartedSection() {
             Start your 14-day free trial
           </h2>
           <p className="mt-4 max-w-md font-Plex text-base leading-relaxed text-steel">
-            No card required. Create an account and add your first job in
-            under five minutes. $29.99/month after your trial ends.
+            Card required to start. Create an account, add your first job,
+            and cancel anytime before the trial ends at no charge.
           </p>
         </ScrollRevealComponent>
         <ScrollRevealComponent>

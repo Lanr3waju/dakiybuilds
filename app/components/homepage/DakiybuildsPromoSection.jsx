@@ -26,8 +26,8 @@ const items = [
   },
   {
     icon: PriceCheck,
-    title: 'Straightforward pricing',
-    body: 'One plan, $29.99 a month, everything included: unlimited projects, budgets, logs, team management, and document storage.',
+    title: 'Plans that scale with you',
+    body: 'Start at $29.99/month as a solo operator, move up as your crew and project count grow. No feature paywalled behind a sales call.',
   },
   {
     icon: ShieldSharp,
