@@ -21,15 +21,19 @@ export const projectsTable = async (jobData) => {
     jobType,
     clientName,
     clientEmail,
-    clientTelephone,
     contractSum,
+    currency,
     agreedStartDate,
     estimatedFinishDate,
     projectDescription,
     initialAdvancePayment,
   } = jobData
-  // insert project data into projects table on DB
-  const { error } = await supabase
+
+  // Insert project data into the projects table and return the real
+  // DB row (with its generated id) rather than discarding it - the
+  // caller needs the actual row shape, not the raw form data, to keep
+  // the project switcher and the rest of the app in sync.
+  const { data, error } = await supabase
     .from('projects')
     .insert([
       {
@@ -37,18 +41,21 @@ export const projectsTable = async (jobData) => {
         location: jobLocation,
         type: jobType,
         contract_sum: contractSum,
+        currency,
         start_date: agreedStartDate,
         finish_date: estimatedFinishDate,
-        client_name: clientName,
-        client_phone: clientTelephone,
-        client_email: clientEmail,
-        project_description: projectDescription,
+        client_name: clientName || null,
+        client_email: clientEmail || null,
+        project_description: projectDescription || null,
         user_id: user.id,
         organization_id: organizationId,
-        initial_advance_payment: initialAdvancePayment,
+        initial_advance_payment: initialAdvancePayment || null,
         progress: 0,
       },
     ])
     .select()
-  if (error) return error
+    .single()
+
+  if (error) return { error }
+  return { data }
 }

@@ -123,10 +123,19 @@ const EditableProjectForm = () => {
         className="select select-warning mb-3 w-full"
       >
         <option value="" disabled>Update Job Type</option>
-        <option>Construction</option>
+        <option>General Construction</option>
+        <option>Electrical</option>
+        <option>Plumbing</option>
+        <option>HVAC</option>
+        <option>Roofing</option>
+        <option>Masonry</option>
+        <option>Carpentry</option>
+        <option>Painting & Finishing</option>
+        <option>Landscaping</option>
         <option>Renovation</option>
         <option>Demolition</option>
         <option>Maintenance</option>
+        <option>Other</option>
       </select>
 
       <input

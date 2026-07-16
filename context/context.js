@@ -220,6 +220,7 @@ function Context({ children }) {
         updateFormData,
         setUpdateFormData,
         projectSumAndDate,
+        setProjectSumAndDate,
         workingProjectSumAndDate,
         expenditures,
         setCurrentProjectId,

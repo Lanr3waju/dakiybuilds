@@ -1,189 +1,118 @@
-import ListItemButton from '@mui/material/ListItemButton'
-import ListItemIcon from '@mui/material/ListItemIcon'
-import ListItemText from '@mui/material/ListItemText'
-import DashboardIcon from '@mui/icons-material/Dashboard'
-import Divider from '@mui/material/Divider'
-import PeopleIcon from '@mui/icons-material/People'
-import Logo from '../utils/Logo'
+'use client'
 import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { useContext } from 'react'
+import { DakiyStore } from '@/context/context'
+import { getAcronym } from '../utils/getAcronym'
 import {
   AccountCircle,
+  AddCircleOutline,
   BusinessCenterRounded,
   CalendarMonth,
+  Dashboard,
   Folder,
   Notes,
+  People,
   RequestQuote,
   Settings,
 } from '@mui/icons-material'
-import { DakiyStore } from '@/context/context'
-import { useContext } from 'react'
-import HorizontalLine from '../utils/HorizontalLine'
-import { getAcronym } from '../utils/getAcronym'
 
-export const mainListItems = (
-  <>
-    <Link href="/dakiyboard">
-      <ListItemButton>
-        <ListItemIcon>
-          <div
-            className="ml-2 md:tooltip md:tooltip-bottom md:before:whitespace-pre-wrap md:before:[--tw-content:'Dakiy_\a_Board']"
-            data-tip
-          >
-            <DashboardIcon />
-          </div>
-        </ListItemIcon>
-        <ListItemText primary="DakiyBoard" />
-      </ListItemButton>
-    </Link>
+const navItems = [
+  { href: '/dakiyboard', label: 'DakiyBoard', icon: Dashboard },
+  { href: '/project-documents', label: 'Documents', icon: Folder },
+  { href: '/project-schedule', label: 'Schedule', icon: CalendarMonth },
+  { href: '/project-team', label: 'Team', icon: People },
+  { href: '/project-logs', label: 'Logs', icon: Notes },
+  { href: '/project-finances', label: 'Finances', icon: RequestQuote },
+  { href: '/all-jobs', label: 'All Jobs', icon: BusinessCenterRounded },
+]
 
-    <Link href="/project-documents">
-      <ListItemButton>
-        <ListItemIcon>
-          <div
-            className="ml-2 md:tooltip md:tooltip-bottom md:before:whitespace-pre-wrap md:before:[--tw-content:'Project_\a_Docs']"
-            data-tip
-          >
-            <Folder />
-          </div>
-        </ListItemIcon>
-        <ListItemText primary="Project Documents" />
-      </ListItemButton>
-    </Link>
+const settingsItems = [
+  { href: '/project-settings', label: 'Project Settings', icon: Settings },
+  { href: '/account-settings', label: 'Account Settings', icon: AccountCircle },
+]
 
-    <Link href="/project-schedule">
-      <ListItemButton>
-        <ListItemIcon>
-          <div
-            className="ml-2 md:tooltip md:tooltip-bottom md:before:whitespace-pre-wrap md:before:[--tw-content:'Project_\a_Schedule']"
-            data-tip
-          >
-            <CalendarMonth />
-          </div>
-        </ListItemIcon>
-        <ListItemText primary="Project Schedule" />
-      </ListItemButton>
-    </Link>
+function NavLink({ href, label, icon: Icon, collapsed, onNavigate }) {
+  const pathname = usePathname()
+  const isActive =
+    href === '/dakiyboard' ? pathname === href : pathname.startsWith(href)
 
-    <Link href="/project-team">
-      <ListItemButton>
-        <ListItemIcon>
-          <div
-            className="ml-2 md:tooltip md:tooltip-bottom md:before:whitespace-pre-wrap md:before:[--tw-content:'Project_\a_Team']"
-            data-tip
-          >
-            <PeopleIcon />
-          </div>
-        </ListItemIcon>
-        <ListItemText primary="Project Team" />
-      </ListItemButton>
-    </Link>
-
-    <Link href="/project-logs">
-      <ListItemButton>
-        <ListItemIcon>
-          <div
-            className="ml-2 md:tooltip md:tooltip-bottom md:before:whitespace-pre-wrap md:before:[--tw-content:'Project_\a_Logs']"
-            data-tip
-          >
-            <Notes />
-          </div>
-        </ListItemIcon>
-        <ListItemText primary="Project Logs" />
-      </ListItemButton>
-    </Link>
-
-    <Link href="/project-finances">
-      <ListItemButton>
-        <ListItemIcon>
-          <div
-            className="ml-2 md:tooltip md:tooltip-bottom md:before:whitespace-pre-wrap md:before:[--tw-content:'Project_\a_Finance']"
-            data-tip
-          >
-            <RequestQuote />
-          </div>
-        </ListItemIcon>
-        <ListItemText primary="Project Finances" />
-      </ListItemButton>
-    </Link>
-
-    <Link href="/all-jobs">
-      <ListItemButton>
-        <ListItemIcon>
-          <div
-            className="ml-2 md:tooltip md:tooltip-bottom md:before:whitespace-pre-wrap md:before:[--tw-content:'All_\a_Jobs']"
-            data-tip
-          >
-            <BusinessCenterRounded />
-          </div>
-        </ListItemIcon>
-        <ListItemText primary="All Jobs" />
-      </ListItemButton>
-    </Link>
-
-    <Link href="/project-settings">
-      <ListItemButton>
-        <ListItemIcon>
-          <div
-            className="ml-2 md:tooltip md:tooltip-bottom md:before:whitespace-pre-wrap md:before:[--tw-content:'Project_\a_Settings']"
-            data-tip
-          >
-            <Settings />
-          </div>
-        </ListItemIcon>
-        <ListItemText primary="Project Settings" />
-      </ListItemButton>
-    </Link>
-
-    <Link href="/account-settings">
-      <ListItemButton>
-        <ListItemIcon>
-          <div
-            className="ml-2 md:tooltip md:tooltip-bottom md:before:whitespace-pre-wrap md:before:[--tw-content:'Account_\a_Settings']"
-            data-tip
-          >
-            <AccountCircle />
-          </div>
-        </ListItemIcon>
-        <ListItemText primary="Account Settings" />
-      </ListItemButton>
-    </Link>
-  </>
-)
-
-export const SecondaryListItems = () => {
-  const { projects } = useContext(DakiyStore)
   return (
-    <>
-      <div className="flex h-20 items-center bg-base-200 px-4">
-        <Logo tone="dark" />
-      </div>
-      <Link href="/add-job">
-        <ListItemButton>
-          <ListItemIcon>
-            <div
-              className="md:tooltip md:tooltip-bottom md:before:whitespace-pre-wrap md:before:[--tw-content:'Add_\a_Job']"
-              data-tip
-            >
-              <BusinessCenterRounded />+
-            </div>
-          </ListItemIcon>
-          Add Jobs
-        </ListItemButton>
+    <Link
+      href={href}
+      onClick={onNavigate}
+      title={collapsed ? label : undefined}
+      className={`group flex items-center gap-3 border-l-2 px-3 py-2.5 font-Mono text-xs uppercase tracking-widest transition-colors ${
+        isActive
+          ? 'border-safety bg-safety/10 text-safety'
+          : 'border-transparent text-steel hover:bg-line/40 hover:text-concrete'
+      }`}
+    >
+      <Icon fontSize="small" className="shrink-0" />
+      {!collapsed && <span className="truncate">{label}</span>}
+    </Link>
+  )
+}
+
+export function SidebarNav({ collapsed, onNavigate }) {
+  return (
+    <nav className="flex flex-col gap-1 px-2">
+      {navItems.map((item) => (
+        <NavLink key={item.href} {...item} collapsed={collapsed} onNavigate={onNavigate} />
+      ))}
+      <div className="my-2 border-t border-line" />
+      {settingsItems.map((item) => (
+        <NavLink key={item.href} {...item} collapsed={collapsed} onNavigate={onNavigate} />
+      ))}
+    </nav>
+  )
+}
+
+export function ProjectSwitcher({ collapsed, onNavigate }) {
+  const { projects, project } = useContext(DakiyStore)
+
+  return (
+    <div className="mt-4 px-2">
+      <Link
+        href="/add-job"
+        onClick={onNavigate}
+        title={collapsed ? 'Add Job' : undefined}
+        className="flex items-center gap-2 rounded-sm bg-safety px-3 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink transition-transform hover:-translate-y-0.5"
+      >
+        <AddCircleOutline fontSize="small" className="shrink-0" />
+        {!collapsed && 'Add Job'}
       </Link>
-      <HorizontalLine />
-      {projects &&
-        projects.map(({ name, id }) => (
-          <Link
-            className="font-Poppins font-bold text-primary-content/80"
-            key={id}
-            href={`/all-jobs/${id}`}
-          >
-            <ListItemButton>
-              <h2>{getAcronym(name)}</h2>
-            </ListItemButton>
-            <Divider />
-          </Link>
-        ))}
-    </>
+
+      {!collapsed && (
+        <>
+          <p className="mt-5 px-1 font-Mono text-[10px] uppercase tracking-widest text-steel">
+            Your Projects
+          </p>
+          <div className="mt-2 flex flex-col gap-1">
+            {projects && projects.length > 0 ? (
+              projects.map(({ id, name }) => (
+                <Link
+                  key={id}
+                  href={`/all-jobs/${id}`}
+                  onClick={onNavigate}
+                  className={`truncate rounded-sm px-3 py-2 font-Plex text-sm transition-colors ${
+                    project?.id === id
+                      ? 'bg-line text-concrete'
+                      : 'text-steel hover:bg-line/40 hover:text-concrete'
+                  }`}
+                  title={name}
+                >
+                  {getAcronym(name)} <span className="opacity-60">— {name}</span>
+                </Link>
+              ))
+            ) : (
+              <p className="px-1 font-Plex text-xs text-steel opacity-70">
+                No projects yet.
+              </p>
+            )}
+          </div>
+        </>
+      )}
+    </div>
   )
 }

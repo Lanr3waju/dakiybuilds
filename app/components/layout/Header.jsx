@@ -1,167 +1,122 @@
 'use client'
-import { styled, createTheme, ThemeProvider } from '@mui/material/styles'
-import { usePathname, useRouter } from 'next/navigation.js'
-import CssBaseline from '@mui/material/CssBaseline'
-import MuiDrawer from '@mui/material/Drawer'
-import Box from '@mui/material/Box'
-import MuiAppBar from '@mui/material/AppBar'
-import Toolbar from '@mui/material/Toolbar'
-import List from '@mui/material/List'
-import Typography from '@mui/material/Typography'
-import Divider from '@mui/material/Divider'
-import IconButton from '@mui/material/IconButton'
-import MenuIcon from '@mui/icons-material/Menu'
-import ChevronLeftIcon from '@mui/icons-material/ChevronLeft'
-import { mainListItems, SecondaryListItems } from './ListItems.js'
 import { useState } from 'react'
+import { usePathname, useRouter } from 'next/navigation'
+import { ArrowBack, Close, ChevronLeft, Menu } from '@mui/icons-material'
+import { SidebarNav, ProjectSwitcher } from './ListItems.js'
+import Logo from '../utils/Logo'
 import removeForwardSlash from '../utils/removeForwardSlash.js'
-import { ArrowBack } from '@mui/icons-material'
 
-const drawerWidth = 240
-
-const AppBar = styled(MuiAppBar, {
-  shouldForwardProp: (prop) => prop !== 'open',
-})(({ theme, open }) => ({
-  zIndex: theme.zIndex.drawer + 1,
-  transition: theme.transitions.create(['width', 'margin'], {
-    easing: theme.transitions.easing.sharp,
-    duration: theme.transitions.duration.leavingScreen,
-  }),
-  ...(open && {
-    marginLeft: drawerWidth,
-    width: `calc(100% - ${drawerWidth}px)`,
-    transition: theme.transitions.create(['width', 'margin'], {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-  }),
-}))
-
-const Drawer = styled(MuiDrawer, {
-  shouldForwardProp: (prop) => prop !== 'open',
-})(({ theme, open }) => ({
-  '& .MuiDrawer-paper': {
-    position: 'relative',
-    whiteSpace: 'nowrap',
-    width: drawerWidth,
-    transition: theme.transitions.create('width', {
-      easing: theme.transitions.easing.sharp,
-      duration: theme.transitions.duration.enteringScreen,
-    }),
-    boxSizing: 'border-box',
-    backgroundColor: 'inherit',
-    ...(!open && {
-      overflowX: 'hidden',
-      transition: theme.transitions.create('width', {
-        easing: theme.transitions.easing.sharp,
-        duration: theme.transitions.duration.leavingScreen,
-      }),
-      width: theme.spacing(7),
-      [theme.breakpoints.up('sm')]: {
-        width: theme.spacing(9),
-      },
-    }),
-  },
-}))
-
-const defaultTheme = createTheme()
+function getTitle(pathname) {
+  if (pathname.toLowerCase().includes('project-logs/')) return 'Log Details'
+  if (pathname.toLowerCase().includes('/update-sheet'))
+    return 'Job Details (Progress Update Sheet)'
+  if (pathname.toLowerCase().includes('all-jobs/')) return 'Job Details'
+  return removeForwardSlash(pathname)
+}
 
 export default function DashboardComponent({ children }) {
   const pathname = usePathname()
   const router = useRouter()
-  const [open, setOpen] = useState(true)
-  const toggleDrawer = () => {
-    setOpen(!open)
-  }
+  const [collapsed, setCollapsed] = useState(false)
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  const title = getTitle(pathname)
+  const isDashboardHome = pathname.toLowerCase().includes('/dakiyboard')
 
   return (
-    <ThemeProvider theme={defaultTheme}>
-      <Box className="bg-base-100" sx={{ display: 'flex' }}>
-        <CssBaseline />
-        <div className='bg-base-200' role="wrapper">
-          <AppBar position="absolute" open={open}>
-            <Toolbar
-              sx={{
-                pr: '24px', // keep right padding when drawer closed
-              }}
-              className="bg-primary"
-            >
-              <IconButton
-                edge="start"
-                className="text-base-200"
-                aria-label="open drawer"
-                onClick={toggleDrawer}
-                sx={{
-                  marginRight: '36px',
-                  ...(open && { display: 'none' }),
-                }}
-              >
-                <div className=" rounded-lg border-2 border-base-200 px-2">
-                  <MenuIcon />
-                </div>
-              </IconButton>
-              <Typography
-                component="h1"
-                variant="h6"
-                className="capitalize text-neutral-content"
-                noWrap
-                sx={{ flexGrow: 1 }}
-              >
-                <div className="flex w-full flex-row items-center justify-between p-3 md:p-1">
-                  {pathname.toLowerCase().includes('project-logs/')
-                    ? 'Log-Details'
-                    : pathname.toLowerCase().includes('/update-sheet')
-                      ? 'Job Details (Progress Update Sheet)'
-                      : pathname.toLowerCase().includes('all-jobs/')
-                        ? 'Job Details'
-                        : removeForwardSlash(pathname)}
-                  <button
-                    disabled={pathname.toLowerCase().includes('/dakiyboard')}
-                    className="btn btn-secondary btn-sm disabled:cursor-not-allowed"
-                    onClick={() => router.back()}
-                  >
-                    <ArrowBack />
-                  </button>
-                </div>
-              </Typography>
-            </Toolbar>
-          </AppBar>
-
-          <Drawer variant="permanent" open={open}>
-            <Toolbar
-              className='bg-base-100'
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-              }}
-            >
-              <IconButton onClick={toggleDrawer}>
-                <ChevronLeftIcon />
-              </IconButton>
-            </Toolbar>
-            <Divider />
-            <div className="h-full bg-base-200">
-              <List component="nav">
-                {mainListItems}
-                <Divider sx={{ my: 1 }} />
-                <SecondaryListItems />
-              </List>
-            </div>
-          </Drawer>
-        </div>
-        <Box
-          component="main"
-          sx={{
-            flexGrow: 1,
-            height: '100%',
-            overflow: 'auto',
-          }}
+    <div className="min-h-screen">
+      {/* ---------- Mobile top bar ---------- */}
+      <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-line bg-ink px-4 py-3 md:hidden">
+        <button
+          onClick={() => setMobileOpen(true)}
+          aria-label="Open menu"
+          className="text-concrete"
         >
-          <Toolbar />
-          {children}
-        </Box>
-      </Box>
-    </ThemeProvider>
+          <Menu />
+        </button>
+        <h1 className="truncate font-Mono text-xs uppercase tracking-widest text-concrete">
+          {title}
+        </h1>
+        <button
+          disabled={isDashboardHome}
+          onClick={() => router.back()}
+          aria-label="Go back"
+          className="text-concrete disabled:opacity-30"
+        >
+          <ArrowBack fontSize="small" />
+        </button>
+      </header>
+
+      {/* ---------- Mobile drawer ---------- */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div
+            className="absolute inset-0 bg-ink/70"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="relative flex h-full w-72 max-w-[85vw] flex-col bg-ink">
+            <div className="flex items-center justify-between border-b border-line px-4 py-4">
+              <Logo tone="light" />
+              <button
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close menu"
+                className="text-concrete"
+              >
+                <Close />
+              </button>
+            </div>
+            <div className="flex-1 overflow-y-auto py-4">
+              <SidebarNav onNavigate={() => setMobileOpen(false)} />
+              <ProjectSwitcher onNavigate={() => setMobileOpen(false)} />
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ---------- Desktop sidebar ---------- */}
+      <aside
+        className={`fixed inset-y-0 left-0 z-30 hidden flex-col border-r border-line bg-ink transition-[width] duration-200 md:flex ${
+          collapsed ? 'w-[76px]' : 'w-64'
+        }`}
+      >
+        <div className="flex items-center justify-between border-b border-line px-4 py-4">
+          {!collapsed && <Logo tone="light" />}
+          <button
+            onClick={() => setCollapsed(!collapsed)}
+            aria-label="Toggle sidebar"
+            className="ml-auto text-steel transition-colors hover:text-concrete"
+          >
+            <ChevronLeft
+              className={`transition-transform duration-200 ${collapsed ? 'rotate-180' : ''}`}
+            />
+          </button>
+        </div>
+        <div className="flex-1 overflow-y-auto py-4">
+          <SidebarNav collapsed={collapsed} />
+          <ProjectSwitcher collapsed={collapsed} />
+        </div>
+      </aside>
+
+      {/* ---------- Desktop top bar + content ---------- */}
+      <div
+        className={`transition-[margin] duration-200 md:min-h-screen ${
+          collapsed ? 'md:ml-[76px]' : 'md:ml-64'
+        }`}
+      >
+        <header className="sticky top-0 z-20 hidden items-center justify-between border-b border-line bg-ink px-6 py-4 md:flex">
+          <h1 className="font-Shoulders text-lg font-bold uppercase tracking-wide text-concrete">
+            {title}
+          </h1>
+          <button
+            disabled={isDashboardHome}
+            onClick={() => router.back()}
+            className="flex items-center gap-2 rounded-sm border border-line px-3 py-1.5 font-Mono text-xs uppercase tracking-widest text-steel transition-colors hover:text-concrete disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            <ArrowBack fontSize="small" /> Back
+          </button>
+        </header>
+        <main className="min-h-screen bg-base-100">{children}</main>
+      </div>
+    </div>
   )
 }

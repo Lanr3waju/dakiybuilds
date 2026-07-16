@@ -1,60 +1,46 @@
 export const validateForm = (jobData) => {
   const errors = {}
 
-  // Perform validations for each field
+  // Only fields that are actually needed to manage and forecast the
+  // project are required. Client contact details and extra notes are
+  // useful but optional, so they no longer block submission.
+
   if (!jobData.jobName) {
-    errors.jobName = 'Job Title is required'
+    errors.jobName = 'Project name is required'
   }
 
   if (!jobData.jobLocation) {
-    errors.jobLocation = 'Job Location is required'
+    errors.jobLocation = 'Project location is required'
   }
 
   if (!jobData.jobType) {
-    errors.jobType = 'Job Type is required'
+    errors.jobType = 'Project type is required'
   }
 
-  if (!jobData.clientName) {
-    errors.clientName = 'Client Name is required'
+  if (!jobData.currency) {
+    errors.currency = 'Currency is required'
   }
 
   if (!jobData.contractSum) {
-    errors.contractSum = 'Contract Sum is required'
-  }
-
-  if (!jobData.initialAdvancePayment) {
-    errors.initialAdvancePayment =
-      'Initial Advance Payment is required, enter 0 if no payment has been made by client'
-  }
-
-  if (!jobData.clientEmail) {
-    errors.clientEmail = 'Client Email is required'
-  } else if (!/^\S+@\S+\.\S+$/.test(jobData.clientEmail)) {
-    errors.clientEmail = 'Invalid email format'
-  }
-
-  if (!jobData.clientTelephone) {
-    errors.clientTelephone = 'Client Telephone is required'
-  } else if (!/^\d{11}$/.test(jobData.clientTelephone)) {
-    errors.clientTelephone =
-      'Invalid telephone format, should be 11 digits e.g. (08012345678)'
+    errors.contractSum = 'Contract sum is required'
   }
 
   if (!jobData.agreedStartDate) {
-    errors.agreedStartDate = 'Agreed Start Date is required'
+    errors.agreedStartDate = 'Agreed start date is required'
   }
 
   if (!jobData.estimatedFinishDate) {
-    errors.estimatedFinishDate = 'Estimated Finish Date is required'
+    errors.estimatedFinishDate = 'Estimated finish date is required'
   } else if (
     new Date(jobData.estimatedFinishDate) <= new Date(jobData.agreedStartDate)
   ) {
     errors.estimatedFinishDate =
-      'Estimated Finish Date must be after Agreed Start Date'
+      'Estimated finish date must be after the start date'
   }
 
-  if (!jobData.projectDescription) {
-    errors.projectDescription = 'Project Description is required'
+  // Optional, but validated if the person chooses to fill it in.
+  if (jobData.clientEmail && !/^\S+@\S+\.\S+$/.test(jobData.clientEmail)) {
+    errors.clientEmail = 'Invalid email format'
   }
 
   return errors
