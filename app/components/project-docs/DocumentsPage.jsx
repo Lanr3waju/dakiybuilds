@@ -3,11 +3,47 @@ import { DakiyStore } from '@/context/context'
 import AddDocs from './AddDocs'
 import DocType from './DocType'
 import SearchDocs from './SearchDocs'
-import { useContext } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import Link from 'next/link'
+import { getDocuments } from './supabaseTables'
 
 function DocumentsPage() {
   const { project, loading } = useContext(DakiyStore)
+  const [documents, setDocuments] = useState([])
+  const [searchTerm, setSearchTerm] = useState('')
+  const [categoryFilter, setCategoryFilter] = useState('')
+  const [sortNewestFirst, setSortNewestFirst] = useState(true)
+
+  const projectId = project?.id
+
+  useEffect(() => {
+    const loadDocuments = async () => {
+      if (projectId) {
+        const data = await getDocuments(projectId)
+        setDocuments(data)
+      }
+    }
+    loadDocuments()
+  }, [projectId])
+
+  const handleUploaded = (newDoc) => {
+    setDocuments((prev) => [newDoc, ...prev])
+  }
+
+  const handleDeleted = (id) => {
+    setDocuments((prev) => prev.filter((doc) => doc.id !== id))
+  }
+
+  const filteredDocuments = documents
+    .filter((doc) =>
+      doc.name.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+    .filter((doc) => (categoryFilter ? doc.category === categoryFilter : true))
+    .sort((a, b) =>
+      sortNewestFirst
+        ? new Date(b.created_at) - new Date(a.created_at)
+        : new Date(a.created_at) - new Date(b.created_at)
+    )
 
   // Loading state
   if (loading) {
@@ -21,9 +57,20 @@ function DocumentsPage() {
 
   return Object.keys(project).length > 0 ? (
     <section className="p-4">
-      <SearchDocs />
-      <AddDocs />
-      <DocType name="Document" />
+      <SearchDocs
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        categoryFilter={categoryFilter}
+        setCategoryFilter={setCategoryFilter}
+        sortNewestFirst={sortNewestFirst}
+        setSortNewestFirst={setSortNewestFirst}
+      />
+      <AddDocs projectId={projectId} onUploaded={handleUploaded} />
+      <DocType
+        name="Document"
+        documents={filteredDocuments}
+        onDeleted={handleDeleted}
+      />
     </section>
   ) : (
     <h1 className="m-7 rounded-lg border-2 border-error bg-error-content p-2 text-center text-lg font-bold uppercase text-error">

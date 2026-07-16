@@ -1,16 +1,21 @@
 'use client'
-import React, { useState } from 'react'
+import React, { useContext, useState } from 'react'
+import { DakiyStore } from '@/context/context'
+import { updateProject } from './supabaseTables'
+import { handleFileUpload } from '../add-job/FileUploader'
 
 const EditableProjectForm = () => {
+  const { project, setProject } = useContext(DakiyStore)
   const [formData, setFormData] = useState({
-    image: '',
-    location: '',
-    summary: '',
-    startDate: '',
-    endDate: '',
-    jobType: '',
-    client: '',
+    location: project?.location || '',
+    summary: project?.project_description || '',
+    startDate: project?.start_date || '',
+    endDate: project?.finish_date || '',
+    jobType: project?.type || '',
+    client: project?.client_name || '',
   })
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [status, setStatus] = useState(null) // { type, message }
 
   const handleInputChange = (event) => {
     const { name, value } = event.target
@@ -20,10 +25,37 @@ const EditableProjectForm = () => {
     })
   }
 
-  const handleSubmit = (event) => {
+  const handleImageChange = async (event) => {
+    if (!project?.name) return
+    await handleFileUpload(event, project.name)
+  }
+
+  const handleSubmit = async (event) => {
     event.preventDefault()
-    // Here, you can perform the update action using the formData
-    console.log('Form data submitted:', formData)
+    if (!project?.id) return
+
+    setIsSubmitting(true)
+    setStatus(null)
+
+    const { data, error } = await updateProject(project.id, {
+      location: formData.location,
+      project_description: formData.summary,
+      start_date: formData.startDate || null,
+      finish_date: formData.endDate || null,
+      type: formData.jobType,
+      client_name: formData.client,
+    })
+
+    setIsSubmitting(false)
+
+    if (error) {
+      setStatus({ type: 'error', message: error })
+      return
+    }
+
+    setProject(data)
+    setStatus({ type: 'success', message: 'Project updated successfully!' })
+    setTimeout(() => setStatus(null), 3000)
   }
 
   return (
@@ -31,14 +63,18 @@ const EditableProjectForm = () => {
       className="flex w-full flex-col p-4 font-Poppins text-lg font-bold uppercase"
       onSubmit={handleSubmit}
     >
+      {status && (
+        <p className={`mb-2 text-sm ${status.type === 'success' ? 'text-success' : 'text-error'}`}>
+          {status.message}
+        </p>
+      )}
       <input
         className="file-input file-input-bordered mb-3 w-full"
         placeholder="Select new Image"
         aria-label="Select new Image"
         type="file"
         name="image"
-        value={formData.image}
-        onChange={handleInputChange}
+        onChange={handleImageChange}
       />
 
       <input
@@ -82,12 +118,11 @@ const EditableProjectForm = () => {
 
       <select
         name="jobType"
-        value={formData.type}
+        value={formData.jobType}
         onChange={handleInputChange}
         className="select select-warning mb-3 w-full"
-        placeholder="Update Job Type"
       >
-        <option disabled>Update Job Type</option>
+        <option value="" disabled>Update Job Type</option>
         <option>Construction</option>
         <option>Renovation</option>
         <option>Demolition</option>
@@ -104,8 +139,8 @@ const EditableProjectForm = () => {
         onChange={handleInputChange}
       />
 
-      <button className="btn btn-success" type="submit">
-        Update Project
+      <button className="btn btn-success" type="submit" disabled={isSubmitting}>
+        {isSubmitting ? 'Updating...' : 'Update Project'}
       </button>
     </form>
   )

@@ -7,6 +7,7 @@ import PeopleIcon from '@mui/icons-material/People'
 import Logo from '../utils/Logo'
 import Link from 'next/link'
 import {
+  AccountCircle,
   BusinessCenterRounded,
   CalendarMonth,
   Folder,
@@ -130,6 +131,20 @@ export const mainListItems = (
           </div>
         </ListItemIcon>
         <ListItemText primary="Project Settings" />
+      </ListItemButton>
+    </Link>
+
+    <Link href="/account-settings">
+      <ListItemButton>
+        <ListItemIcon>
+          <div
+            className="ml-2 md:tooltip md:tooltip-bottom md:before:whitespace-pre-wrap md:before:[--tw-content:'Account_\a_Settings']"
+            data-tip
+          >
+            <AccountCircle />
+          </div>
+        </ListItemIcon>
+        <ListItemText primary="Account Settings" />
       </ListItemButton>
     </Link>
   </>

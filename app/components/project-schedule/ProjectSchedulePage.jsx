@@ -1,5 +1,5 @@
 'use client'
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import HorizontalLine from '../utils/HorizontalLine'
 import Progress from '../utils/Progress'
 import NewResourceForm from './NewResource'
@@ -7,10 +7,23 @@ import Resources from './Resources'
 import { DakiyStore } from '@/context/context'
 import Link from 'next/link'
 import extractDate from '../utils/extractDateFromTimestamp'
+import { getResources } from './supabaseTables'
 
 function ProjectSchedulePage() {
   const [openGantt, setOpenGantt] = useState(false)
+  const [resources, setResources] = useState([])
   const { loading, project, workingProjectSumAndDate } = useContext(DakiyStore)
+  const projectId = project?.id
+
+  useEffect(() => {
+    const loadResources = async () => {
+      if (projectId) {
+        const data = await getResources(projectId)
+        setResources(data)
+      }
+    }
+    loadResources()
+  }, [projectId])
 
   const handleGantt = () => {
     setOpenGantt(true)
@@ -56,8 +69,11 @@ function ProjectSchedulePage() {
           <h2 className="font-semibold uppercase text-primary-content/75">
             Resource Sheet
           </h2>
-          <NewResourceForm />
-          <Resources />
+          <NewResourceForm
+            projectId={projectId}
+            onAdded={(newResource) => setResources([...resources, newResource])}
+          />
+          <Resources resources={resources} setResources={setResources} />
         </section>
       </main>
     </>
