@@ -34,12 +34,26 @@ module.exports = {
         'gradient-conic':
           'conic-gradient(from 180deg at 50% 50%, var(--tw-gradient-stops))',
       },
+      colors: {
+        // Brand tokens for the marketing site (kept separate from the
+        // daisyUI theme system, which still drives the logged-in app).
+        ink: '#0E1420',
+        panel: '#161E2E',
+        line: '#2A3648',
+        concrete: '#EDEAE3',
+        steel: '#5B6B7F',
+        safety: '#FF6A13',
+        chalk: '#4FC3E0',
+      },
     },
     fontFamily: {
-      Raleway: 'Raleway, sans-serif',
-      Roboto: 'Roboto, sans-serif',
-      Fascinate: 'Fascinate, cursive',
-      Poppins: 'Poppins, sans-serif',
+      Raleway: 'var(--font-raleway)',
+      Roboto: 'var(--font-roboto)',
+      Fascinate: 'var(--font-fascinate)',
+      Poppins: 'var(--font-poppins)',
+      Shoulders: 'var(--font-shoulders)',
+      Plex: 'var(--font-plex)',
+      Mono: 'var(--font-mono-plex)',
     },
   },
   plugins: [

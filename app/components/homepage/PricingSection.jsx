@@ -52,7 +52,7 @@ const tiers = [
 
 function PricingSection() {
   return (
-    <section className="bg-concrete px-4 py-16 md:px-12 md:py-24">
+    <section id="pricing" className="bg-concrete px-4 py-16 md:px-12 md:py-24">
       <p className="font-Mono text-xs uppercase tracking-[0.2em] text-steel">
         Sheet 03 — Pricing
       </p>

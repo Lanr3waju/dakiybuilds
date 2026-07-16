@@ -1,64 +1,84 @@
 import Link from 'next/link'
+import { Link as ScrollLink } from 'react-scroll'
 import Logo from '../utils/Logo'
-import {
-  LinkedIn,
-  MailSharp,
-  PhoneAndroidSharp,
-} from '@mui/icons-material'
+import { MailSharp, PhoneAndroidSharp } from '@mui/icons-material'
 
 // Footer styled as an architectural drawing's title block: a bordered
 // grid of labeled fields rather than a loose stack of links.
 const HomePageFooter = () => (
   <footer className="border-t border-line bg-ink px-4 py-10 md:px-12">
-    <div className="grid grid-cols-1 divide-y divide-line border border-line md:grid-cols-4 md:divide-x md:divide-y-0">
+    <div className="grid grid-cols-1 divide-y divide-line border border-line md:grid-cols-3 md:divide-x md:divide-y-0">
       <div className="p-5">
         <Logo tone="light" />
-        <p className="mt-3 font-Mono text-[10px] uppercase tracking-widest text-steel">
+        <p className="mt-4 font-Mono text-[10px] uppercase tracking-widest text-steel">
           Product
         </p>
         <p className="mt-1 font-Plex text-sm leading-relaxed text-steel">
-          A construction management platform built with project managers,
-          builders, and site teams, for the problems they actually run into.
+          Built for every trade running a job site: track budgets, crews,
+          schedules, and daily logs in one place, with AI keeping you
+          briefed each evening.
         </p>
       </div>
 
       <div className="p-5">
         <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
-          Phone
+          Contact
         </p>
         <Link
           href="tel:+23407041444880"
           target="_blank"
-          className="mt-1 flex items-center gap-2 font-Plex text-sm text-concrete hover:text-chalk"
+          className="mt-3 flex items-center gap-2 font-Plex text-sm text-concrete hover:text-chalk"
         >
-          <PhoneAndroidSharp fontSize="small" /> +234 070 - DakiyBuilds
+          <PhoneAndroidSharp fontSize="small" className="text-steel" />
+          +234 070 - DakiyBuilds
         </Link>
-      </div>
-
-      <div className="p-5">
-        <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
-          Email
-        </p>
         <Link
           href="mailto:dakiybuilds@gmail.com"
           target="_blank"
-          className="mt-1 flex items-center gap-2 font-Plex text-sm text-concrete hover:text-chalk"
+          className="mt-2 flex items-center gap-2 font-Plex text-sm text-concrete hover:text-chalk"
         >
-          <MailSharp fontSize="small" /> dakiybuilds@gmail.com
+          <MailSharp fontSize="small" className="text-steel" />
+          dakiybuilds@gmail.com
         </Link>
+        <p className="mt-3 font-Mono text-[10px] uppercase tracking-widest text-steel">
+          Mon – Fri, 9am – 5pm WAT
+        </p>
       </div>
 
       <div className="p-5">
         <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
-          Founder
+          Navigate
         </p>
-        <Link
-          href="https://www.linkedin.com/in/lanr3waju/"
-          target="_blank"
-          className="mt-1 flex items-center gap-2 font-Plex text-sm text-concrete hover:text-chalk"
-        >
-          <LinkedIn fontSize="small" /> Abass Olanrewaju Wasiu
-        </Link>
+        <nav className="mt-3 flex flex-col gap-2 font-Plex text-sm text-concrete">
+          <ScrollLink
+            to="pricing"
+            spy={true}
+            smooth={true}
+            offset={0}
+            duration={800}
+            className="w-fit cursor-pointer hover:text-chalk"
+          >
+            Pricing
+          </ScrollLink>
+          <ScrollLink
+            to="login-signup"
+            spy={true}
+            smooth={true}
+            offset={-30}
+            duration={800}
+            className="w-fit cursor-pointer hover:text-chalk"
+          >
+            Log in / Start trial
+          </ScrollLink>
+          <button
+            className="w-fit cursor-pointer text-left hover:text-chalk"
+            onClick={() =>
+              document.getElementById('request_demo_modal').showModal()
+            }
+          >
+            Talk to us
+          </button>
+        </nav>
       </div>
     </div>
 

@@ -7,6 +7,7 @@ import Header from './components/layout/Header'
 import './styles/globals.css'
 import removeForwardSlash from './components/utils/removeForwardSlash'
 import Context from '@/context/context'
+import { fontVariables } from './fonts'
 
 export const dynamic = 'force-dynamic'
 
@@ -26,7 +27,7 @@ export default function RootLayout({ children }) {
   }
 
   return (
-    <html data-theme="corporate" id="app" lang="en" className={bodyClass}>
+    <html data-theme="corporate" id="app" lang="en" className={`${bodyClass} ${fontVariables}`}>
       <head>
         <title>{title}</title>
       </head>
