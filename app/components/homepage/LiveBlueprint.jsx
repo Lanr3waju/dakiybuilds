@@ -71,8 +71,7 @@ function LiveBlueprint() {
             <text
               textAnchor="middle"
               dy="6"
-              className="font-Mono"
-              fontSize="20"
+              className="font-Mono tabular-nums"
               fill="#EDEAE3"
             >
               72%

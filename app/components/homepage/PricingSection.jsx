@@ -80,7 +80,7 @@ function PricingSection() {
                 {tier.name}
               </h3>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="font-Shoulders text-4xl font-black text-ink">
+                <span className="font-Mono text-4xl font-semibold tabular-nums text-ink">
                   ${tier.price}
                 </span>
                 <span className="font-Mono text-sm text-steel">/ month</span>
