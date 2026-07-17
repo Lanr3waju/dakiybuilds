@@ -16,10 +16,14 @@ function Greeting() {
   }, [])
 
   return (
-    <h2 className="font-Raleway text-xs font-medium">
-      Hello {userName},
-      <p>{getGreeting()}.</p>
-    </h2>
+    <div>
+      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+        {getGreeting()}
+      </p>
+      <h1 className="font-Shoulders text-xl font-bold uppercase text-concrete md:text-2xl">
+        {userName || '—'}
+      </h1>
+    </div>
   )
 }
 

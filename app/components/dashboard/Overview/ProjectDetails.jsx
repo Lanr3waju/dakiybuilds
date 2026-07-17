@@ -3,108 +3,92 @@ import { DakiyStore } from '@/context/context'
 import { useContext, useEffect, useState } from 'react'
 import Image from 'next/image'
 import replaceSpacesWithHyphensAndLowerCase from '../../utils/replaceSpacesWithHyphens'
-import addCommasToMoney from '../../utils/addCommasToNos'
 
 function ProjectDetails() {
-  const { project, workingProjectSumAndDate, totalBudget, totalExpenditure } = useContext(DakiyStore)
+  const { project } = useContext(DakiyStore)
   const [pictureSrc, setPictureSrc] = useState('/logo.png')
   const [isImageLoading, setIsImageLoading] = useState(true)
 
   useEffect(() => {
-    // Create the URL based on the currentProject name
-    const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL
-      }/storage/v1/object/public/project-site-picture/${replaceSpacesWithHyphensAndLowerCase(
-        project.name
-      )}`
+    const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/project-site-picture/${replaceSpacesWithHyphensAndLowerCase(
+      project.name
+    )}`
 
-    // Fetch the image to verify if it exists
     fetch(url)
       .then((response) => {
         if (response.ok) {
-          setPictureSrc(url) // Set the image URL if it exists
+          setPictureSrc(url)
         } else {
-          // Set a fallback image if it doesn't exist
-          setPictureSrc("https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png") // Update with your actual fallback image path
+          setPictureSrc(
+            'https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png'
+          )
         }
       })
       .catch(() => {
-        // Set a fallback image in case of an error
-        setPictureSrc("https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png") // Update with your actual fallback image path
+        setPictureSrc(
+          'https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png'
+        )
       })
       .finally(() => {
-        setIsImageLoading(false) // Stop the loading state once the fetch is done
+        setIsImageLoading(false)
       })
   }, [project])
 
   return (
-    <section className="mt-3 font-Raleway text-sm">
-
-      <h2 className="font-bold capitalize text-primary-content/75">
-        {project.name}
-      </h2>
+    <section className="overflow-hidden rounded-sm border border-line bg-panel">
       {isImageLoading ? (
-        <div className="my-4 flex h-80 w-4/6 items-center justify-center bg-gray-200">
-          {/* Placeholder for loading */}
-          <p>Loading image...</p>
+        <div className="flex h-64 items-center justify-center bg-line/30">
+          <span className="loading loading-dots loading-md text-chalk"></span>
         </div>
       ) : (
         <Image
-            className="my-4 h-80 w-full object-cover"
-            priority
-            quality={100}
+          className="h-64 w-full object-cover"
+          priority
+          quality={100}
           width={500}
           height={300}
           src={pictureSrc}
           alt="Picture of site"
         />
       )}
-      <section className='flex flex-wrap md:justify-between'>
-        <h3 className="my-5 rounded-md p-4 text-xs text-primary-content/50 shadow-md shadow-accent/15 md:w-1/3">
-          <p className="font-Roboto text-base font-medium tracking-wider text-primary-content/75">
-            {project.location}
-          </p>
-          Site Location:{' '}
-        </h3>
-        <h3 className="my-5 rounded-md p-4 text-xs text-primary-content/50 shadow-md shadow-accent/15 md:w-1/3">
-          <p className="font-Roboto text-base font-medium tracking-wider text-primary-content/75">
-            ₦
-            {addCommasToMoney(
-              workingProjectSumAndDate.workingProjectContractSum
-            )}
-          </p>
-          Contract sum:{' '}
-        </h3>
-        <h3 className="my-5 rounded-md p-4 text-xs text-primary-content/50 shadow-md shadow-accent/15 md:w-1/3">
-          <p className="font-Roboto text-base font-medium tracking-wider text-primary-content/75">
-            ₦
-            {addCommasToMoney(
-              totalBudget
-            )}
-          </p>
-          Budget:{' '}
-        </h3>
-        <h3 className="my-5 rounded-md p-4 text-xs text-primary-content/50 shadow-md shadow-accent/15 md:w-1/3">
-          <p className="font-Roboto text-base font-medium tracking-wider text-primary-content/75">
-            ₦
-            {addCommasToMoney(
-              totalExpenditure
-            )}
-          </p>
-          Expenditure:{' '}
-        </h3>
-        <h3 className="my-5 rounded-md p-4 text-xs text-primary-content/50 shadow-md shadow-accent/15 md:w-1/3">
-          <p className="font-Roboto text-base font-medium tracking-wider text-primary-content/75">
-            {workingProjectSumAndDate.workingProjectFinishDate}
-          </p>
-          Contract finish Date:{' '}
-        </h3>
-        <h3 className="my-5 rounded-md p-4 text-xs text-primary-content/50 shadow-md shadow-accent/15 md:w-1/3">
-          <p className="font-Roboto text-base font-medium tracking-wider text-primary-content/75">
-            {project.client_name}
-          </p>
-          Client name:{' '}
-        </h3>
-      </section>
+      <div className="p-4">
+        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+          {project.type || 'Project'}
+        </p>
+        <h2 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete">
+          {project.name}
+        </h2>
+
+        <div className="mt-4 grid grid-cols-2 gap-4">
+          <div>
+            <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+              Location
+            </p>
+            <p className="mt-1 font-Plex text-sm text-concrete">
+              {project.location || '—'}
+            </p>
+          </div>
+          <div>
+            <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+              Client
+            </p>
+            <p className="mt-1 font-Plex text-sm text-concrete">
+              {project.client_name || '—'}
+            </p>
+          </div>
+        </div>
+
+        {project.project_description && (
+          <div className="mt-4">
+            <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+              Description
+            </p>
+            <p className="mt-1 font-Plex text-sm leading-relaxed text-steel">
+              {project.project_description}
+            </p>
+          </div>
+        )}
+      </div>
     </section>
   )
 }

@@ -1,11 +1,10 @@
-import React from 'react'
 import { getDate } from './getTime'
 
 function GetDate() {
   return (
-    <h2 className="mb-3 font-Roboto font-medium capitalize text-secondary-content/75">
+    <p className="font-Mono text-xs uppercase tracking-widest text-steel">
       {getDate()}
-    </h2>
+    </p>
   )
 }
 

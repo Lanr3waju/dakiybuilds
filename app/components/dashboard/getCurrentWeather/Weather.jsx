@@ -1,43 +1,43 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useContext } from 'react'
 import Image from 'next/image'
+import { DakiyStore } from '@/context/context'
 import { getCurrentWeather } from './getWeather'
 
 const Weather = () => {
+  const { project } = useContext(DakiyStore)
   const [weather, setWeather] = useState(null)
 
   useEffect(() => {
-    getCurrentWeather('Lagos')
+    if (!project?.location) return
+    getCurrentWeather(project.location)
       .then((data) => setWeather(data))
       .catch((error) => console.error('Error fetching weather:', error))
-  }, [])
+  }, [project?.location])
 
-  if (!weather) {
-    return <p>Loading...</p>
+  if (!weather?.weather?.[0]) {
+    return null
   }
 
-  // Weather icon URL from OpenWeatherMap API
   const weatherIcon = `https://openweathermap.org/img/wn/${weather.weather[0].icon}@2x.png`
 
   return (
-    <section className="flex flex-col font-Roboto text-sm">
-      <div className="flex items-center">
-        <div className="relative h-12 w-12">
-          <Image
-            src={weatherIcon}
-            alt={weather.weather[0].description}
-            fill
-            sizes="100%" // Optimize the image based on its container
-          />
-        </div>
-        <div className="ml-2">
-          <p className="font-medium capitalize text-info">
-            {weather.main.temp}°C
-          </p>
-          <p className="font-medium capitalize text-secondary-content">
-            {weather.weather[0].description}
-          </p>
-        </div>
+    <section className="flex items-center gap-2">
+      <div className="relative h-10 w-10 shrink-0">
+        <Image
+          src={weatherIcon}
+          alt={weather.weather[0].description}
+          fill
+          sizes="100%"
+        />
+      </div>
+      <div>
+        <p className="font-Mono text-sm tabular-nums text-chalk">
+          {Math.round(weather.main.temp)}°C
+        </p>
+        <p className="font-Plex text-xs capitalize text-steel">
+          {weather.weather[0].description}
+        </p>
       </div>
     </section>
   )
