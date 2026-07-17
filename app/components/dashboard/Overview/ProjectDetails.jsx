@@ -3,10 +3,11 @@ import { DakiyStore } from '@/context/context'
 import { useContext, useEffect, useState } from 'react'
 import Image from 'next/image'
 import replaceSpacesWithHyphensAndLowerCase from '../../utils/replaceSpacesWithHyphens'
+import BlueprintPlaceholder from '../../utils/BlueprintPlaceholder'
 
 function ProjectDetails() {
   const { project } = useContext(DakiyStore)
-  const [pictureSrc, setPictureSrc] = useState('/logo.png')
+  const [pictureSrc, setPictureSrc] = useState(null)
   const [isImageLoading, setIsImageLoading] = useState(true)
 
   useEffect(() => {
@@ -16,18 +17,10 @@ function ProjectDetails() {
 
     fetch(url)
       .then((response) => {
-        if (response.ok) {
-          setPictureSrc(url)
-        } else {
-          setPictureSrc(
-            'https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png'
-          )
-        }
+        setPictureSrc(response.ok ? url : null)
       })
       .catch(() => {
-        setPictureSrc(
-          'https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png'
-        )
+        setPictureSrc(null)
       })
       .finally(() => {
         setIsImageLoading(false)
@@ -40,7 +33,7 @@ function ProjectDetails() {
         <div className="flex h-64 items-center justify-center bg-line/30">
           <span className="loading loading-dots loading-md text-chalk"></span>
         </div>
-      ) : (
+      ) : pictureSrc ? (
         <Image
           className="h-64 w-full object-cover"
           priority
@@ -50,6 +43,8 @@ function ProjectDetails() {
           src={pictureSrc}
           alt="Picture of site"
         />
+      ) : (
+        <BlueprintPlaceholder />
       )}
       <div className="p-4">
         <p className="font-Mono text-xs uppercase tracking-widest text-chalk">

@@ -20,6 +20,7 @@ import { addNewLineBeforeHyphen } from '../../utils/formatProjectDescription'
 import UpdateNotification from './jobUpdates/UpdateNotification'
 import { getProjectsPlus } from './supabaseTables'
 import EditJobState from './EditJobState'
+import BlueprintPlaceholder from '../../utils/BlueprintPlaceholder'
 
 function JobDetailsComponent() {
   const pathname = usePathname()
@@ -59,14 +60,14 @@ function JobDetailsComponent() {
           if (response.ok && response.headers.get('content-type').includes('image')) {
             setPictureSrc(url)
           } else {
-            setPictureSrc("https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png")
+            setPictureSrc(null)
           }
         })
         .catch(() => {
-          setPictureSrc("https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png")
+          setPictureSrc(null)
         })
     } else {
-      setPictureSrc("https://res.cloudinary.com/dbzorthz8/image/upload/v1710414091/logo_qbxief.png") // Use fallback if the project name is missing
+      setPictureSrc(null) // Use fallback if the project name is missing
     }
   }, [currentProject.name])
 
@@ -129,7 +130,8 @@ function JobDetailsComponent() {
             <section className="flex flex-col items-start justify-between p-4 font-Raleway text-primary-content/75 md:flex-row">
               <section className="mb-2 mr-1 w-11/12 rounded-md p-4 shadow-lg shadow-base-300">
                 {/* <Progress progress={currentProject.progress} /> */}
-              <Image
+              {pictureSrc ? (
+                <Image
                   className="h-auto w-full object-contain"
                   priority
                   quality={100}
@@ -138,6 +140,9 @@ function JobDetailsComponent() {
                   src={pictureSrc}
                   alt="Picture of site"
                 />
+              ) : (
+                <BlueprintPlaceholder className="h-72" />
+              )}
                 <span className="mb-6 mt-1 text-center text-xs font-medium text-info">
                 (picture of site)
               </span>

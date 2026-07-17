@@ -1,69 +1,67 @@
 'use client'
-import { DakiyStore } from "@/context/context"
-import { useContext } from "react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from 'recharts';
+import { DakiyStore } from '@/context/context'
+import { useContext, useMemo } from 'react'
+import addCommasToMoney from '../utils/addCommasToNos'
 
-// Set up the x-axis categories
-const categories = ['Labor', 'Material', 'Equipment', 'Subcontractor', 'Others'];
+const categories = ['Labor', 'Material', 'Equipment', 'Subcontractor', 'Others']
 
 export default function BudgetExpenditureChart() {
-    const { budgets, expenditures } = useContext(DakiyStore);
+  const { budgets, expenditures, project } = useContext(DakiyStore)
+  const currency = project?.currency || 'USD'
 
-    // Extract expenditure by category (sum of all expenditures per category)
+  const rows = useMemo(() => {
     const expenditureByCategory = expenditures.reduce((acc, exp) => {
-        const category = exp.category;
-        const amount = parseFloat(exp.amount || 0);
+      const category = exp.category
+      const amount = parseFloat(exp.amount || 0)
+      if (!acc[category]) acc[category] = 0
+      acc[category] += amount
+      return acc
+    }, {})
 
-        if (!acc[category]) {
-            acc[category] = 0;
-        }
-        acc[category] += amount;
+    return categories
+      .map((name) => {
+        const budget = parseFloat(budgets[name] || 0)
+        const spent = expenditureByCategory[name] || 0
+        const percent = budget > 0 ? (spent / budget) * 100 : spent > 0 ? 100 : 0
+        return { name, budget, spent, percent }
+      })
+      .sort((a, b) => b.percent - a.percent)
+  }, [budgets, expenditures])
 
-        return acc;
-    }, {});
+  const barColor = (percent) => {
+    if (percent > 100) return 'bg-red-500'
+    if (percent >= 75) return 'bg-safety'
+    return 'bg-chalk'
+  }
 
-    // Extract budget by category
-    const budgetByCategory = {
-        Labor: parseFloat(budgets.Labor || 0),
-        Material: parseFloat(budgets.Material || 0),
-        Equipment: parseFloat(budgets.Equipment || 0),
-        Subcontractor: parseFloat(budgets.Subcontractor || 0),
-        Others: parseFloat(budgets.Others || 0),
-    };
-
-    // Prepare data for the chart
-    const chartData = categories.map((category) => ({
-        name: category,
-        Expenditure: expenditureByCategory[category] || 0,
-        Budget: budgetByCategory[category],
-    }));
-
-    // Check if data is valid before rendering the chart
-    if (chartData.length === 0) {
-        return <p>No data available for the chart.</p>;
-    }
-
-    return (
-        <section className='my-2 rounded-lg bg-base-100 p-2 font-Roboto text-sm shadow-md'>
-            <h2 className='font-Roboto text-sm font-medium text-primary-content'>Expenditure / Budget</h2>
-            <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={chartData}
-                    margin={{
-                        top: 5,
-                        right: 30,
-                        left: 20,
-                        bottom: 5,
-                    }}
-                >
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="name" />
-                    <YAxis />
-                    <Tooltip />
-                    <Legend />
-                    <Line type="monotone" dataKey="Expenditure" stroke="#f21111" activeDot={{ r: 8 }} />
-                    <Line type="monotone" dataKey="Budget" stroke="#82ca9d" />
-                </LineChart>
-            </ResponsiveContainer>
-        </section>
-    )
+  return (
+    <section className="rounded-sm border border-line bg-panel p-4">
+      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+        Budget Burn by Category
+      </p>
+      <div className="mt-4 flex flex-col gap-4">
+        {rows.map(({ name, budget, spent, percent }) => (
+          <div key={name}>
+            <div className="flex items-baseline justify-between font-Plex text-sm">
+              <span className="text-concrete">{name}</span>
+              <span className="font-Mono text-xs tabular-nums text-steel">
+                {currency} {addCommasToMoney(spent)} / {addCommasToMoney(budget)}
+              </span>
+            </div>
+            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-line">
+              <div
+                className={`h-full rounded-full transition-[width] duration-500 ${barColor(percent)}`}
+                style={{ width: `${Math.min(percent, 100)}%` }}
+              />
+            </div>
+            {percent > 100 && (
+              <p className="mt-1 font-Mono text-[10px] uppercase tracking-widest text-red-400">
+                {Math.round(percent - 100)}% over budget
+              </p>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  )
 }
