@@ -1,24 +1,7 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   daisyui: {
-    themes: [
-      'dark',
-      'cupcake',
-      'bumblebee',
-      'corporate',
-      'retro',
-      'cyberpunk',
-      'valentine',
-      'pastel',
-      'dracula',
-      'cmyk',
-      'acid',
-      'lemonade',
-      'coffee',
-      'dim',
-      'nord',
-    ],
-    dark: 'retro',
+    themes: ['dim'],
     base: 'true',
   },
 

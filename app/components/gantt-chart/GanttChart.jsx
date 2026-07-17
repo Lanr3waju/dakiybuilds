@@ -1,85 +1,61 @@
 'use client'
 import '../../styles/ganttChart.css'
-import {
-  GanttComponent,
-  EditDialogFieldsDirective,
-  DayMarkers,
-  EditDialogFieldDirective,
-  Inject,
-  Edit,
-  Selection,
-  Toolbar,
-  ColumnsDirective,
-  ColumnDirective,
-} from '@syncfusion/ej2-react-gantt'
-import { registerLicense } from '@syncfusion/ej2-base'
-import { useState, useEffect, useContext } from 'react'
+import { Gantt, ViewMode } from 'gantt-task-react'
+import { useState, useEffect, useContext, useMemo } from 'react'
 import { DakiyStore } from '@/context/context'
 import {
   getTasks,
-  getResources,
   addTask,
   updateTask,
   deleteTask,
 } from '../project-schedule/supabaseTables'
 
-registerLicense(process.env.NEXT_PUBLIC_GANTT_LICENSE)
+// Maps our Supabase `tasks` rows into the shape gantt-task-react
+// expects. A row is treated as a "project" bar (a parent/summary row)
+// if any other row references it as a parent.
+function toGanttTasks(rows) {
+  const parentIds = new Set(
+    rows.filter((r) => r.parent_gantt_id).map((r) => r.parent_gantt_id)
+  )
 
-// Maps a Supabase `tasks` row to the shape the Gantt grid expects.
-const toGanttRecord = (task) => ({
-  TaskID: task.gantt_id,
-  TaskName: task.name,
-  StartDate: task.start_date ? new Date(task.start_date) : undefined,
-  EndDate: task.end_date ? new Date(task.end_date) : undefined,
-  Duration: task.duration || undefined,
-  Progress: task.progress || 0,
-  Predecessor: task.predecessor || undefined,
-  parentGanttId: task.parent_gantt_id || undefined,
-  info: task.notes || '',
-  resources: task.resource_ids || [],
-})
+  return rows.map((row) => ({
+    id: String(row.gantt_id),
+    name: row.name,
+    start: row.start_date ? new Date(row.start_date) : new Date(),
+    end: row.end_date
+      ? new Date(row.end_date)
+      : new Date(Date.now() + 24 * 60 * 60 * 1000),
+    progress: row.progress || 0,
+    type: parentIds.has(row.gantt_id) ? 'project' : 'task',
+    project: row.parent_gantt_id ? String(row.parent_gantt_id) : undefined,
+    dependencies: row.predecessor
+      ? row.predecessor.split(',').map((s) => s.trim()).filter(Boolean)
+      : [],
+    styles:
+      parentIds.has(row.gantt_id)
+        ? { backgroundColor: '#161E2E', backgroundSelectedColor: '#2A3648', progressColor: '#4FC3E0', progressSelectedColor: '#4FC3E0' }
+        : { backgroundColor: '#4FC3E0', backgroundSelectedColor: '#3aa8c2', progressColor: '#FF6A13', progressSelectedColor: '#e65f0f' },
+  }))
+}
 
-// Maps a Gantt grid record back to the shape Supabase expects.
-const toTaskPayload = (record) => ({
-  parentGanttId: record.parentGanttId ?? record.parentItem?.taskId ?? null,
-  name: record.TaskName,
-  startDate: record.StartDate
-    ? new Date(record.StartDate).toISOString().slice(0, 10)
-    : null,
-  endDate: record.EndDate
-    ? new Date(record.EndDate).toISOString().slice(0, 10)
-    : null,
-  duration: record.Duration,
-  progress: record.Progress,
-  predecessor: record.Predecessor,
-  notes: record.info,
-  resourceIds: record.resources,
-})
+const emptyForm = { name: '', startDate: '', endDate: '', progress: 0, parent: '', dependsOn: [] }
 
 function GanttChart() {
   const { project } = useContext(DakiyStore)
   const projectId = project?.id
 
-  const [data, setData] = useState([])
-  const [resources, setResources] = useState([])
+  const [rows, setRows] = useState([])
   const [isLoading, setIsLoading] = useState(true)
+  const [viewMode, setViewMode] = useState(ViewMode.Week)
+  const [selectedTask, setSelectedTask] = useState(null)
+  const [form, setForm] = useState(emptyForm)
+  const [isEditing, setIsEditing] = useState(false)
+  const [collapsedIds, setCollapsedIds] = useState(new Set())
 
   const reload = async () => {
     if (!projectId) return
-    const [tasks, resourceRows] = await Promise.all([
-      getTasks(projectId),
-      getResources(projectId),
-    ])
-    setData(tasks.map(toGanttRecord))
-    setResources(
-      resourceRows.map((r) => ({
-        id: r.resource_id,
-        name: r.name,
-        group: r.resource_group,
-        rate: r.rate,
-        quantity: r.quantity,
-      }))
-    )
+    const data = await getTasks(projectId)
+    setRows(data)
     setIsLoading(false)
   }
 
@@ -88,98 +64,97 @@ function GanttChart() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
-  const actionComplete = async (args) => {
+  const ganttTasks = useMemo(
+    () =>
+      toGanttTasks(rows).map((t) => ({
+        ...t,
+        hideChildren: t.type === 'project' ? collapsedIds.has(t.id) : undefined,
+      })),
+    [rows, collapsedIds]
+  )
+
+  const resetForm = () => {
+    setForm(emptyForm)
+    setIsEditing(false)
+    setSelectedTask(null)
+  }
+
+  const handleFormSubmit = async (e) => {
+    e.preventDefault()
+    if (!projectId || !form.name || !form.startDate || !form.endDate) return
+
+    const payload = {
+      name: form.name,
+      startDate: form.startDate,
+      endDate: form.endDate,
+      progress: parseInt(form.progress, 10) || 0,
+      parentGanttId: form.parent ? parseInt(form.parent, 10) : null,
+      predecessor: form.dependsOn.join(','),
+    }
+
+    if (isEditing && selectedTask) {
+      await updateTask(projectId, parseInt(selectedTask.id, 10), payload)
+    } else {
+      await addTask(projectId, payload)
+    }
+    resetForm()
+    await reload()
+  }
+
+  const handleSelect = (task) => {
+    setSelectedTask(task)
+    const row = rows.find((r) => String(r.gantt_id) === task.id)
+    if (row) {
+      setForm({
+        name: row.name,
+        startDate: row.start_date || '',
+        endDate: row.end_date || '',
+        progress: row.progress || 0,
+        parent: row.parent_gantt_id ? String(row.parent_gantt_id) : '',
+        dependsOn: row.predecessor
+          ? row.predecessor.split(',').map((s) => s.trim()).filter(Boolean)
+          : [],
+      })
+      setIsEditing(true)
+    }
+  }
+
+  const handleDelete = async () => {
+    if (!selectedTask || !projectId) return
+    if (!confirm(`Delete "${selectedTask.name}"?`)) return
+    await deleteTask(projectId, parseInt(selectedTask.id, 10))
+    resetForm()
+    await reload()
+  }
+
+  const handleDateChange = async (task) => {
     if (!projectId) return
-
-    if (args.requestType === 'save') {
-      const record = args.data
-      const payload = toTaskPayload(record)
-      if (record.TaskID && data.some((t) => t.TaskID === record.TaskID)) {
-        await updateTask(projectId, record.TaskID, payload)
-      } else {
-        await addTask(projectId, payload)
-      }
-      await reload()
-    }
-
-    if (args.requestType === 'add') {
-      const record = Array.isArray(args.data) ? args.data[0] : args.data
-      await addTask(projectId, toTaskPayload(record))
-      await reload()
-    }
-
-    if (args.requestType === 'delete') {
-      const records = Array.isArray(args.data) ? args.data : [args.data]
-      await Promise.all(
-        records.map((record) => deleteTask(projectId, record.TaskID))
-      )
-      await reload()
-    }
+    const row = rows.find((r) => String(r.gantt_id) === task.id)
+    if (!row) return
+    await updateTask(projectId, row.gantt_id, {
+      name: row.name,
+      startDate: task.start.toISOString().slice(0, 10),
+      endDate: task.end.toISOString().slice(0, 10),
+      progress: row.progress,
+      parentGanttId: row.parent_gantt_id,
+      predecessor: row.predecessor,
+    })
+    await reload()
   }
 
-  const taskFields = {
-    id: 'TaskID',
-    name: 'TaskName',
-    startDate: 'StartDate',
-    endDate: 'EndDate',
-    duration: 'Duration',
-    progress: 'Progress',
-    dependency: 'Predecessor',
-    parentID: 'parentGanttId',
-    notes: 'info',
-    resourceInfo: 'resources',
-  }
-  const resourceFields = {
-    id: 'id',
-    name: 'name',
-    group: 'group',
-    rate: 'rate',
-    quantity: 'quantity',
-  }
-  const editSettings = {
-    allowAdding: true,
-    allowEditing: true,
-    allowDeleting: true,
-    allowTaskbarEditing: true,
-    showDeleteConfirmDialog: true,
-  }
-  const splitterSettings = {
-    columnIndex: 2,
-  }
-
-  // Frame the default view around the project's own dates when we
-  // have them, rather than a hardcoded 2023/2024 window.
-  const projectStartDate = project?.start_date
-    ? new Date(project.start_date)
-    : new Date()
-  const projectEndDate = project?.finish_date
-    ? new Date(project.finish_date)
-    : new Date(new Date().setFullYear(new Date().getFullYear() + 1))
-
-  const gridLines = 'Both'
-  const toolbar = [
-    'Add',
-    'Edit',
-    'Update',
-    'Delete',
-    'Cancel',
-    'ExpandAll',
-    'CollapseAll',
-    'Indent',
-    'Outdent',
-  ]
-  const timelineSettings = {
-    topTier: {
-      unit: 'Week',
-      format: 'MMM dd, y',
-    },
-    bottomTier: {
-      unit: 'Day',
-    },
-  }
-  const labelSettings = {
-    leftLabel: 'TaskName',
-    rightLabel: 'resources',
+  const handleProgressChange = async (task) => {
+    if (!projectId) return
+    const row = rows.find((r) => String(r.gantt_id) === task.id)
+    if (!row) return
+    await updateTask(projectId, row.gantt_id, {
+      name: row.name,
+      startDate: row.start_date,
+      endDate: row.end_date,
+      progress: task.progress,
+      parentGanttId: row.parent_gantt_id,
+      predecessor: row.predecessor,
+    })
+    await reload()
   }
 
   if (!projectId) {
@@ -193,73 +168,160 @@ function GanttChart() {
   }
 
   return (
-    <>
-      <a
-        href="/project-schedule"
-        className="btn btn-secondary m-2 w-fit md:w-1/4"
-      >
+    <main className="bg-ink p-4">
+      <a href="/project-schedule" className="btn btn-secondary mb-4 w-fit">
         Back to schedules Page!
       </a>
-      <main className="material3 p-4">
-        <div className="control-pane">
-          <div className="control-section">
-            {isLoading ? (
-              <div className="flex h-96 items-center justify-center">
-                <span className="loading loading-dots loading-lg"></span>
-              </div>
-            ) : (
-              <GanttComponent
-                id="Editing"
-                actionComplete={actionComplete}
-                dataSource={data}
-                dateFormat={'MMM dd, y'}
-                treeColumnIndex={1}
-                allowSelection={true}
-                showColumnMenu={false}
-                highlightWeekends={true}
-                allowUnscheduledTasks={true}
-                projectStartDate={projectStartDate}
-                projectEndDate={projectEndDate}
-                taskFields={taskFields}
-                timelineSettings={timelineSettings}
-                labelSettings={labelSettings}
-                splitterSettings={splitterSettings}
-                height="600px"
-                editSettings={editSettings}
-                gridLines={gridLines}
-                toolbar={toolbar}
-                resourceFields={resourceFields}
-                resources={resources}
-              >
-                <ColumnsDirective>
-                  <ColumnDirective field="TaskID" width="80"></ColumnDirective>
-                  <ColumnDirective
-                    field="TaskName"
-                    headerText="Job Name"
-                    width="250"
-                    clipMode="EllipsisWithTooltip"
-                  ></ColumnDirective>
-                  <ColumnDirective field="StartDate"></ColumnDirective>
-                  <ColumnDirective field="Duration"></ColumnDirective>
-                  <ColumnDirective field="Progress"></ColumnDirective>
-                  <ColumnDirective field="Predecessor"></ColumnDirective>
-                </ColumnsDirective>
-                <EditDialogFieldsDirective>
-                  <EditDialogFieldDirective
-                    type="General"
-                    headerText="General"
-                  ></EditDialogFieldDirective>
-                  <EditDialogFieldDirective type="Dependency"></EditDialogFieldDirective>
-                  <EditDialogFieldDirective type="Resources"></EditDialogFieldDirective>
-                  <EditDialogFieldDirective type="Notes"></EditDialogFieldDirective>
-                </EditDialogFieldsDirective>
-                <Inject services={[Edit, Selection, Toolbar, DayMarkers]} />
-              </GanttComponent>
-            )}
-          </div>
+
+      {/* Add / edit task form */}
+      <form
+        onSubmit={handleFormSubmit}
+        className="mb-4 rounded-sm border border-line bg-panel p-4"
+      >
+        <p className="mb-3 font-Mono text-xs uppercase tracking-widest text-chalk">
+          {isEditing ? `Editing: ${selectedTask?.name}` : 'Add a task'}
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <input
+            className="input input-bordered input-sm flex-1"
+            placeholder="Task name"
+            value={form.name}
+            onChange={(e) => setForm({ ...form, name: e.target.value })}
+          />
+          <input
+            className="input input-bordered input-sm"
+            type="date"
+            value={form.startDate}
+            onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+          />
+          <input
+            className="input input-bordered input-sm"
+            type="date"
+            value={form.endDate}
+            onChange={(e) => setForm({ ...form, endDate: e.target.value })}
+          />
+          <input
+            className="input input-bordered input-sm w-24"
+            type="number"
+            min="0"
+            max="100"
+            placeholder="% done"
+            value={form.progress}
+            onChange={(e) => setForm({ ...form, progress: e.target.value })}
+          />
+          <select
+            className="select select-bordered select-sm"
+            value={form.parent}
+            onChange={(e) => setForm({ ...form, parent: e.target.value })}
+          >
+            <option value="">No parent task</option>
+            {rows
+              .filter((r) => !selectedTask || String(r.gantt_id) !== selectedTask.id)
+              .map((r) => (
+                <option key={r.gantt_id} value={r.gantt_id}>
+                  Under: {r.name}
+                </option>
+              ))}
+          </select>
         </div>
-      </main>
-    </>
+        <div className="mt-3">
+          <label className="mb-1 block font-Mono text-[10px] uppercase tracking-widest text-steel">
+            Depends on (starts after these finish)
+          </label>
+          <select
+            multiple
+            className="select select-bordered select-sm h-20 w-full max-w-md"
+            value={form.dependsOn}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                dependsOn: Array.from(e.target.selectedOptions, (o) => o.value),
+              })
+            }
+          >
+            {rows
+              .filter((r) => !selectedTask || String(r.gantt_id) !== selectedTask.id)
+              .map((r) => (
+                <option key={r.gantt_id} value={r.gantt_id}>
+                  {r.name}
+                </option>
+              ))}
+          </select>
+        </div>
+        <div className="mt-3 flex gap-2">
+          <button className="btn btn-primary btn-sm" type="submit">
+            {isEditing ? 'Save changes' : 'Add task'}
+          </button>
+          {isEditing && (
+            <>
+              <button
+                type="button"
+                onClick={handleDelete}
+                className="btn btn-error btn-sm"
+              >
+                Delete task
+              </button>
+              <button type="button" onClick={resetForm} className="btn btn-ghost btn-sm">
+                Cancel
+              </button>
+            </>
+          )}
+        </div>
+      </form>
+
+      {/* View mode toggle */}
+      <div className="mb-3 flex gap-2">
+        {[ViewMode.Day, ViewMode.Week, ViewMode.Month].map((mode) => (
+          <button
+            key={mode}
+            onClick={() => setViewMode(mode)}
+            className={`btn btn-xs ${viewMode === mode ? 'btn-primary' : 'btn-ghost'}`}
+          >
+            {mode}
+          </button>
+        ))}
+      </div>
+
+      {isLoading ? (
+        <div className="flex h-96 items-center justify-center">
+          <span className="loading loading-dots loading-lg"></span>
+        </div>
+      ) : ganttTasks.length === 0 ? (
+        <p className="rounded-sm border border-line bg-panel p-8 text-center font-Plex text-sm text-steel">
+          No tasks yet. Add your first task above to start building the schedule.
+        </p>
+      ) : (
+        <div className="overflow-x-auto rounded-sm border border-line">
+          <Gantt
+            tasks={ganttTasks}
+            viewMode={viewMode}
+            onDateChange={handleDateChange}
+            onProgressChange={handleProgressChange}
+            onClick={handleSelect}
+            onExpanderClick={(task) => {
+              setCollapsedIds((prev) => {
+                const next = new Set(prev)
+                if (next.has(task.id)) {
+                  next.delete(task.id)
+                } else {
+                  next.add(task.id)
+                }
+                return next
+              })
+            }}
+            listCellWidth="155px"
+            columnWidth={viewMode === ViewMode.Month ? 300 : viewMode === ViewMode.Week ? 250 : 65}
+            barBackgroundColor="#4FC3E0"
+            barProgressColor="#FF6A13"
+            barBackgroundSelectedColor="#3aa8c2"
+            barProgressSelectedColor="#e65f0f"
+            projectBackgroundColor="#161E2E"
+            projectProgressColor="#4FC3E0"
+            todayColor="rgba(255, 106, 19, 0.1)"
+          />
+        </div>
+      )}
+    </main>
   )
 }
 export default GanttChart

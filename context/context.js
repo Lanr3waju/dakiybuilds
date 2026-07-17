@@ -1,7 +1,7 @@
 'use client';
 
 import { createContext, useEffect, useState } from 'react'
-import { fetchCurrentProjectId, getAppTheme, getProjects } from './supabaseTables'
+import { fetchCurrentProjectId, getProjects } from './supabaseTables'
 import { getBudgetsByProjectId, getExpendituresByProjectId } from '@/app/components/project-finance/supabaseTables'
 import { getLogs } from '@/app/components/project-logs/supabaseTables';
 
@@ -12,7 +12,6 @@ function Context({ children }) {
   const [project, setProject] = useState({}) // Current selected project
   const [projects, setProjects] = useState([]) // List of all projects
   const [currentProjectId, setCurrentProjectId] = useState('') // Current selected project ID
-  const [selectedTheme, setSelectedTheme] = useState('corporate') // Theme setting
   const [loading, setLoading] = useState(true) // Loading state
   const [expenditures, setExpenditures] = useState([]) // List of expenditures for the selected project
   const [totalBudget, setTotalBudget] = useState(0) // Total budget for the selected project
@@ -43,16 +42,6 @@ function Context({ children }) {
     workingProjectFinishDate: '',
     workingProjectContractSum: '',
   });
-
-  // Load the theme from the database or fallback to the default theme
-  useEffect(() => {
-    const loadTheme = async () => {
-      const element = document.getElementById('app')
-      const savedAppTheme = await getAppTheme()
-      element.setAttribute('data-theme', savedAppTheme || selectedTheme)
-    };
-    loadTheme();
-  }, [selectedTheme]);
 
   // Update local expenditures based on fetched expenditures
   useEffect(() => {
@@ -214,7 +203,6 @@ function Context({ children }) {
         setBudgets,
         project,
         setProject,
-        setSelectedTheme,
         projects,
         setProjects,
         updateFormData,

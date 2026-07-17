@@ -1,78 +1,126 @@
-'use server'
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
-import getUser from '../utils/getUser'
+'use client'
+import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
 
-const supabase = createServerComponentClient({ cookies })
+const supabase = createClientComponentClient()
+const EVIDENCE_BUCKET = 'expenditure-evidence'
 
-export const registerExpenditure = async ({ amount, category, description, beneficiary }, projectId) => {
-    const user = await getUser()
+export const registerExpenditure = async (
+  { amount, category, description, beneficiary, evidence },
+  projectId
+) => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
-    const { error } = await supabase
-        .from('expenditures')
-        .insert([
-            {
-                amount,
-                category,
-                description,
-                beneficiary,
-                user_id: user.id,
-                project_id: projectId,
-            },
-        ])
+  let addedByName = user?.email || null
+  if (user?.id) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', user.id)
+      .single()
+    if (profile?.full_name) addedByName = profile.full_name
+  }
 
-    if (error) {
-        console.error('Error registering expenditure:', error)
-        return error
+  let evidencePath = null
+  let evidenceUrl = null
+
+  if (evidence) {
+    evidencePath = `${projectId}/${Date.now()}-${evidence.name}`
+    const { error: uploadError } = await supabase.storage
+      .from(EVIDENCE_BUCKET)
+      .upload(evidencePath, evidence)
+
+    if (uploadError) {
+      return { error: uploadError }
     }
 
-    return true // Return true if the operation was successful
+    const {
+      data: { publicUrl },
+    } = supabase.storage.from(EVIDENCE_BUCKET).getPublicUrl(evidencePath)
+    evidenceUrl = publicUrl
+  }
+
+  const { data, error } = await supabase
+    .from('expenditures')
+    .insert([
+      {
+        amount,
+        category,
+        description,
+        beneficiary,
+        user_id: user?.id,
+        project_id: projectId,
+        added_by: user?.id,
+        added_by_name: addedByName,
+        evidence_path: evidencePath,
+        evidence_url: evidenceUrl,
+      },
+    ])
+    .select()
+    .single()
+
+  if (error) {
+    console.error('Error registering expenditure:', error)
+    return { error }
+  }
+
+  return { data }
 }
 
 export const getExpendituresByProjectId = async (projectId) => {
-    const { data: expenditures, error } = await supabase
-        .from('expenditures')
-        .select('*')
-        .eq('project_id', projectId)
+  const { data: expenditures, error } = await supabase
+    .from('expenditures')
+    .select('*')
+    .eq('project_id', projectId)
 
-    if (error) {
-        console.error('Error fetching expenditures:', error)
-        return []
-    }
-    return expenditures // Return the expenditures data
+  if (error) {
+    console.error('Error fetching expenditures:', error)
+    return []
+  }
+  return expenditures
 }
 
-export const setBudget = async ({ Labor, material, Equipment, Subcontractor, Others }, projectId) => {
-    const user = await getUser()
-    const { error } = await supabase
-        .from('budgets')
-        .insert([
-            {
-                Labor,
-                material,
-                Equipment,
-                Subcontractor,
-                Others,
-                user_id: user.id,
-                project_id: projectId,
-            },
-        ])
+export const setBudget = async (
+  { Labor, Material, Equipment, Subcontractor, Others },
+  projectId
+) => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
 
-    if (error) {
-        console.error('Error setting budget:', error)
-        return error
-    }
+  const { data, error } = await supabase
+    .from('budgets')
+    .insert([
+      {
+        Labor,
+        Material,
+        Equipment,
+        Subcontractor,
+        Others,
+        user_id: user?.id,
+        project_id: projectId,
+      },
+    ])
+    .select()
+    .single()
+
+  if (error) {
+    console.error('Error setting budget:', error)
+    return { error }
+  }
+  return { data }
 }
 
 export const getBudgetsByProjectId = async (projectId) => {
-    const { data: budgets, error } = await supabase
-        .from('budgets')
-        .select('Labor, Material, Equipment, Subcontractor, Others')
-        .eq('project_id', projectId)
+  const { data: budgets, error } = await supabase
+    .from('budgets')
+    .select('Labor, Material, Equipment, Subcontractor, Others')
+    .eq('project_id', projectId)
 
-    if (error) {
-        console.error('Error fetching budgets:', error)
-        return []
-    }
-    return budgets // Return the expenditures data
+  if (error) {
+    console.error('Error fetching budgets:', error)
+    return []
+  }
+  return budgets
 }

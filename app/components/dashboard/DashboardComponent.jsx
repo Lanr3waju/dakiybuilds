@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { getAppTheme, getProjects } from '@/context/supabaseTables.js'
+import { getProjects } from '@/context/supabaseTables.js'
 import Greeting from './greeting/Greeting.jsx'
 import Weather from './getCurrentWeather/Weather.jsx'
 import GetDate from './greeting/GetDate.jsx'
@@ -21,7 +21,6 @@ export default function DashboardComponent() {
   const {
     project,
     setProjects,
-    setSelectedTheme,
     loading,
     workingProjectSumAndDate,
     totalExpenditure,
@@ -29,16 +28,6 @@ export default function DashboardComponent() {
   } = useContext(DakiyStore)
   const pathname = usePathname()
   const currency = project?.currency || 'USD'
-
-  useEffect(() => {
-    const appTheme = async () => {
-      const savedAppTheme = await getAppTheme()
-      if (savedAppTheme) {
-        setSelectedTheme(savedAppTheme)
-      }
-    }
-    appTheme()
-  }, [project])
 
   useEffect(() => {
     const fetchProjects = async () => {

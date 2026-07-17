@@ -11,9 +11,7 @@ function BudgetForm() {
     const [isLoading, setIsLoading] = useState(false)
 
     const handleBudgetChange = (category, value) => {
-        // Convert category to lowercase for the modifiedBudgets state
-        const lowerCaseCategory = category.toLowerCase()
-        setModifiedBudgets(prev => ({ ...prev, [lowerCaseCategory]: value }))
+        setModifiedBudgets(prev => ({ ...prev, [category]: value }))
     }
 
     const validateForm = () => {
@@ -48,7 +46,7 @@ function BudgetForm() {
             return
         }
 
-        const error = await setBudget(modifiedBudgets, project.id)
+        const { error } = await setBudget(modifiedBudgets, project.id)
         if (error) {
             alert(`${error.message} Try Again!`)
         } else {

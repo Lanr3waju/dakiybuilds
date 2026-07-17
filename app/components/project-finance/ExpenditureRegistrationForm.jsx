@@ -3,7 +3,7 @@ import { useContext, useState } from 'react'
 import { registerExpenditure } from './supabaseTables';
 
 const ExpenditureRegistrationForm = () => {
-    const { project, setExpendituresTrigger } = useContext(DakiyStore)
+    const { project, expenditures, setExpenditures, setTotalExpenditure } = useContext(DakiyStore)
     const [formData, setFormData] = useState({
         amount: '',
         category: '',
@@ -51,11 +51,15 @@ const ExpenditureRegistrationForm = () => {
             return;
         }
 
-        const error = await registerExpenditure(formData, project.id)
+        const { data, error } = await registerExpenditure(formData, project.id)
         if (error?.message) {
             alert(`${error.message} Try Again!`)
         } else {
-            setExpendituresTrigger(formData)
+            // Update local state directly instead of a full refetch -
+            // the new row is already in `data`, so there's no need to
+            // round-trip back to the database just to display it.
+            setExpenditures([data, ...expenditures])
+            setTotalExpenditure((prev) => prev + parseFloat(data.amount || 0))
             alert('Expenditure successfully added')
             setFormData({
                 amount: '',
@@ -77,7 +81,7 @@ const ExpenditureRegistrationForm = () => {
     return (
         <form className='font-Roboto' onSubmit={handleSubmit}>
             <div className='mt-6'>
-                <label htmlFor="amount" className="mb-2 text-sm font-semibold tracking-widest text-primary-content/40">Amount (₦)</label>
+                <label htmlFor="amount" className="mb-2 text-sm font-semibold tracking-widest text-primary-content/40">Amount ({project?.currency || 'USD'})</label>
                 <input
                     type="number"
                     id="amount"

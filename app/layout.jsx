@@ -27,7 +27,7 @@ export default function RootLayout({ children }) {
   }
 
   return (
-    <html data-theme="corporate" id="app" lang="en" className={`${bodyClass} ${fontVariables}`}>
+    <html data-theme="dim" id="app" lang="en" className={`${bodyClass} ${fontVariables}`}>
       <head>
         <title>{title}</title>
       </head>

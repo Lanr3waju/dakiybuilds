@@ -25,23 +25,6 @@ const fetchUserAndOrganization = async () => {
   return { user, organizations }
 }
 
-export const updateAppTheme = async (selectedTheme) => {
-  const { organizations } = (await fetchUserAndOrganization()) || {}
-  if (!organizations) return;
-
-  const { error } = await supabase
-    .from('organizations')
-    .update({ theme: selectedTheme })
-    .eq('id', organizations.id);
-
-  if (error) return error
-}
-
-export const getAppTheme = async () => {
-  const { organizations } = (await fetchUserAndOrganization()) || {}
-  return organizations ? organizations.theme : null
-}
-
 export const getProjects = async () => {
   const { organizations } = (await fetchUserAndOrganization()) || {}
   if (!organizations) return [];
