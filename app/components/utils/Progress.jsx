@@ -1,23 +1,28 @@
-function Progress({ progress }) {
-  let progressBarColor = 'progress-success'
+function Progress({ progress = 0 }) {
+  const clamped = Math.min(100, Math.max(0, progress || 0))
+  let barColor = 'bg-chalk'
 
-  if (progress >= 0 && progress < 30) {
-    progressBarColor = 'progress-error'
-  } else if (progress >= 30 && progress <= 55) {
-    progressBarColor = 'progress-warning'
+  if (clamped < 30) {
+    barColor = 'bg-red-500'
+  } else if (clamped <= 55) {
+    barColor = 'bg-safety'
   }
 
   return (
-    <>
-      <h2 className="mt-2 font-Poppins font-medium">
-        Project is at {progress}% completion
-      </h2>
-      <progress
-        className={`progress ${progressBarColor} h-3 w-full`}
-        value={progress}
-        max="100"
-      ></progress>
-    </>
+    <div className="mt-2">
+      <div className="flex items-center justify-between">
+        <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+          Progress
+        </p>
+        <p className="font-Mono text-xs tabular-nums text-steel">{clamped}%</p>
+      </div>
+      <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-line">
+        <div
+          className={`h-full rounded-full transition-[width] duration-500 ${barColor}`}
+          style={{ width: `${clamped}%` }}
+        ></div>
+      </div>
+    </div>
   )
 }
 
