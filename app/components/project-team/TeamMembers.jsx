@@ -10,45 +10,52 @@ function TeamMembers({ teamMembers, setTeamMembers }) {
 
   return (
     <section className="mt-5">
-      <div className="overflow-x-auto font-Roboto">
-        <table className="table table-zebra table-xs">
-          <thead className="bg-primary-content text-neutral-content">
-            <tr>
-              <th>Name</th>
-              <th>Role</th>
-              <th>Email</th>
-              <th>Status</th>
-              <th>Added</th>
-              <th>More</th>
+      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+        Members {teamMembers.length > 0 && `(${teamMembers.length})`}
+      </p>
+      <div className="mt-3 overflow-x-auto rounded-sm border border-line">
+        <table className="table w-full">
+          <thead>
+            <tr className="border-b border-line bg-panel font-Mono text-[10px] uppercase tracking-widest text-steel">
+              <th className="p-3 text-left font-normal">Name</th>
+              <th className="p-3 text-left font-normal">Role</th>
+              <th className="p-3 text-left font-normal">Email</th>
+              <th className="p-3 text-left font-normal">Status</th>
+              <th className="p-3 text-left font-normal">Added</th>
+              <th className="p-3"></th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="bg-panel">
             {teamMembers.length === 0 ? (
               <tr>
-                <td colSpan={6} className="text-center opacity-60">
+                <td colSpan={6} className="p-6 text-center font-Plex text-sm text-steel">
                   No team members added to this project yet.
                 </td>
               </tr>
             ) : (
               teamMembers.map(({ id, name, role, email, status, created_at }) => (
-                <tr key={id}>
-                  <td>{name || '—'}</td>
-                  <td>{role || '—'}</td>
-                  <td className="capitalize">{email}</td>
-                  <td>
+                <tr key={id} className="border-b border-line last:border-b-0">
+                  <td className="p-3 font-Plex text-sm text-concrete">{name || '—'}</td>
+                  <td className="p-3 font-Plex text-sm text-steel">{role || '—'}</td>
+                  <td className="p-3 font-Plex text-sm capitalize text-steel">{email}</td>
+                  <td className="p-3">
                     <span
-                      className={`badge badge-sm ${
-                        status === 'active' ? 'badge-success' : 'badge-warning'
+                      className={`rounded-sm px-2 py-1 font-Mono text-[10px] uppercase tracking-widest ${
+                        status === 'active'
+                          ? 'bg-chalk/10 text-chalk'
+                          : 'bg-safety/10 text-safety'
                       }`}
                     >
                       {status}
                     </span>
                   </td>
-                  <td>{created_at ? new Date(created_at).toLocaleDateString() : '—'}</td>
-                  <td>
+                  <td className="p-3 font-Mono text-[10px] uppercase tracking-widest text-steel">
+                    {created_at ? new Date(created_at).toLocaleDateString() : '—'}
+                  </td>
+                  <td className="p-3">
                     <button
                       onClick={() => handleRemove(id)}
-                      className="btn btn-outline btn-error btn-xs"
+                      className="rounded-sm border border-line px-2 py-1 font-Mono text-[10px] uppercase tracking-widest text-steel transition-colors hover:border-red-500 hover:text-red-400"
                     >
                       remove
                     </button>
