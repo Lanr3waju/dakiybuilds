@@ -1,6 +1,5 @@
 'use client'
 import { useContext, useEffect, useState } from 'react'
-import HorizontalLine from '../utils/HorizontalLine'
 import Progress from '../utils/Progress'
 import NewResourceForm from './NewResource'
 import Resources from './Resources'
@@ -10,7 +9,6 @@ import extractDate from '../utils/extractDateFromTimestamp'
 import { getResources } from './supabaseTables'
 
 function ProjectSchedulePage() {
-  const [openGantt, setOpenGantt] = useState(false)
   const [resources, setResources] = useState([])
   const { loading, project, workingProjectSumAndDate } = useContext(DakiyStore)
   const projectId = project?.id
@@ -25,66 +23,62 @@ function ProjectSchedulePage() {
     loadResources()
   }, [projectId])
 
-  const handleGantt = () => {
-    setOpenGantt(true)
-  }
-
   // Loading state
   if (loading) {
     return (
       <div className="flex h-screen flex-col items-center justify-center bg-transparent">
         <span className="loading loading-dots loading-lg"></span>
-        <p className="mt-4 text-lg">Fetching your project documents, please hold on...</p>
+        <p className="mt-4 text-lg">Fetching your project schedule, please hold on...</p>
       </div>
     )
   }
 
   return Object.keys(project).length > 0 ? (
-    <>
-      {openGantt && (
-        <div className="flex h-full w-full items-center justify-center">
-          <progress className="progress progress-success mx-auto my-9 h-4 w-4/5"></progress>
-        </div>
-      )}
+    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+        Timeline & materials
+      </p>
+      <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+        Schedule
+      </h1>
 
-      <main className={`${openGantt ? 'hidden' : 'p-4'}`}>
-        <section className="mx-auto my-8 rounded-lg border-2 border-accent bg-accent/10 p-4">
-          <Progress progress={project.progress} />
-          <div className="flex w-full justify-between font-Poppins text-sm font-semibold text-primary-content/70">
-            <div>{extractDate(project.start_date)}</div>
-            <div>
-              {extractDate(workingProjectSumAndDate.workingProjectFinishDate)}
-            </div>
-          </div>
-          <a
-            onClick={handleGantt}
-            href="/project-schedule/gantt-chart"
-            className="btn btn-secondary mt-5 w-full md:w-1/4"
-          >
-            open gantt chart
-          </a>
-        </section>
-        <HorizontalLine />
-        <section className="mt-8">
-          <h2 className="font-semibold uppercase text-primary-content/75">
-            Resource Sheet
-          </h2>
+      <section className="mt-5 rounded-sm border border-line bg-panel p-4">
+        <Progress progress={project.progress} />
+        <div className="mt-3 flex w-full justify-between font-Mono text-xs uppercase tracking-widest text-steel">
+          <div>Start: {extractDate(project.start_date)}</div>
+          <div>Finish: {extractDate(workingProjectSumAndDate.workingProjectFinishDate)}</div>
+        </div>
+        <Link
+          href="/project-schedule/gantt-chart"
+          className="mt-4 block w-full rounded-sm bg-safety px-4 py-2.5 text-center font-Mono text-xs uppercase tracking-widest text-ink md:w-fit"
+        >
+          Open Gantt chart
+        </Link>
+      </section>
+
+      <section className="mt-6">
+        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+          Resource Sheet
+        </p>
+        <div className="mt-3 rounded-sm border border-line bg-panel p-4">
           <NewResourceForm
             projectId={projectId}
             onAdded={(newResource) => setResources([...resources, newResource])}
           />
-          <Resources resources={resources} setResources={setResources} />
-        </section>
-      </main>
-    </>
+        </div>
+        <Resources resources={resources} setResources={setResources} />
+      </section>
+    </div>
   ) : (
-    <h1 className="m-7 rounded-lg border-2 border-error bg-error-content p-2 text-center text-lg font-bold uppercase text-error">
-      Add and Select a Project{' '}
-      <Link className="link link-info" href="/all-jobs">
-        Here
-      </Link>{' '}
-      to access the Schedules
-    </h1>
+    <div className="flex min-h-screen items-center justify-center bg-ink p-4">
+      <h1 className="max-w-md rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+        Add and Select a Project{' '}
+        <Link className="underline" href="/all-jobs">
+          Here
+        </Link>{' '}
+        to access the Schedules
+      </h1>
+    </div>
   )
 }
 

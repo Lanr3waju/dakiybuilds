@@ -77,23 +77,25 @@ const NewResourceForm = ({ projectId, onAdded }) => {
   }
 
   return (
-    <div className="pt-3">
-      <div role="tablist" className="tabs tabs-boxed w-fit">
+    <div>
+      <div className="flex w-fit gap-1 rounded-sm border border-line p-1">
         {TABS.map((tab) => (
-          <a
+          <button
             key={tab}
-            role="tab"
-            className={`tab ${activeTab === tab ? 'tab-active' : ''}`}
+            type="button"
             onClick={() => handleTabChange(tab)}
+            className={`rounded-sm px-3 py-1.5 font-Mono text-xs uppercase tracking-widest transition-colors ${
+              activeTab === tab ? 'bg-safety text-ink' : 'text-steel hover:text-concrete'
+            }`}
           >
             {tab}
-          </a>
+          </button>
         ))}
       </div>
 
-      <form className="flex w-full flex-col justify-between pt-4 font-Poppins text-lg font-bold uppercase md:flex-row">
+      <form className="mt-4 flex w-full flex-col gap-3 md:flex-row">
         <input
-          className="input input-bordered input-warning mx-1 mb-3 w-full placeholder:text-xs md:max-w-[25%]"
+          className="input input-bordered flex-1"
           placeholder={`Enter ${activeTab.toLowerCase().slice(0, -1)} name`}
           aria-label="Resource name"
           type="text"
@@ -106,7 +108,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
           name="unit"
           value={formData.unit}
           onChange={handleInputChange}
-          className="select select-warning mx-1 mb-3 w-full placeholder:text-xs md:max-w-[25%]"
+          className="select select-bordered flex-1"
         >
           <option value="" disabled>
             Select unit
@@ -119,7 +121,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
         </select>
 
         <input
-          className="input input-bordered input-warning mx-1 mb-3 w-full placeholder:text-xs md:max-w-[25%]"
+          className="input input-bordered flex-1"
           placeholder="Enter quantity"
           aria-label="Quantity"
           type="number"
@@ -130,7 +132,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
 
         {activeTab !== 'Materials' && (
           <input
-            className="input input-bordered input-warning mx-1 mb-3 w-full placeholder:text-xs md:max-w-[25%]"
+            className="input input-bordered flex-1"
             placeholder="Rate (optional)"
             aria-label="Rate"
             type="number"
@@ -140,10 +142,10 @@ const NewResourceForm = ({ projectId, onAdded }) => {
           />
         )}
       </form>
-      {error && <p className="mb-2 text-sm text-error">{error}</p>}
+      {error && <p className="mt-2 text-sm text-error">{error}</p>}
       <button
         onClick={handleSubmit}
-        className="btn btn-success block w-full"
+        className="mt-3 w-full rounded-sm bg-safety px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40"
         type="submit"
         disabled={!formData.name || isSubmitting}
       >
