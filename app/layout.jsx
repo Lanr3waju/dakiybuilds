@@ -21,7 +21,7 @@ export default function RootLayout({ children }) {
     bodyClass = 'bg-base-100'
   } else if (pathname === '/project-schedule/gantt-chart') {
     title = 'gantt-chart'
-    bodyClass = 'bg-white'
+    bodyClass = 'bg-ink'
   } else {
     bodyClass = 'bg-base-100'
   }

@@ -1,7 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
 import HorizontalLine from '../utils/HorizontalLine'
-import AppTheme from './AppTheme'
 import {
   getAccountData,
   updateProfile,
@@ -181,17 +180,6 @@ function AccountSettingsPage() {
             {isSavingOrg ? 'Saving...' : 'Save organization'}
           </button>
         </form>
-      </section>
-
-      <HorizontalLine />
-
-      <section className="my-8">
-        <h2 className="font-semibold uppercase text-primary-content/75">
-          App theme
-        </h2>
-        <div className="mt-3">
-          <AppTheme />
-        </div>
       </section>
 
       <HorizontalLine />

@@ -40,7 +40,7 @@ export function AddDocs({ projectId, onUploaded }) {
         <div
           className={`alert ${
             status.type === 'success' ? 'alert-success' : 'alert-error'
-          } absolute left-0 transition-all delay-100`}
+          } mb-2 w-full`}
         >
           <span>{status.message}</span>
         </div>

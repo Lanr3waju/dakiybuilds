@@ -148,6 +148,15 @@ const EditableProjectForm = () => {
         onChange={handleInputChange}
       />
 
+      <p className="mb-3 rounded-sm bg-base-200 p-3 normal-case tracking-normal text-sm opacity-80">
+        Project progress ({project?.progress ?? 0}%) is calculated automatically
+        from task completion on the{' '}
+        <a href="/project-schedule" className="link link-primary">
+          schedule
+        </a>{' '}
+        — update task progress there rather than here.
+      </p>
+
       <button className="btn btn-success" type="submit" disabled={isSubmitting}>
         {isSubmitting ? 'Updating...' : 'Update Project'}
       </button>

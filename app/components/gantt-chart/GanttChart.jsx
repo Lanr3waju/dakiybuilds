@@ -8,6 +8,7 @@ import {
   addTask,
   updateTask,
   deleteTask,
+  getProjectProgress,
 } from '../project-schedule/supabaseTables'
 
 // Maps our Supabase `tasks` rows into the shape gantt-task-react
@@ -41,7 +42,7 @@ function toGanttTasks(rows) {
 const emptyForm = { name: '', startDate: '', endDate: '', progress: 0, parent: '', dependsOn: [] }
 
 function GanttChart() {
-  const { project } = useContext(DakiyStore)
+  const { project, setProject } = useContext(DakiyStore)
   const projectId = project?.id
 
   const [rows, setRows] = useState([])
@@ -57,6 +58,14 @@ function GanttChart() {
     const data = await getTasks(projectId)
     setRows(data)
     setIsLoading(false)
+
+    // The trigger on `tasks` recalculates projects.progress
+    // automatically - pull the fresh value into context so the
+    // dashboard gauge/stat cards update immediately, without a reload.
+    const progress = await getProjectProgress(projectId)
+    if (progress !== null) {
+      setProject((prev) => ({ ...prev, progress }))
+    }
   }
 
   useEffect(() => {
@@ -168,7 +177,7 @@ function GanttChart() {
   }
 
   return (
-    <main className="bg-ink p-4">
+    <main className="min-h-screen bg-ink p-4">
       <a href="/project-schedule" className="btn btn-secondary mb-4 w-fit">
         Back to schedules Page!
       </a>
@@ -181,35 +190,59 @@ function GanttChart() {
         <p className="mb-3 font-Mono text-xs uppercase tracking-widest text-chalk">
           {isEditing ? `Editing: ${selectedTask?.name}` : 'Add a task'}
         </p>
-        <div className="flex flex-wrap gap-3">
-          <input
-            className="input input-bordered input-sm flex-1"
-            placeholder="Task name"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-          />
-          <input
-            className="input input-bordered input-sm"
-            type="date"
-            value={form.startDate}
-            onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-          />
-          <input
-            className="input input-bordered input-sm"
-            type="date"
-            value={form.endDate}
-            onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-          />
-          <input
-            className="input input-bordered input-sm w-24"
-            type="number"
-            min="0"
-            max="100"
-            placeholder="% done"
-            value={form.progress}
-            onChange={(e) => setForm({ ...form, progress: e.target.value })}
-          />
-          <select
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="flex flex-1 flex-col gap-1">
+            <label className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+              Task name
+            </label>
+            <input
+              className="input input-bordered input-sm"
+              placeholder="Task name"
+              value={form.name}
+              onChange={(e) => setForm({ ...form, name: e.target.value })}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+              Start date
+            </label>
+            <input
+              className="input input-bordered input-sm"
+              type="date"
+              value={form.startDate}
+              onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+              End date
+            </label>
+            <input
+              className="input input-bordered input-sm"
+              type="date"
+              value={form.endDate}
+              onChange={(e) => setForm({ ...form, endDate: e.target.value })}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+              % done
+            </label>
+            <input
+              className="input input-bordered input-sm w-24"
+              type="number"
+              min="0"
+              max="100"
+              placeholder="% done"
+              value={form.progress}
+              onChange={(e) => setForm({ ...form, progress: e.target.value })}
+            />
+          </div>
+          <div className="flex flex-col gap-1">
+            <label className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+              Parent task
+            </label>
+            <select
             className="select select-bordered select-sm"
             value={form.parent}
             onChange={(e) => setForm({ ...form, parent: e.target.value })}
@@ -223,6 +256,7 @@ function GanttChart() {
                 </option>
               ))}
           </select>
+          </div>
         </div>
         <div className="mt-3">
           <label className="mb-1 block font-Mono text-[10px] uppercase tracking-widest text-steel">
@@ -291,7 +325,7 @@ function GanttChart() {
           No tasks yet. Add your first task above to start building the schedule.
         </p>
       ) : (
-        <div className="overflow-x-auto rounded-sm border border-line">
+        <div className="inline-block max-w-full overflow-x-auto rounded-sm border border-line bg-white">
           <Gantt
             tasks={ganttTasks}
             viewMode={viewMode}

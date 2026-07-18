@@ -59,6 +59,17 @@ export const deleteResource = async (id) => {
   return { success: true }
 }
 
+export const getProjectProgress = async (projectId) => {
+  const { data, error } = await supabase
+    .from('projects')
+    .select('progress')
+    .eq('id', projectId)
+    .single()
+
+  if (error) return null
+  return data.progress
+}
+
 // ---------- Gantt tasks ----------
 
 export const getTasks = async (projectId) => {
