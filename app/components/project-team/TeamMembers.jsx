@@ -1,49 +1,62 @@
-import teamData from './teamData.json'
+import { removeTeamMember } from './supabaseTables'
 
-function TeamMembers() {
+function TeamMembers({ teamMembers, setTeamMembers }) {
+  const handleRemove = async (id) => {
+    const { success } = await removeTeamMember(id)
+    if (success) {
+      setTeamMembers(teamMembers.filter((member) => member.id !== id))
+    }
+  }
+
   return (
     <section className="mt-5">
       <div className="overflow-x-auto font-Roboto">
         <table className="table table-zebra table-xs">
           <thead className="bg-primary-content text-neutral-content">
             <tr>
-              <th>S/N</th>
               <th>Name</th>
               <th>Role</th>
-              <th>Phone</th>
               <th>Email</th>
-              <th>Last Login</th>
+              <th>Status</th>
+              <th>Added</th>
               <th>More</th>
             </tr>
           </thead>
           <tbody>
-            {teamData.map(({ id, name, role, phone, email, lastLoginDate }) => (
-              <tr key={id}>
-                <th>{id}</th>
-                <td>{name}</td>
-                <td>{role}</td>
-                <td>{phone}</td>
-                <td className="capitalize">{email}</td>
-                <td>{lastLoginDate}</td>
-                <td>
-                  <button className="btn  btn-outline btn-info btn-xs">
-                    details
-                  </button>
+            {teamMembers.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="text-center opacity-60">
+                  No team members added to this project yet.
                 </td>
               </tr>
-            ))}
+            ) : (
+              teamMembers.map(({ id, name, role, email, status, created_at }) => (
+                <tr key={id}>
+                  <td>{name || '—'}</td>
+                  <td>{role || '—'}</td>
+                  <td className="capitalize">{email}</td>
+                  <td>
+                    <span
+                      className={`badge badge-sm ${
+                        status === 'active' ? 'badge-success' : 'badge-warning'
+                      }`}
+                    >
+                      {status}
+                    </span>
+                  </td>
+                  <td>{created_at ? new Date(created_at).toLocaleDateString() : '—'}</td>
+                  <td>
+                    <button
+                      onClick={() => handleRemove(id)}
+                      className="btn btn-outline btn-error btn-xs"
+                    >
+                      remove
+                    </button>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
-          <tfoot className="bg-primary-content text-neutral-content">
-            <tr>
-              <th>S/N</th>
-              <th>Name</th>
-              <th>Role</th>
-              <th>Phone</th>
-              <th>Email</th>
-              <th>Last Login</th>
-              <th>More</th>
-            </tr>
-          </tfoot>
         </table>
       </div>
     </section>
