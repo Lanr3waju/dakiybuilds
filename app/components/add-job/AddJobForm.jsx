@@ -1,6 +1,5 @@
 'use client'
 import React, { useContext, useEffect, useRef, useState } from 'react'
-import HorizontalLine from '../utils/HorizontalLine'
 import Link from 'next/link'
 import SuccessModal from './SuccessModal'
 import { validateForm } from './validateForm'
@@ -29,6 +28,8 @@ const currencies = [
   'USD', 'EUR', 'GBP', 'NGN', 'ZAR', 'KES', 'GHS', 'EGP',
   'INR', 'CAD', 'AUD', 'AED', 'CNY', 'JPY', 'BRL', 'MXN', 'PHP', 'PKR',
 ]
+
+const fieldLabel = 'mt-4 block font-Mono text-[10px] uppercase tracking-widest text-steel'
 
 const AddJobForm = () => {
   const initialJobData = {
@@ -136,65 +137,66 @@ const AddJobForm = () => {
   }
 
   return (
-    <section className="p-6">
+    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
       <SuccessModal />
-      <h2 className="text-xl font-bold uppercase text-primary-content/75">
+      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+        New project
+      </p>
+      <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
         Add Job
-      </h2>
-      <HorizontalLine />
-      <h2 className="font-bold text-primary">
+      </h1>
+      <p className="mt-2 max-w-2xl font-Plex text-sm text-steel">
         Fields marked required are what we use to track and forecast this
         project. Everything else is optional context you can add now or
         later.
-      </h2>
+      </p>
+
       <form
         ref={containerRef}
         onSubmit={handleSubmission}
-        className="mx-auto mb-10 mt-5 flex w-5/6 flex-col rounded-lg bg-base-200 p-10 shadow-md shadow-base-300"
+        className="mx-auto mt-5 flex w-full max-w-3xl flex-col rounded-sm border border-line bg-panel p-6 md:p-8"
       >
         <Link
-          className="btn btn-error mb-3 ml-auto w-full text-3xl md:max-w-fit"
+          className="ml-auto rounded-sm border border-line px-3 py-1 font-Mono text-xs uppercase tracking-widest text-steel hover:text-red-400"
           href="/dakiyboard"
         >
-          X
+          Cancel
         </Link>
 
         {/* File Upload */}
-        <section>
-          <p className="text-sm font-medium">
-            Upload a site picture, if available{' '}
-            <span className="text-error">
-              (900kb maximum image size) please wait till you get an alert
-              &apos;File uploaded successfully&apos; before leaving the page.
+        <section className="mt-2">
+          <p className="font-Plex text-sm text-steel">
+            Upload a site picture, if available.{' '}
+            <span className="text-safety">
+              (900kb maximum) wait for the &apos;uploaded successfully&apos; alert before leaving the page.
             </span>
           </p>
-          <div className="flex items-center">
+          <div className="mt-2 flex items-center">
             <input
               disabled={!jobData.jobName || !jobData.jobLocation}
-              className="file-input file-input-bordered file-input-primary mb-1 w-full max-w-md"
+              className="file-input file-input-bordered w-full max-w-md"
               type="file"
               accept="image/png, image/jpeg, image/webp"
               onChange={handleFileChange}
             />
             {isLoading && (
-              <span className="loading loading-spinner loading-md ml-4 text-primary"></span>
+              <span className="loading loading-spinner loading-md ml-4 text-chalk"></span>
             )}
-            {picture && <DoneOutline className="ml-4 text-green-500" />}
+            {picture && <DoneOutline className="ml-4 text-chalk" />}
           </div>
-          <p className="m-1 rounded-md bg-error p-2 text-xs text-white">
-            Add the project name and location below first to unlock the site
-            picture upload.
+          <p className="mt-1 font-Mono text-[10px] uppercase tracking-widest text-steel">
+            Add the project name and location below first to unlock this upload.
           </p>
         </section>
 
-        <h3 className="mb-2 mt-6 font-Mono text-xs uppercase tracking-widest text-primary">
+        <h3 className="mb-1 mt-6 border-t border-line pt-4 font-Mono text-xs uppercase tracking-widest text-chalk">
           Required
         </h3>
 
-        <label htmlFor="jobName">Project Name</label>
+        <label htmlFor="jobName" className={fieldLabel}>Project Name</label>
         <input
           ref={refs.jobName}
-          className="input input-bordered input-primary mb-1 w-full font-Roboto"
+          className="input input-bordered mt-1 w-full"
           type="text"
           id="jobName"
           name="jobName"
@@ -202,13 +204,13 @@ const AddJobForm = () => {
           onChange={handleInputChange}
         />
         {errors.jobName && (
-          <p className="mb-5 font-Roboto text-error">{errors.jobName}</p>
+          <p className="mt-1 font-Plex text-sm text-red-400">{errors.jobName}</p>
         )}
 
-        <label htmlFor="jobType">Project Type</label>
+        <label htmlFor="jobType" className={fieldLabel}>Project Type</label>
         <select
           ref={refs.jobType}
-          className="select select-bordered select-primary mb-1 w-full max-w-md font-Roboto"
+          className="select select-bordered mt-1 w-full max-w-md"
           id="jobType"
           name="jobType"
           value={jobData.jobType}
@@ -224,13 +226,13 @@ const AddJobForm = () => {
           ))}
         </select>
         {errors.jobType && (
-          <p className="mb-5 font-Roboto text-error">{errors.jobType}</p>
+          <p className="mt-1 font-Plex text-sm text-red-400">{errors.jobType}</p>
         )}
 
-        <label htmlFor="jobLocation">Location</label>
+        <label htmlFor="jobLocation" className={fieldLabel}>Location</label>
         <input
           ref={refs.jobLocation}
-          className="input input-bordered input-primary mb-1 w-full font-Roboto"
+          className="input input-bordered mt-1 w-full"
           type="text"
           id="jobLocation"
           name="jobLocation"
@@ -239,15 +241,15 @@ const AddJobForm = () => {
           onChange={handleInputChange}
         />
         {errors.jobLocation && (
-          <p className="mb-5 font-Roboto text-error">{errors.jobLocation}</p>
+          <p className="mt-1 font-Plex text-sm text-red-400">{errors.jobLocation}</p>
         )}
 
         <div className="flex w-full items-start gap-3">
           <div className="w-1/3">
-            <label htmlFor="currency">Currency</label>
+            <label htmlFor="currency" className={fieldLabel}>Currency</label>
             <select
               ref={refs.currency}
-              className="select select-bordered select-primary mb-1 w-full font-Roboto"
+              className="select select-bordered mt-1 w-full"
               id="currency"
               name="currency"
               value={jobData.currency}
@@ -261,10 +263,10 @@ const AddJobForm = () => {
             </select>
           </div>
           <div className="flex-1">
-            <label htmlFor="contractSum">Contract Sum</label>
+            <label htmlFor="contractSum" className={fieldLabel}>Contract Sum</label>
             <input
               ref={refs.contractSum}
-              className="input input-bordered input-primary mb-1 w-full font-Roboto"
+              className="input input-bordered mt-1 w-full"
               type="number"
               id="contractSum"
               name="contractSum"
@@ -274,15 +276,15 @@ const AddJobForm = () => {
           </div>
         </div>
         {errors.contractSum && (
-          <p className="mb-5 font-Roboto text-error">{errors.contractSum}</p>
+          <p className="mt-1 font-Plex text-sm text-red-400">{errors.contractSum}</p>
         )}
 
         <div className="flex w-full items-start gap-3">
           <div className="flex-1">
-            <label htmlFor="agreedStartDate">Agreed Start Date</label>
+            <label htmlFor="agreedStartDate" className={fieldLabel}>Agreed Start Date</label>
             <input
               ref={refs.agreedStartDate}
-              className="input input-bordered input-primary mb-1 w-full font-Roboto"
+              className="input input-bordered mt-1 w-full"
               type="date"
               id="agreedStartDate"
               name="agreedStartDate"
@@ -290,16 +292,16 @@ const AddJobForm = () => {
               onChange={handleInputChange}
             />
             {errors.agreedStartDate && (
-              <p className="mb-5 font-Roboto text-error">
+              <p className="mt-1 font-Plex text-sm text-red-400">
                 {errors.agreedStartDate}
               </p>
             )}
           </div>
           <div className="flex-1">
-            <label htmlFor="estimatedFinishDate">Estimated Finish Date</label>
+            <label htmlFor="estimatedFinishDate" className={fieldLabel}>Estimated Finish Date</label>
             <input
               ref={refs.estimatedFinishDate}
-              className="input input-bordered input-primary mb-1 w-full font-Roboto"
+              className="input input-bordered mt-1 w-full"
               type="date"
               id="estimatedFinishDate"
               name="estimatedFinishDate"
@@ -307,20 +309,20 @@ const AddJobForm = () => {
               onChange={handleInputChange}
             />
             {errors.estimatedFinishDate && (
-              <p className="mb-5 font-Roboto text-error">
+              <p className="mt-1 font-Plex text-sm text-red-400">
                 {errors.estimatedFinishDate}
               </p>
             )}
           </div>
         </div>
 
-        <h3 className="mb-2 mt-6 font-Mono text-xs uppercase tracking-widest text-primary">
+        <h3 className="mb-1 mt-6 border-t border-line pt-4 font-Mono text-xs uppercase tracking-widest text-chalk">
           Optional
         </h3>
 
-        <label htmlFor="initialAdvancePayment">Initial Advance Payment</label>
+        <label htmlFor="initialAdvancePayment" className={fieldLabel}>Initial Advance Payment</label>
         <input
-          className="input input-bordered input-primary mb-5 w-full font-Roboto"
+          className="input input-bordered mt-1 w-full"
           type="number"
           id="initialAdvancePayment"
           name="initialAdvancePayment"
@@ -329,9 +331,9 @@ const AddJobForm = () => {
           onChange={handleInputChange}
         />
 
-        <label htmlFor="clientName">Client Name</label>
+        <label htmlFor="clientName" className={fieldLabel}>Client Name</label>
         <input
-          className="input input-bordered input-primary mb-5 w-full font-Roboto"
+          className="input input-bordered mt-1 w-full"
           type="text"
           id="clientName"
           name="clientName"
@@ -339,9 +341,9 @@ const AddJobForm = () => {
           onChange={handleInputChange}
         />
 
-        <label htmlFor="clientEmail">Client Email</label>
+        <label htmlFor="clientEmail" className={fieldLabel}>Client Email</label>
         <input
-          className="input input-bordered input-primary mb-1 w-full font-Roboto"
+          className="input input-bordered mt-1 w-full"
           type="email"
           id="clientEmail"
           name="clientEmail"
@@ -349,20 +351,24 @@ const AddJobForm = () => {
           onChange={handleInputChange}
         />
         {errors.clientEmail && (
-          <p className="mb-5 font-Roboto text-error">{errors.clientEmail}</p>
+          <p className="mt-1 font-Plex text-sm text-red-400">{errors.clientEmail}</p>
         )}
 
-        <label htmlFor="projectDescription">Project Description</label>
+        <label htmlFor="projectDescription" className={fieldLabel}>Project Description</label>
         <textarea
           id="projectDescription"
           name="projectDescription"
           value={jobData.projectDescription}
           onChange={handleInputChange}
-          className="textarea textarea-primary textarea-lg mb-3 w-full p-3 text-sm tracking-widest"
+          rows={4}
+          className="textarea textarea-bordered mt-1 w-full p-3 text-sm"
           placeholder="Scope of work, notes for your team, or anything worth having on record"
         ></textarea>
 
-        <button className="btn btn-primary mt-4" disabled={isLoading}>
+        <button
+          className="mt-6 rounded-sm bg-safety px-5 py-3 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
+          disabled={isLoading}
+        >
           {isLoading ? (
             <span className="loading loading-dots loading-lg"></span>
           ) : picture ? (
@@ -372,7 +378,7 @@ const AddJobForm = () => {
           )}
         </button>
       </form>
-    </section>
+    </div>
   )
 }
 
