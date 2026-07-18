@@ -17,7 +17,6 @@ const DeleteJobState = ({ currentProject, setDeleteState }) => {
     if (userInput?.toLowerCase() === currentProject?.name.toLowerCase()) {
       window.delete_job_modal.showModal()
     }
-    // setDeleteState(false)
   }
 
   return (
@@ -26,20 +25,20 @@ const DeleteJobState = ({ currentProject, setDeleteState }) => {
         currentProject={currentProject}
         setDeleteState={setDeleteState}
       />
-      <div className="mt-4 rounded-xl bg-error/40 p-4">
-        <p className="text-error">
-          <span className="font-bold uppercase">warning:</span>If you proceed to
-          delete this project, you&apos;ll lose all associated data!
+      <div className="mt-4 rounded-sm border border-red-500/40 bg-red-500/5 p-4">
+        <p className="font-Plex text-sm text-red-400">
+          <span className="font-Mono uppercase tracking-widest">Warning: </span>
+          If you proceed to delete this project, you&apos;ll lose all associated data!
         </p>
-        <p>
+        <p className="mt-2 font-Plex text-sm text-steel">
           Please enter the job title{' '}
-          <span className="font-Roboto font-bold uppercase text-error">
+          <span className="font-Mono font-semibold uppercase text-red-400">
             &apos;{currentProject.name}&apos;
           </span>{' '}
           in the box below to verify your delete action.
         </p>
         <input
-          className="input input-error my-3 w-full"
+          className="input input-bordered mt-3 w-full"
           type="text"
           onChange={handleInputChange}
           onPaste={handlePaste}
@@ -48,13 +47,13 @@ const DeleteJobState = ({ currentProject, setDeleteState }) => {
           disabled={
             userInput?.toLowerCase() !== currentProject?.name.toLowerCase()
           }
-          className="btn btn-error w-full"
+          className="mt-3 w-full rounded-sm bg-red-500 px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40"
           onClick={handleSubmit}
         >
           Submit
         </button>
         <button
-          className="btn btn-warning mt-3 w-full"
+          className="mt-2 w-full rounded-sm border border-line px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-steel"
           onClick={() => setDeleteState(false)}
         >
           Cancel

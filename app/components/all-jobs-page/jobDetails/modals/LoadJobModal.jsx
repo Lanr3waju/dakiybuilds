@@ -9,28 +9,27 @@ export default function LoadJobModal({ currentProject }) {
   const { setProject } = useContext(DakiyStore)
 
   const handleLoadProject = async () => {
-    // Update the current project in the database
     const updateError = await updateCurrentProject(currentProject.id)
     if (updateError) {
       console.error('Error updating current project to the DB:', updateError)
-      // return // Optionally handle the error (e.g., show a notification)
     }
 
-  // Set the project in state and show the modal
     setProject(currentProject)
     document.getElementById('project_load_successful').showModal()
-  };
+  }
 
   return (
     <>
       <dialog id="project_load_successful" className="modal">
-        <div className="modal-box w-11/12 max-w-5xl">
-          <h3 className="text-lg font-bold text-success">
-            Project Load Successful ✅
+        <div className="modal-box w-11/12 max-w-5xl border border-line bg-panel">
+          <h3 className="font-Shoulders text-lg font-bold uppercase text-chalk">
+            Project Load Successful
           </h3>
           <div className="modal-action">
             <form method="dialog">
-              <button className="btn">Close</button>
+              <button className="rounded-sm border border-line px-4 py-2 font-Mono text-xs uppercase tracking-widest text-steel">
+                Close
+              </button>
             </form>
           </div>
         </div>
@@ -40,18 +39,20 @@ export default function LoadJobModal({ currentProject }) {
         id="load_job_modal"
         className="modal modal-bottom sm:modal-middle"
       >
-        <form method="dialog" className="modal-box">
-          <h3 className="text-lg font-bold text-success">
-            Are you sure you want to load this project onto the app ?
+        <form method="dialog" className="modal-box border border-line bg-panel">
+          <h3 className="font-Shoulders text-lg font-bold uppercase text-chalk">
+            Load this project onto the app?
           </h3>
-          <div className="flex w-full items-center justify-center">
+          <div className="mt-4 flex w-full items-center justify-center gap-3">
             <button
               onClick={handleLoadProject}
-              className="btn btn-success btn-lg m-2"
+              className="rounded-sm bg-safety px-6 py-2 font-Mono text-xs uppercase tracking-widest text-ink"
             >
               Yes
             </button>
-            <button className="btn btn-error btn-lg m-2">No</button>
+            <button className="rounded-sm border border-line px-6 py-2 font-Mono text-xs uppercase tracking-widest text-steel">
+              No
+            </button>
           </div>
         </form>
       </dialog>

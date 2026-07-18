@@ -1,11 +1,12 @@
 'use client'
 
 import { useContext, useEffect, useRef, useState } from 'react'
-import HorizontalLine from '../../utils/HorizontalLine'
 import { updateProjectTable } from './supabaseTables'
 import { insertProjectPlusTable } from '@/context/supabaseTables'
 import { DakiyStore } from '@/context/context'
 import EditJobModal from './modals/EditJobModal'
+
+const fieldLabel = 'mb-1 block font-Mono text-[10px] uppercase tracking-widest text-steel'
 
 function EditJobState({ currentProject, contractPayments, setEditState }) {
   const initialFormData = {
@@ -27,10 +28,9 @@ function EditJobState({ currentProject, contractPayments, setEditState }) {
 
   useEffect(() => {
     const handleWheel = (e) => {
-      e.preventDefault() // Prevent the default scrolling behavior
+      e.preventDefault()
     }
 
-    // Get all number input elements and attach the wheel event listener
     const numberInputs = containerRef.current.querySelectorAll(
       'input[type="number"]'
     )
@@ -38,57 +38,55 @@ function EditJobState({ currentProject, contractPayments, setEditState }) {
       input.addEventListener('wheel', handleWheel)
     })
 
-    // Cleanup: Remove the event listener when the component unmounts
     return () => {
       numberInputs.forEach((input) => {
         input.removeEventListener('wheel', handleWheel)
       })
     }
-  }, []) // Empty dependency array ensures the effect runs once when the component mounts
+  }, [])
 
-  const validateForm = () => {
+  const validateForm = (data) => {
     if (
-      !formData.subsequentPayments &&
-      !formData.newContractSum &&
-      !formData.newFinishDate
+      !data.subsequentPayments &&
+      !data.newContractSum &&
+      !data.newFinishDate
     ) {
       setError('Please fill in any of updated fields.')
       return false
     }
 
     if (
-      formData.newFinishDate !== '' &&
-      formData.newFinishDate < currentProject.start_date
+      data.newFinishDate !== '' &&
+      data.newFinishDate < currentProject.start_date
     ) {
       setError('The new finish date cannot be less than project start date.')
       return false
     }
 
-    if (formData.description.length < 25) {
+    if (data.description.length < 25) {
       setError('The description of the event should be at least 25 characters.')
       return false
     }
 
-    // If all conditions met, proceed with form submission
     setError('')
     return true
   }
 
-  const handleChange = async (e) => {
+  // Previously this fired a full database write on every keystroke
+  // (via updateProjectTable), which meant partial, still-being-typed
+  // values were being saved mid-edit and every character press cost a
+  // network round trip. Now it just updates local state - the actual
+  // save only happens once, on submit.
+  const handleChange = (e) => {
     const { name, value } = e.target
-    setFormData((prevState) => ({
-      ...prevState,
-      [name]: value,
-    }))
-    validateForm()
-    await updateProjectTable(formData, currentProject)
+    const updated = { ...formData, [name]: value }
+    setFormData(updated)
+    validateForm(updated)
   }
 
   const handleSubmit = async (e) => {
-    validateForm()
     e.preventDefault()
-    // Check conditions and update isValid and error state
-    if (validateForm()) {
+    if (validateForm(formData)) {
       setIsLoading(true)
       setUpdateFormData(formData)
       const insertProjectPlusTableResult = await insertProjectPlusTable(
@@ -111,82 +109,71 @@ function EditJobState({ currentProject, contractPayments, setEditState }) {
     <>
       <EditJobModal />
       <div
-        className="mx-auto my-4 flex w-3/4 max-w-fit flex-col rounded-xl border-4 border-base-300 bg-base-200 p-4 font-Roboto"
+        className="mx-auto my-4 flex w-full max-w-xl flex-col rounded-sm border border-line bg-panel p-5"
         ref={containerRef}
       >
-        <h2 className="mb-1 flex items-center justify-between text-2xl font-semibold">
-          Update Job Details{' '}
+        <div className="flex items-center justify-between">
+          <h2 className="font-Shoulders text-lg font-bold uppercase text-concrete">
+            Update Job Details
+          </h2>
           <button
             onClick={() => setEditState(false)}
-            className="btn btn-square btn-error text-lg"
+            className="rounded-sm border border-line px-2 py-1 font-Mono text-xs text-steel hover:text-red-400"
           >
-            {' '}
-            X
+            Close
           </button>
-        </h2>
-        <HorizontalLine />
-        <p className="my-4 w-full rounded-md bg-info p-4 font-medium text-info-content">
-          This form serves to capture new data or events related to the
-          project&apos;s progression, rather than modify existing information.
+        </div>
+        <p className="mt-3 rounded-sm border border-chalk/30 bg-chalk/5 p-3 font-Plex text-sm text-steel">
+          This form captures new data or events related to the project&apos;s
+          progression, rather than modifying existing information.
         </p>
-        <label className="mb-2 font-Roboto text-sm font-semibold tracking-widest text-primary-content/40">
-          {' '}
-          Enter new project finish date :
-          <input
-            type="date"
-            name="newFinishDate"
-            value={formData.newFinishDate}
-            onChange={handleChange}
-            placeholder="Enter new finish date"
-            className="input input-bordered input-primary mb-6 block w-full"
-          />
-        </label>
 
-        <label className="mb-2 font-Roboto text-sm font-semibold tracking-widest text-primary-content/40">
-          {' '}
-          Enter new contract sum:
-          <input
-            type="number"
-            name="newContractSum"
-            value={formData.newContractSum}
-            onChange={handleChange}
-            placeholder="Enter new contract sum"
-            className="input input-bordered input-primary mb-6 block w-full"
-            min={0}
-          />
-        </label>
+        <label className={`${fieldLabel} mt-4`}>New project finish date</label>
+        <input
+          type="date"
+          name="newFinishDate"
+          value={formData.newFinishDate}
+          onChange={handleChange}
+          className="input input-bordered w-full"
+        />
 
-        <label className="mb-2 font-Roboto text-sm font-semibold tracking-widest text-primary-content/40">
-          {' '}
-          Enter subsequent payments made by client:
-          <input
-            type="number"
-            name="subsequentPayments"
-            value={formData.subsequentPayments}
-            onChange={handleChange}
-            placeholder="Enter subsequent payments"
-            className="input input-bordered input-primary mb-6 block w-full"
-            min={0}
-            max={currentProject.contract_sum - contractPayments}
-          />
-        </label>
+        <label className={`${fieldLabel} mt-4`}>New contract sum</label>
+        <input
+          type="number"
+          name="newContractSum"
+          value={formData.newContractSum}
+          onChange={handleChange}
+          placeholder="Enter new contract sum"
+          className="input input-bordered w-full"
+          min={0}
+        />
 
-        <label className="mb-2 font-Roboto text-sm font-semibold tracking-widest text-primary-content/40">
-          {' '}
-          Enter appropriate description:
-          <textarea
-            name="description"
-            value={formData.description}
-            onChange={handleChange}
-            placeholder="Enter descriptions for variations, payment, and/or changes"
-            className="textarea textarea-info mb-2 block w-full tracking-widest placeholder:font-Roboto"
-          ></textarea>
-        </label>
+        <label className={`${fieldLabel} mt-4`}>Subsequent payments made by client</label>
+        <input
+          type="number"
+          name="subsequentPayments"
+          value={formData.subsequentPayments}
+          onChange={handleChange}
+          placeholder="Enter subsequent payments"
+          className="input input-bordered w-full"
+          min={0}
+          max={currentProject.contract_sum - contractPayments}
+        />
 
-        {error && <p className="m-2 text-error">{error}</p>}
+        <label className={`${fieldLabel} mt-4`}>Description</label>
+        <textarea
+          name="description"
+          value={formData.description}
+          onChange={handleChange}
+          placeholder="Enter descriptions for variations, payment, and/or changes"
+          rows={4}
+          className="textarea textarea-bordered w-full"
+        ></textarea>
+
+        {error && <p className="mt-3 font-Plex text-sm text-red-400">{error}</p>}
         <button
           type="button"
-          className="btn btn-secondary m-2 block w-full "
+          className="mt-3 rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40"
           onClick={handleSubmit}
           disabled={error !== '' || isLoading}
         >

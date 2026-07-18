@@ -5,7 +5,6 @@ import { useContext, useEffect, useState } from 'react'
 import { getProjectsPlus } from '../supabaseTables'
 import { DakiyStore } from '@/context/context'
 import addCommasToMoney from '@/app/components/utils/addCommasToNos'
-import numberToWords from '@/app/components/utils/numberToWords'
 import extractDate from '@/app/components/utils/extractDateFromTimestamp'
 
 function ProjectUpdateComponent() {
@@ -14,7 +13,9 @@ function ProjectUpdateComponent() {
   const {
     projectSumAndDate: { projectContractSum, projectFinishDate },
     setCurrentProjectId,
+    project,
   } = useContext(DakiyStore)
+  const currency = project?.currency || 'USD'
 
   useEffect(() => {
     const getProjectUpdates = async () => {
@@ -30,97 +31,86 @@ function ProjectUpdateComponent() {
   }, [pathname])
 
   return (
-    <section className="p-6">
-      <div className="mb-4 flex w-full flex-col lg:flex-row">
-        <div className="card grid h-32 grow rounded-box bg-base-300 p-2 font-Poppins font-bold uppercase text-info">
-          Latest Contract Sum:{' '}
-          <span className="font-Poppins text-xl font-bold uppercase tracking-wider text-black md:text-3xl">
-            ₦{addCommasToMoney(projectContractSum)} - (
-            {numberToWords(projectContractSum)} Naira)
-          </span>
+    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+        Revision history
+      </p>
+      <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+        Progress Updates
+      </h1>
+
+      <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
+        <div className="rounded-sm border border-line bg-panel p-4">
+          <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+            Latest Contract Sum
+          </p>
+          <p className="mt-1 font-Mono text-2xl tabular-nums text-concrete">
+            {currency} {addCommasToMoney(projectContractSum)}
+          </p>
         </div>
-        <div className="divider lg:divider-horizontal"></div>
-        <div className="card grid h-32 grow rounded-box bg-base-300 p-2 font-Poppins font-bold uppercase text-info">
-          Latest Finish Date: (yyyy-mm-dd)
-          <span className="font-Poppins text-xl font-bold uppercase tracking-wider text-black md:text-3xl">
+        <div className="rounded-sm border border-line bg-panel p-4">
+          <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+            Latest Finish Date
+          </p>
+          <p className="mt-1 font-Mono text-2xl tabular-nums text-concrete">
             {projectFinishDate}
-          </span>
+          </p>
         </div>
       </div>
-      <ul className="timeline timeline-vertical timeline-snap-icon max-md:timeline-compact">
-        {projectUpates &&
-          projectUpates.map(
-            (
-              {
-                id,
-                subsequent_payments,
-                description,
-                new_contract_sum,
-                new_finish_date,
-                created_at,
-              },
-              index
-            ) => (
-              <li key={id}>
-                {index !== 0 && <hr />}
-                <div className="timeline-middle">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    className="h-5 w-5"
-                  >
-                    <path
-                      fillRule="evenodd"
-                      d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.857-9.809a.75.75 0 00-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 10-1.06 1.061l2.5 2.5a.75.75 0 001.137-.089l4-5.5z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </div>
-                <div
-                  className={
-                    index === 0 || index % 2 === 0
-                      ? 'timeline-start mb-10 md:text-end'
-                      : 'timeline-end mb-10'
-                  }
-                >
-                  <time className="font-Roboto font-bold">
-                    {extractDate(created_at)}
-                  </time>
-                  {subsequent_payments && subsequent_payments !== '0' && (
-                    <div className="mb-3 font-Poppins text-xl font-bold tracking-wider text-black">
-                      <span className="block text-base font-semibold uppercase text-info">
-                        Payment made by the client to the contractor:
-                      </span>
-                      ₦{addCommasToMoney(subsequent_payments)} -{' '}
-                      {numberToWords(subsequent_payments)} Naira
-                    </div>
-                  )}
-                  {new_contract_sum && new_contract_sum !== '0' && (
-                    <div className="mb-3 font-Poppins text-xl font-bold tracking-wider text-black">
-                      <span className="block text-base font-semibold uppercase text-info">
-                        New contract sum agreed:
-                      </span>
-                      ₦{addCommasToMoney(new_contract_sum)} -{' '}
-                      {numberToWords(new_contract_sum)} Naira
-                    </div>
-                  )}
-                  {new_finish_date && (
-                    <div className="mb-3 font-Poppins text-xl font-bold tracking-wider text-black">
-                      <span className="block text-base font-semibold uppercase text-info">
-                        New finish date agreed:{' '}
-                      </span>
-                      {new_finish_date}
-                    </div>
-                  )}
-                  {description}
-                </div>
-                <hr />
+
+      <ul className="mt-6 flex flex-col gap-4">
+        {projectUpates?.length === 0 ? (
+          <p className="font-Plex text-sm text-steel">No updates recorded yet.</p>
+        ) : (
+          projectUpates?.map(
+            ({
+              id,
+              subsequent_payments,
+              description,
+              new_contract_sum,
+              new_finish_date,
+              created_at,
+            }) => (
+              <li
+                key={id}
+                className="rounded-sm border border-line bg-panel p-4"
+              >
+                <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+                  {extractDate(created_at)}
+                </p>
+                {subsequent_payments && subsequent_payments !== '0' && (
+                  <p className="mt-2 font-Plex text-sm text-concrete">
+                    <span className="block font-Mono text-[10px] uppercase tracking-widest text-chalk">
+                      Payment made by the client
+                    </span>
+                    {currency} {addCommasToMoney(subsequent_payments)}
+                  </p>
+                )}
+                {new_contract_sum && new_contract_sum !== '0' && (
+                  <p className="mt-2 font-Plex text-sm text-concrete">
+                    <span className="block font-Mono text-[10px] uppercase tracking-widest text-chalk">
+                      New contract sum agreed
+                    </span>
+                    {currency} {addCommasToMoney(new_contract_sum)}
+                  </p>
+                )}
+                {new_finish_date && (
+                  <p className="mt-2 font-Plex text-sm text-concrete">
+                    <span className="block font-Mono text-[10px] uppercase tracking-widest text-chalk">
+                      New finish date agreed
+                    </span>
+                    {new_finish_date}
+                  </p>
+                )}
+                {description && (
+                  <p className="mt-2 font-Plex text-sm text-steel">{description}</p>
+                )}
               </li>
             )
-          )}
+          )
+        )}
       </ul>
-    </section>
+    </div>
   )
 }
 export default ProjectUpdateComponent

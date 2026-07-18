@@ -1,24 +1,8 @@
 'use server'
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
-import replaceSpacesWithHyphensAndLowerCase from '../../utils/replaceSpacesWithHyphens'
-import { supabaseStorage } from '../../add-job/FileUploader'
 
 const supabase = createServerComponentClient({ cookies })
-
-const deleteProjectTable = async (currentProject) => {
-  const { error } = await supabase
-    .from('projects')
-    .delete()
-    .eq('id', currentProject.id)
-
-  if (error) {
-    alert(error.message)
-    return false
-  } else {
-    return true
-  }
-}
 
 // This function updates the project table based on the new contract sum and new finish date
 export const updateProjectTable = async (
@@ -67,28 +51,6 @@ export const updateProjectTable = async (
     }
   } else {
     console.error('Wrong ID')
-  }
-}
-
-const deleteSitePicture = async (currentProject) => {
-  const { error } = await supabaseStorage.storage
-    .from('project-site-picture')
-    .remove(replaceSpacesWithHyphensAndLowerCase(currentProject.name))
-
-  if (error) {
-    return error
-  }
-  return true
-}
-
-export const deleteProject = async (currentProject) => {
-  const deleteProjectTableResult = await deleteProjectTable(currentProject)
-  const deleteSitePictureResult = await deleteSitePicture(currentProject)
-
-  if (deleteProjectTableResult && deleteSitePictureResult) {
-    return true
-  } else {
-    return false
   }
 }
 

@@ -3,12 +3,9 @@ import Image from 'next/image'
 import { DakiyStore } from '@/context/context'
 import { usePathname } from 'next/navigation'
 import { useContext, useEffect, useState } from 'react'
-// import Progress from '../../utils/Progress'
-import Divider from '@mui/material/Divider'
 import addCommasToMoney from '../../utils/addCommasToNos'
 import numberToWords from '../../utils/numberToWords'
 import replaceSpacesWithHyphensAndLowerCase from '../../utils/replaceSpacesWithHyphens'
-import HorizontalLine from '../../utils/HorizontalLine'
 import LoadJobModal from './modals/LoadJobModal'
 import DeleteJobState from './DeleteJobState'
 import {
@@ -22,6 +19,8 @@ import { getProjectsPlus } from './supabaseTables'
 import EditJobState from './EditJobState'
 import BlueprintPlaceholder from '../../utils/BlueprintPlaceholder'
 
+const rowLabel = 'block font-Mono text-[10px] uppercase tracking-widest text-steel'
+
 function JobDetailsComponent() {
   const pathname = usePathname()
   const { projects, projectSumAndDate, setCurrentProjectId, project, totalBudget, totalExpenditure } =
@@ -33,6 +32,7 @@ function JobDetailsComponent() {
   const [contractPayments, setContractPayments] = useState(0)
   const [pictureSrc, setPictureSrc] = useState('')
   const [loading, setLoading] = useState(true)
+  const currency = currentProject?.currency || 'USD'
 
   const getProjectUpdates = async (id, initial_advance_payment) => {
     const results = await getProjectsPlus(id)
@@ -54,7 +54,6 @@ function JobDetailsComponent() {
       const formattedName = replaceSpacesWithHyphensAndLowerCase(currentProject.name)
       const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/project-site-picture/${formattedName}`
 
-      // Fetch image or use fallback
       fetch(url)
         .then((response) => {
           if (response.ok && response.headers.get('content-type').includes('image')) {
@@ -67,10 +66,9 @@ function JobDetailsComponent() {
           setPictureSrc(null)
         })
     } else {
-      setPictureSrc(null) // Use fallback if the project name is missing
+      setPictureSrc(null)
     }
   }, [currentProject.name])
-
 
   useEffect(() => {
     const projectID = pathname.replace('/all-jobs/', '')
@@ -101,7 +99,7 @@ function JobDetailsComponent() {
     return (
       <div className="flex h-screen flex-col items-center justify-center bg-transparent">
         <span className="loading loading-dots loading-lg"></span>
-        <p className="mt-4 text-lg">Fetching your project documents, please hold on...</p>
+        <p className="mt-4 text-lg">Fetching your project details, please hold on...</p>
       </div>
     )
   }
@@ -110,29 +108,35 @@ function JobDetailsComponent() {
     <>
       <LoadJobModal currentProject={currentProject} />
       {editState ? (
-        <EditJobState
-          currentProject={currentProject}
-          contractPayments={contractPayments}
-          setEditState={setEditState}
-        />
+        <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+          <EditJobState
+            currentProject={currentProject}
+            contractPayments={contractPayments}
+            setEditState={setEditState}
+          />
+        </div>
       ) : (
-        <>
+        <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
           <header>
-            <h2 className="m-4 mt-6 text-center font-Poppins text-2xl font-bold uppercase text-primary">
-              {currentProject.name}
-              <span className="m-1 text-center font-Raleway text-xl font-bold uppercase text-primary-content/50">
+            <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+              {currentProject.type || 'Project'}
+            </p>
+            <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+              {currentProject.name}{' '}
+              <span className="font-Plex text-lg font-normal normal-case text-steel">
                 ({currentProject.location})
               </span>
-            </h2>
+            </h1>
           </header>
 
           {update && <UpdateNotification projectID={currentProject.id} />}
-            <section className="flex flex-col items-start justify-between p-4 font-Raleway text-primary-content/75 md:flex-row">
-              <section className="mb-2 mr-1 w-11/12 rounded-md p-4 shadow-lg shadow-base-300">
-                {/* <Progress progress={currentProject.progress} /> */}
+
+          <section className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+            {/* Left: site picture + financial summary */}
+            <section className="rounded-sm border border-line bg-panel p-4">
               {pictureSrc ? (
                 <Image
-                  className="h-auto w-full object-contain"
+                  className="h-auto w-full rounded-sm object-contain"
                   priority
                   quality={100}
                   width={800}
@@ -141,152 +145,141 @@ function JobDetailsComponent() {
                   alt="Picture of site"
                 />
               ) : (
-                <BlueprintPlaceholder className="h-72" />
+                <BlueprintPlaceholder className="h-72 rounded-sm" />
               )}
-                <span className="mb-6 mt-1 text-center text-xs font-medium text-info">
-                (picture of site)
-              </span>
-                <p className="my-3 font-Roboto">
-                <span className="m-1 block font-Raleway text-sm text-secondary-content/70">
-                  Project Contract Sum:
-                </span>
-                ₦{addCommasToMoney(projectSumAndDate.projectContractSum)} - (
-                {numberToWords(projectSumAndDate.projectContractSum)} Naira)
-              </p>
-                <p className="font-Roboto">
-                <span className="m-1 mt-4 block font-Raleway text-sm text-secondary-content/70">
-                  Balance Due to Contractor:
-                </span>
-                ₦
-                {addCommasToMoney(
-                  projectSumAndDate.projectContractSum - contractPayments
-                )}
-              </p>
-                <p className="font-Roboto">
-                <span className="m-1 mt-4 block font-Raleway text-sm text-secondary-content/70">
-                  Initial Advance Payment:
-                </span>
-                ₦{addCommasToMoney(currentProject.initial_advance_payment)}
-              </p>
-                <p className="font-Roboto">
-                <span className="m-1 mt-4 block font-Raleway text-sm text-secondary-content/70">
-                  Total contract payments:
-                </span>
-                ₦ {addCommasToMoney(contractPayments)} Naira
-              </p>
-                <p className="font-Roboto">
-                <span className="m-1 mt-4 block font-Raleway text-sm text-secondary-content/70">
-                    Budget:
-                  </span>
-                  ₦ {addCommasToMoney(totalBudget)} Naira
-                </p>
-                <p className="font-Roboto">
-                  <span className="m-1 mt-4 block font-Raleway text-sm text-secondary-content/70">
-                    Expenditure:
-                  </span>
-                  ₦ {addCommasToMoney(totalExpenditure)} Naira
-                </p>
 
+              <div className="mt-4 flex flex-col gap-3">
+                <p>
+                  <span className={rowLabel}>Project Contract Sum</span>
+                  <span className="font-Mono text-lg tabular-nums text-concrete">
+                    {currency} {addCommasToMoney(projectSumAndDate.projectContractSum)}
+                  </span>
+                  <span className="ml-2 font-Plex text-xs text-steel">
+                    ({numberToWords(projectSumAndDate.projectContractSum)})
+                  </span>
+                </p>
+                <p>
+                  <span className={rowLabel}>Balance Due to Contractor</span>
+                  <span className="font-Mono text-lg tabular-nums text-concrete">
+                    {currency} {addCommasToMoney(projectSumAndDate.projectContractSum - contractPayments)}
+                  </span>
+                </p>
+                <p>
+                  <span className={rowLabel}>Initial Advance Payment</span>
+                  <span className="font-Mono text-sm tabular-nums text-steel">
+                    {currency} {addCommasToMoney(currentProject.initial_advance_payment)}
+                  </span>
+                </p>
+                <p>
+                  <span className={rowLabel}>Total Contract Payments</span>
+                  <span className="font-Mono text-sm tabular-nums text-steel">
+                    {currency} {addCommasToMoney(contractPayments)}
+                  </span>
+                </p>
+                <p>
+                  <span className={rowLabel}>Budget</span>
+                  <span className="font-Mono text-sm tabular-nums text-steel">
+                    {currency} {addCommasToMoney(totalBudget)}
+                  </span>
+                </p>
+                <p>
+                  <span className={rowLabel}>Expenditure</span>
+                  <span className="font-Mono text-sm tabular-nums text-steel">
+                    {currency} {addCommasToMoney(totalExpenditure)}
+                  </span>
+                </p>
+              </div>
             </section>
-              <section className="ml-1 w-11/12 rounded-md p-2 shadow-lg shadow-base-300">
-                <p className="mb-3 font-Roboto capitalize">
-                  <span className="m-1 font-Raleway text-sm text-secondary-content/70">
-                    Project type:
+
+            {/* Right: project + client details, actions */}
+            <section className="rounded-sm border border-line bg-panel p-4">
+              <p className="capitalize">
+                <span className={rowLabel}>Project type</span>
+                <span className="font-Plex text-sm text-concrete">{currentProject.type}</span>
+              </p>
+              <p className="mt-3">
+                <span className={rowLabel}>Project start date</span>
+                <span className="font-Plex text-sm text-concrete">{currentProject.start_date}</span>
+              </p>
+              <p className="mt-3">
+                <span className={rowLabel}>Estimated finish date</span>
+                <span className="font-Plex text-sm text-concrete">{projectSumAndDate.projectFinishDate}</span>
+              </p>
+              <p className="mt-3">
+                <span className={rowLabel}>Project duration</span>
+                <span className="font-Plex text-sm text-concrete">
+                  {getWeeksBetween(currentProject.start_date, projectSumAndDate.projectFinishDate)}
                 </span>
-                {currentProject.type}
               </p>
-                <p className="mb-3 font-Roboto">
-                <span className="m-1 font-Raleway text-sm text-secondary-content/70">
-                    Project start date:
+              <p className="mt-3">
+                <span className={rowLabel}>Duration to completion</span>
+                <span className="font-Plex text-sm text-concrete">
+                  {getRemainingTime(currentProject.start_date, projectSumAndDate.projectFinishDate)}
                 </span>
-                {currentProject.start_date}
               </p>
-                <p className="mb-3 font-Roboto">
-                <span className="m-1 font-Raleway text-sm text-secondary-content/70">
-                    Project estimated finish date:
+              <p className="mt-3">
+                <span className={rowLabel}>Project lapse time</span>
+                <span className="font-Plex text-sm text-concrete">
+                  {getLapseTime(projectSumAndDate.projectFinishDate)}
                 </span>
-                {projectSumAndDate.projectFinishDate}
               </p>
-                <p className="mb-3 font-Roboto">
-                <span className="m-1 font-Raleway text-sm text-secondary-content/70">
-                    Project duration:
-                </span>
-                {getWeeksBetween(
-                  currentProject.start_date,
-                  projectSumAndDate.projectFinishDate
-                )}
+
+              <div className="my-4 border-t border-line" />
+
+              <p className="capitalize">
+                <span className={rowLabel}>Client name</span>
+                <span className="font-Plex text-sm text-concrete">{currentProject.client_name || '—'}</span>
               </p>
-                <p className="mb-3 font-Roboto md:block">
-                <span className="m-1 font-Raleway text-sm text-secondary-content/70">
-                    Duration to project completion:
-                </span>
-                {getRemainingTime(
-                  currentProject.start_date,
-                  projectSumAndDate.projectFinishDate
-                )}
+              <p className="mt-3">
+                <span className={rowLabel}>Client email</span>
+                <span className="font-Plex text-sm text-concrete">{currentProject.client_email || '—'}</span>
               </p>
-                <p className="mb-3 font-Roboto">
-                <span className="m-1 font-Raleway text-sm text-secondary-content/70">
-                    Project lapse time:
-                </span>
-                  {getLapseTime(
-                  projectSumAndDate.projectFinishDate
-                )}
-              </p>
-              <Divider sx={{ my: 3 }} />
-                <p className="mb-3 font-Roboto capitalize">
-                  <span className="m-1 font-Raleway text-sm text-secondary-content/70">
-                    Client name:
-                </span>
-                {currentProject.client_name}
-              </p>
-                <p className="mb-3 font-Roboto capitalize">
-                  <span className="m-1 font-Raleway text-sm text-secondary-content/70">
-                    Client email:
-                </span>{' '}
-                {currentProject.client_email}
-              </p>
-                <p className="mb-3 font-Roboto">
-                  <span className="m-1 font-Raleway text-sm text-secondary-content/70">
-                    Client tel:
-                </span>{' '}
-                {currentProject.client_phone}
-              </p>
-                <h3 className="mx-auto my-2 max-w-full overflow-auto rounded-md bg-primary/20 p-2 underline-offset-8">
-                <div className="m-1 text-sm uppercase text-info underline-offset-8">
-                    Project description:
-                </div>
-                {addNewLineBeforeHyphen(currentProject.project_description)}
-              </h3>
-              <HorizontalLine />
-              <button
-                onClick={() => window.load_job_modal.showModal()}
-                className="btn btn-success m-1 block w-full"
-              >
-                Load this project onto the app
-              </button>
-              <button
-                onClick={() => setEditState(true)}
-                className="btn btn-warning m-1 w-full"
-              >
-                Update this project
-              </button>
-              {deleteState ? (
-                <DeleteJobState
-                  currentProject={currentProject}
-                  setDeleteState={setDeleteState}
-                />
-              ) : (
-                <button
-                  onClick={() => setDeleteState(true)}
-                      className="btn btn-error m-1 w-full"
-                >
-                  Delete project
-                </button>
+              {currentProject.client_phone && (
+                <p className="mt-3">
+                  <span className={rowLabel}>Client tel</span>
+                  <span className="font-Plex text-sm text-concrete">{currentProject.client_phone}</span>
+                </p>
               )}
+
+              {currentProject.project_description && (
+                <div className="mt-4 rounded-sm border border-line bg-ink p-3">
+                  <p className={rowLabel}>Project description</p>
+                  <p className="mt-1 font-Plex text-sm text-steel">
+                    {addNewLineBeforeHyphen(currentProject.project_description)}
+                  </p>
+                </div>
+              )}
+
+              <div className="mt-5 flex flex-col gap-2">
+                <button
+                  onClick={() => window.load_job_modal.showModal()}
+                  className="w-full rounded-sm bg-safety px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink"
+                >
+                  Load this project onto the app
+                </button>
+                <button
+                  onClick={() => setEditState(true)}
+                  className="w-full rounded-sm border border-chalk px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-chalk"
+                >
+                  Update this project
+                </button>
+                {deleteState ? (
+                  <DeleteJobState
+                    currentProject={currentProject}
+                    setDeleteState={setDeleteState}
+                  />
+                ) : (
+                  <button
+                    onClick={() => setDeleteState(true)}
+                    className="w-full rounded-sm border border-red-500 px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-red-400"
+                  >
+                    Delete project
+                  </button>
+                )}
+              </div>
             </section>
           </section>
-        </>
+        </div>
       )}
     </>
   )

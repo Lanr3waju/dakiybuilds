@@ -1,6 +1,6 @@
 'use client'
 import { useRouter } from 'next/navigation'
-import { deleteProject } from '../supabaseTables'
+import { deleteProject } from '../../../project-settings/supabaseTables'
 import { useContext } from 'react'
 import { DakiyStore } from '@/context/context'
 
@@ -10,15 +10,17 @@ export default function DeleteJobModal({ currentProject, setDeleteState }) {
   const router = useRouter()
 
   const handleDeleteProject = async () => {
-    const isDeleted = await deleteProject(currentProject)
+    const { success, error } = await deleteProject(currentProject.id)
 
-    if (isDeleted) {
-      // setDeleteState(false)
-      // Create a new array by spreading the projects and excluding the object with the matching ID
+    if (error) {
+      alert(`Could not delete project: ${error}`)
+      return
+    }
+
+    if (success) {
       const updatedProjects = projects.filter(
         (project) => project.id !== currentProject.id
       )
-      // Update the projects context state using the spread operator
       setProjects([...updatedProjects])
       document.getElementById('project_delete_successful').showModal()
       router.push('/all-jobs')
@@ -28,13 +30,15 @@ export default function DeleteJobModal({ currentProject, setDeleteState }) {
   return (
     <>
       <dialog id="project_delete_successful" className="modal">
-        <div className="modal-box w-11/12 max-w-5xl">
-          <h3 className="text-lg font-bold text-success">
+        <div className="modal-box w-11/12 max-w-5xl border border-line bg-panel">
+          <h3 className="font-Shoulders text-lg font-bold uppercase text-chalk">
             Project Deleted Successfully
           </h3>
           <div className="modal-action">
             <form method="dialog">
-              <button className="btn">Close</button>
+              <button className="rounded-sm border border-line px-4 py-2 font-Mono text-xs uppercase tracking-widest text-steel">
+                Close
+              </button>
             </form>
           </div>
         </div>
@@ -42,21 +46,21 @@ export default function DeleteJobModal({ currentProject, setDeleteState }) {
 
       <dialog
         id="delete_job_modal"
-        className="modal modal-bottom bg-error-content/70 sm:modal-middle"
+        className="modal modal-bottom sm:modal-middle"
       >
-        <form method="dialog" className="modal-box">
-          <h3 className="text-lg font-bold text-error">
+        <form method="dialog" className="modal-box border border-line bg-panel">
+          <h3 className="font-Shoulders text-lg font-bold uppercase text-red-400">
             Are you sure you want to delete this project?
           </h3>
-          <div className="flex w-full items-center justify-center">
+          <div className="mt-4 flex w-full items-center justify-center gap-3">
             <button
               onClick={handleDeleteProject}
-              className="btn btn-outline btn-error m-2 px-6"
+              className="rounded-sm border border-red-500 px-6 py-2 font-Mono text-xs uppercase tracking-widest text-red-400 hover:bg-red-500 hover:text-ink"
             >
               Yes
             </button>
             <button
-              className="btn btn-outline btn-success m-2 px-6"
+              className="rounded-sm border border-line px-6 py-2 font-Mono text-xs uppercase tracking-widest text-steel"
               onClick={() => setDeleteState(false)}
             >
               No
