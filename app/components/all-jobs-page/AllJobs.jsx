@@ -2,9 +2,9 @@
 import { useContext, useEffect, useState } from 'react'
 import AddButon from '../utils/AddButon'
 import Link from 'next/link'
-import HorizontalLine from '../utils/HorizontalLine'
 import Progress from '../utils/Progress'
 import { DakiyStore } from '@/context/context'
+import { LocationOnSharp, PersonSharp, EventSharp } from '@mui/icons-material'
 
 function AllJobs() {
   const { projects } = useContext(DakiyStore)
@@ -15,44 +15,77 @@ function AllJobs() {
   }, [projects])
 
   return (
-    <>
+    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
       {allProjects ? (
-        <section className="p-4 font-Poppins">
-          <h1 className="font-medium uppercase text-primary md:text-lg">
+        <section>
+          <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+            Every project, one place
+          </p>
+          <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
             Jobs
           </h1>
-          <HorizontalLine />
-          <AddButon addText="Add Job" route="add-job" />
-          <ul>
-            {projects.map(({ id, name, progress, start_date, client_name }) => (
-              <li
-                className="mb-1 flex w-full flex-wrap items-center justify-between p-4 shadow-lg shadow-base-300"
-                key={id}
-              >
-                <section className="w-5/6">
-                  <h2 className="font-semibold uppercase text-primary-content md:mr-4">
-                    {name}
-                  </h2>
-                  <p>Start Date: {start_date} </p>
-                  <p>Client: {client_name}</p>
-                  <Progress progress={progress} />
-                </section>
-                <Link
-                  href={`/all-jobs/${id}`}
-                  className="btn btn-neutral mt-3 font-Poppins text-neutral-content md:m-0"
+
+          <div className="mt-5 max-w-xs">
+            <AddButon addText="Add Job" route="add-job" />
+          </div>
+
+          {projects.length === 0 ? (
+            <p className="mt-6 rounded-sm border border-line bg-panel p-6 text-center font-Plex text-sm text-steel">
+              No projects yet. Add your first job to get started.
+            </p>
+          ) : (
+            <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {projects.map(({ id, name, type, progress, start_date, client_name, location }) => (
+                <li
+                  key={id}
+                  className="flex flex-col justify-between rounded-sm border border-line bg-panel p-4"
                 >
-                  open project
-                </Link>
-              </li>
-            ))}
-          </ul>
+                  <div>
+                    <p className="font-Mono text-[10px] uppercase tracking-widest text-chalk">
+                      {type || 'Project'}
+                    </p>
+                    <h2 className="mt-1 font-Shoulders text-lg font-bold uppercase text-concrete">
+                      {name}
+                    </h2>
+
+                    <div className="mt-3 flex flex-col gap-1.5 font-Plex text-sm text-steel">
+                      {location && (
+                        <span className="flex items-center gap-1.5">
+                          <LocationOnSharp fontSize="inherit" /> {location}
+                        </span>
+                      )}
+                      {client_name && (
+                        <span className="flex items-center gap-1.5">
+                          <PersonSharp fontSize="inherit" /> {client_name}
+                        </span>
+                      )}
+                      {start_date && (
+                        <span className="flex items-center gap-1.5">
+                          <EventSharp fontSize="inherit" /> Started {start_date}
+                        </span>
+                      )}
+                    </div>
+
+                    <Progress progress={progress} />
+                  </div>
+
+                  <Link
+                    href={`/all-jobs/${id}`}
+                    className="mt-4 block rounded-sm border border-chalk px-4 py-2 text-center font-Mono text-xs uppercase tracking-widest text-chalk transition-colors hover:bg-chalk hover:text-ink"
+                  >
+                    Open project
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
         </section>
       ) : (
-        <h1 className="m-7 rounded-lg border-2 border-error bg-error-content p-2 text-center text-lg font-bold uppercase text-error">
+        <h1 className="rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
           Add or Select a Project to Access the Project&apos;s Logs
         </h1>
       )}
-    </>
+    </div>
   )
 }
 

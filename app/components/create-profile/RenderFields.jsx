@@ -9,7 +9,7 @@ export const renderInputField = (
 ) => {
   return (
     <div className="mb-4">
-      <label htmlFor={name} className="block text-primary-content">
+      <label htmlFor={name} className="block font-Mono text-[10px] uppercase tracking-widest text-steel">
         {label}
       </label>
       <input
@@ -18,13 +18,13 @@ export const renderInputField = (
         name={name}
         value={formData[name] || ''}
         onChange={handleChange}
-        ref={inputRef} // Use useRef directly here
-        className={`${
-          error ? 'input-error' : 'input-success'
-        } input mb-2 mt-1 w-full font-Roboto shadow-md shadow-accent/30 placeholder:text-primary-content/10`}
+        ref={inputRef}
+        className={`input mt-1 w-full ${
+          error ? 'input-error' : 'input-bordered'
+        }`}
       />
       {error && (
-        <p className="mb-4 text-sm font-semibold lowercase text-error/60">
+        <p className="mt-1 font-Plex text-sm text-red-400">
           {error}
         </p>
       )}

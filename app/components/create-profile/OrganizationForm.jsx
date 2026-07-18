@@ -1,8 +1,13 @@
 import { useRef, useState } from 'react'
 import { initialOrganizationFormData } from './initialFormData'
-import HorizontalLine from '../utils/HorizontalLine'
 import { renderInputField } from './RenderFields'
 import { organizationTable } from './supabaseTables'
+
+// Permissive, international phone format: optional leading +, digits,
+// spaces, hyphens, and parentheses, 7-20 characters. The previous
+// "exactly 11 digits" rule assumed Nigerian numbers and blocked
+// anyone else from ever completing signup.
+const PHONE_REGEX = /^[+]?[\d\s\-()]{7,20}$/
 
 function OrganizationForm({ setActivateUserForm, activateUserForm }) {
   const [organizationFormData, setOrganizationFormData] = useState(
@@ -21,27 +26,22 @@ function OrganizationForm({ setActivateUserForm, activateUserForm }) {
   const validateForm = () => {
     const errors = {}
 
-    // Validate organizationName
     if (!organizationFormData.organizationName) {
       errors.organizationName = 'Organization name is required'
     }
 
-    // Validate organizationEmail
     if (!organizationFormData.organizationEmail) {
       errors.organizationEmail = 'Organization email is required'
     } else if (!/^\S+@\S+\.\S+$/.test(organizationFormData.organizationEmail)) {
       errors.organizationEmail = 'Invalid email format'
     }
 
-    // Validate organizationTel
     if (!organizationFormData.organizationTel) {
-      errors.organizationTel = 'Organization tel is required'
-    } else if (!/^\d{11}$/.test(organizationFormData.organizationTel)) {
-      errors.organizationTel =
-        'Invalid telephone format, should be 11 digits e.g. (08051551565)'
+      errors.organizationTel = 'Organization phone number is required'
+    } else if (!PHONE_REGEX.test(organizationFormData.organizationTel)) {
+      errors.organizationTel = 'Please enter a valid phone number'
     }
 
-    // Validate staffs
     if (!organizationFormData.staffs) {
       errors.staffs = 'Number of staffs is required'
     } else if (!/^\d+$/.test(organizationFormData.staffs)) {
@@ -88,23 +88,20 @@ function OrganizationForm({ setActivateUserForm, activateUserForm }) {
 
   return (
     <section className={`${activateUserForm ? 'hidden' : 'block'}`}>
-      <div className="flex flex-col items-end justify-between md:flex-row">
-        <h2 className="my-3 font-bold uppercase text-primary md:text-lg">
+      <div className="flex flex-col items-start justify-between gap-2 md:flex-row md:items-end">
+        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
           Organization Details
-        </h2>
-        <ul className="steps steps-vertical">
-          <li className="step text-sm">Organization Profile</li>
-          <li className="step text-sm">Organization User Profile</li>
+        </p>
+        <ul className="steps steps-vertical md:steps-horizontal font-Mono text-[10px] uppercase tracking-widest">
+          <li className="step step-primary">Organization</li>
+          <li className="step">Your profile</li>
         </ul>
       </div>
-      <HorizontalLine />
       <form
-        className="mx-auto my-4 flex w-11/12 flex-col rounded-lg bg-base-200 p-8 font-Raleway text-xs font-semibold uppercase text-primary-content/50 shadow-lg shadow-base-300 md:text-lg md:font-bold"
+        className="mx-auto mt-4 flex w-full flex-col rounded-sm border border-line bg-panel p-6 md:p-8"
         noValidate
         onSubmit={handleSubmission}
       >
-        <HorizontalLine />
-
         {renderInputField(
           'organizationName',
           'Organization name',
@@ -127,7 +124,7 @@ function OrganizationForm({ setActivateUserForm, activateUserForm }) {
 
         {renderInputField(
           'organizationTel',
-          'Organization tel',
+          'Organization phone number',
           'tel',
           organizationFormData,
           handleInputChange,
@@ -146,14 +143,14 @@ function OrganizationForm({ setActivateUserForm, activateUserForm }) {
         )}
 
         <button
-          className="btn btn-success w-full"
+          className="mt-2 rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
           disabled={isLoading}
           type="submit"
         >
           {isLoading ? (
             <span className="loading loading-dots loading-lg"></span>
           ) : (
-            'Save Data'
+            'Save & Continue'
           )}
         </button>
       </form>
