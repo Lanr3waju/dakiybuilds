@@ -1,6 +1,5 @@
 'use client'
 import { useContext, useEffect, useState } from 'react'
-import HorizontalLine from '../utils/HorizontalLine'
 import AddLogs from './AddLogs'
 import { getLogs } from './supabaseTables'
 import Link from 'next/link'
@@ -29,14 +28,12 @@ function ProjectLogsPage() {
     updateLogs()
   }, [addLog, project])
 
-  // TODO Use intersection observer API to render logs on scroll, add filters / sort buttons
-
   // Loading state
   if (loading) {
     return (
       <div className="flex h-screen flex-col items-center justify-center bg-transparent">
         <span className="loading loading-dots loading-lg"></span>
-        <p className="mt-4 text-lg">Fetching your project documents, please hold on...</p>
+        <p className="mt-4 text-lg">Fetching your project logs, please hold on...</p>
       </div>
     )
   }
@@ -44,27 +41,42 @@ function ProjectLogsPage() {
   return (
     <>
       {Object.keys(project).length > 0 ? (
-        <section className="p-3 ">
-          <button
-            onClick={handleAddLog}
-            className="btn btn-neutral mx-auto mb-4 block w-2/4"
-          >
-            {addLog ? 'Close form' : 'Add new log'}
-          </button>
+        <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+                Site record
+              </p>
+              <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+                Logs
+              </h1>
+            </div>
+            <button
+              onClick={handleAddLog}
+              className="rounded-sm bg-safety px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink"
+            >
+              {addLog ? 'Close form' : '+ Add new log'}
+            </button>
+          </div>
+
           {addLog && (
-            <AddLogs setAddLog={setAddLog} log={log} setLog={setLog} />
+            <div className="mt-4 rounded-sm border border-line bg-panel p-4">
+              <AddLogs setAddLog={setAddLog} log={log} setLog={setLog} />
+            </div>
           )}
-          <HorizontalLine />
+
           <ProjectLogByTitles />
-        </section>
+        </div>
       ) : (
-        <h1 className="m-7 rounded-lg border-2 border-error bg-error-content p-2 text-center text-lg font-bold uppercase text-error">
-          Add and Select a Project{' '}
-          <Link className="link link-info" href="/all-jobs">
-            Here
-          </Link>{' '}
-          to access the Logs
-        </h1>
+        <div className="flex min-h-screen items-center justify-center bg-ink p-4">
+          <h1 className="max-w-md rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+            Add and Select a Project{' '}
+            <Link className="underline" href="/all-jobs">
+              Here
+            </Link>{' '}
+            to access the Logs
+          </h1>
+        </div>
       )}
     </>
   )

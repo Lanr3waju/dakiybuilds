@@ -1,5 +1,4 @@
 import { useContext, useState } from 'react'
-import HorizontalLine from '../utils/HorizontalLine'
 import { logsTable } from './supabaseTables'
 import { DakiyStore } from '@/context/context'
 
@@ -37,31 +36,37 @@ const AddLogs = ({ setAddLog, setLog, log }) => {
   }
 
   return (
-    <form className="my-3 w-full" onSubmit={handleSubmit}>
-      <HorizontalLine />
+    <form className="w-full" onSubmit={handleSubmit}>
+      <label className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+        Log title
+      </label>
       <input
         name="logTitle"
-        className="input input-bordered input-primary w-3/4 focus:border-primary focus:outline-0 focus:ring-2 focus:ring-primary"
+        className="input input-bordered mt-1 w-full max-w-md"
         maxLength="30"
         value={log.logTitle}
-        placeholder="Enter log title"
+        placeholder="e.g. Concrete pour, Day 12"
         aria-label="Enter log title"
         onChange={handleTextAreaChange}
       />
+      <label className="mt-4 block font-Mono text-[10px] uppercase tracking-widest text-steel">
+        Notes
+      </label>
       <textarea
         name="logBody"
         aria-label="Enter logs"
-        className="textarea textarea-bordered textarea-primary textarea-lg my-4 w-full p-3 focus:outline-0 focus:ring-2 focus:ring-primary"
+        className="textarea textarea-bordered mt-1 w-full p-3"
+        rows={5}
         value={log.logBody}
         onChange={handleTextAreaChange}
-        placeholder="Enter today's log..."
+        placeholder="What happened on site today?"
       />
       <button
         disabled={isLoading || !validateForm()}
-        className="btn btn-primary block"
+        className="mt-3 rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40"
       >
         {isLoading ? (
-          <span className="loading loading-dots loading-lg"></span>
+          <span className="loading loading-dots loading-sm"></span>
         ) : (
           'Submit Log'
         )}

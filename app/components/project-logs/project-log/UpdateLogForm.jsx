@@ -24,17 +24,20 @@ function UpdateLogForm({
       setUpdateLog(false)
       setIsLoading(false)
     }
-    console.log(newLog)
   }
 
   return (
-    <form onSubmit={submitNewLog}>
+    <form onSubmit={submitNewLog} className="mt-4">
       <textarea
-        className="textarea textarea-bordered textarea-lg w-full text-sm"
+        className="textarea textarea-bordered w-full text-sm"
+        rows={5}
         onChange={(event) => setNewLog(event.target.value)}
         value={newLog}
       ></textarea>
-      <button disabled={isLoading} className="btn btn-success btn-xs ">
+      <button
+        disabled={isLoading}
+        className="mt-2 rounded-sm bg-safety px-4 py-2 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
+      >
         {isLoading ? (
           <span className="loading loading-dots loading-sm"></span>
         ) : (

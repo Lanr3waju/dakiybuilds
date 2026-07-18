@@ -1,7 +1,6 @@
 'use client'
 import { useContext, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
-import HorizontalLine from '../../utils/HorizontalLine'
 import { getLoggerName, getLogs } from '../supabaseTables'
 import EditIcon from '@mui/icons-material/Edit'
 import UpdateLogForm from './UpdateLogForm'
@@ -39,44 +38,44 @@ function ProjectLog() {
   }, [projects, project])
 
   return (
-    <section className="m-6 rounded-tr-2xl bg-slate-50 p-4 shadow-md shadow-base-300">
-      <header className="flex justify-between">
-        <h2 className="w-full font-Poppins text-lg font-semibold uppercase text-primary">
-          {log?.title}
-        </h2>
-        <button
-          disabled={updateLog}
-          onClick={editLog}
-          className="btn-primary btn-xs mb-1 p-1 duration-200 active:translate-y-[2px] disabled:translate-y-0 disabled:cursor-not-allowed"
-        >
-          <EditIcon className="text-primary-content" />
-        </button>
-      </header>
-      <HorizontalLine />
-      {updateLog ? (
-        <UpdateLogForm
-          setNewLog={setNewLog}
-          setUpdateLog={setUpdateLog}
-          newLog={newLog}
-          currentLogID={currentLogID}
-          log={log}
-          setLog={setLog}
-        />
-      ) : (
-        <p className="mb-2 mt-3 leading-9 tracking-wide underline underline-offset-4">
-          {log?.note}
-        </p>
-      )}
-      <p className="mt-5 font-Poppins text-base leading-5 tracking-wide text-primary-content">
-        {extractDate(log?.created_at)}
-      </p>
-      <p className="text-right font-bold text-primary">
-        Log by:{' '}
-        <span className="font-semibold text-primary-content/75">
-          {loggerName}
-        </span>
-      </p>
-    </section>
+    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+      <section className="mx-auto max-w-2xl rounded-sm border border-line bg-panel p-5">
+        <header className="flex items-start justify-between gap-3">
+          <h2 className="font-Shoulders text-xl font-bold uppercase text-concrete">
+            {log?.title}
+          </h2>
+          <button
+            disabled={updateLog}
+            onClick={editLog}
+            className="rounded-sm border border-line p-1.5 text-steel transition-colors hover:text-chalk disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <EditIcon fontSize="small" />
+          </button>
+        </header>
+
+        {updateLog ? (
+          <UpdateLogForm
+            setNewLog={setNewLog}
+            setUpdateLog={setUpdateLog}
+            newLog={newLog}
+            currentLogID={currentLogID}
+            log={log}
+            setLog={setLog}
+          />
+        ) : (
+          <p className="mt-4 font-Plex leading-relaxed text-steel">
+            {log?.note}
+          </p>
+        )}
+
+        <div className="mt-6 flex items-center justify-between border-t border-line pt-3 font-Mono text-[10px] uppercase tracking-widest text-steel">
+          <span>{extractDate(log?.created_at)}</span>
+          <span>
+            Logged by <span className="text-chalk">{loggerName}</span>
+          </span>
+        </div>
+      </section>
+    </div>
   )
 }
 
