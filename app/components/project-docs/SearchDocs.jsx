@@ -10,7 +10,7 @@ function SearchDocs({
 }) {
   return (
     <form
-      className="m-2 flex items-center justify-around"
+      className="flex items-center gap-3"
       onSubmit={(e) => e.preventDefault()}
     >
       <FilterBtn
@@ -23,8 +23,8 @@ function SearchDocs({
         type="text"
         value={searchTerm}
         onChange={(e) => setSearchTerm(e.target.value)}
-        placeholder="Search Docs"
-        className="input input-bordered input-primary w-full"
+        placeholder="Search documents"
+        className="input input-bordered w-full"
       />
     </form>
   )

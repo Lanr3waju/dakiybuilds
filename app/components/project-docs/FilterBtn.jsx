@@ -40,20 +40,22 @@ function FilterBtn({
   }
 
   return (
-    <div ref={containerRef} className="dropdown relative">
+    <div ref={containerRef} className="relative shrink-0">
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="btn btn-circle btn-accent m-1 text-xs font-semibold text-neutral-content"
+        className="rounded-sm border border-chalk px-3 py-2.5 font-Mono text-xs uppercase tracking-widest text-chalk"
       >
         Filter
       </button>
       {open && (
-        <ul className="menu dropdown-content absolute z-[1] w-56 rounded-box bg-base-100 p-2 shadow">
-          <li className="menu-title">Format</li>
+        <ul className="absolute z-10 mt-1 w-56 rounded-sm border border-line bg-ink p-2 shadow-lg">
+          <li className="px-2 py-1 font-Mono text-[10px] uppercase tracking-widest text-steel">
+            Format
+          </li>
           <li>
             <a
-              className={categoryFilter === '' ? 'active' : ''}
+              className={`block cursor-pointer rounded-sm px-2 py-1.5 font-Plex text-sm ${categoryFilter === '' ? 'bg-line text-concrete' : 'text-steel hover:bg-line/40'}`}
               onClick={() => selectCategory('')}
             >
               All categories
@@ -62,17 +64,19 @@ function FilterBtn({
           {categories.map((category) => (
             <li key={category}>
               <a
-                className={categoryFilter === category ? 'active' : ''}
+                className={`block cursor-pointer rounded-sm px-2 py-1.5 font-Plex text-sm ${categoryFilter === category ? 'bg-line text-concrete' : 'text-steel hover:bg-line/40'}`}
                 onClick={() => selectCategory(category)}
               >
                 {category}
               </a>
             </li>
           ))}
-          <li className="menu-title mt-2">Date uploaded</li>
+          <li className="mt-2 px-2 py-1 font-Mono text-[10px] uppercase tracking-widest text-steel">
+            Date uploaded
+          </li>
           <li>
             <a
-              className={sortNewestFirst ? 'active' : ''}
+              className={`block cursor-pointer rounded-sm px-2 py-1.5 font-Plex text-sm ${sortNewestFirst ? 'bg-line text-concrete' : 'text-steel hover:bg-line/40'}`}
               onClick={() => selectSort(true)}
             >
               Newest first
@@ -80,7 +84,7 @@ function FilterBtn({
           </li>
           <li>
             <a
-              className={!sortNewestFirst ? 'active' : ''}
+              className={`block cursor-pointer rounded-sm px-2 py-1.5 font-Plex text-sm ${!sortNewestFirst ? 'bg-line text-concrete' : 'text-steel hover:bg-line/40'}`}
               onClick={() => selectSort(false)}
             >
               Oldest first

@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import HorizontalLine from '../utils/HorizontalLine'
 import { uploadDocument } from './supabaseTables'
 
 export function AddDocs({ projectId, onUploaded }) {
@@ -35,37 +34,40 @@ export function AddDocs({ projectId, onUploaded }) {
   }
 
   return (
-    <div>
+    <div className="mt-4 border-t border-line pt-4">
       {status && (
         <div
-          className={`alert ${
-            status.type === 'success' ? 'alert-success' : 'alert-error'
-          } mb-2 w-full`}
+          className={`mb-3 w-full rounded-sm px-3 py-2 font-Plex text-sm ${
+            status.type === 'success'
+              ? 'bg-chalk/10 text-chalk'
+              : 'bg-red-500/10 text-red-400'
+          }`}
         >
-          <span>{status.message}</span>
+          {status.message}
         </div>
       )}
       <form
-        className="flex flex-col py-2 md:flex-row md:items-end"
+        className="flex flex-col gap-3 md:flex-row md:items-end"
         onSubmit={onSubmit}
       >
-        <label className="max-w-sm justify-start font-semibold uppercase text-secondary md:mr-3">
-          Add document
-          <HorizontalLine />
+        <label className="flex-1">
+          <span className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+            Add document
+          </span>
           <input
             name="file"
             onChange={(e) => setFile(e.target.files?.[0])}
             type="file"
-            className="file-input file-input-bordered w-full max-w-sm"
+            className="file-input file-input-bordered mt-1 w-full"
           />
         </label>
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="select select-warning my-3 w-full max-w-sm text-secondary md:m-0 md:mr-3"
+          className="select select-bordered flex-1"
         >
           <option value="" disabled>
-            Select Document Category
+            Select document category
           </option>
           <option>Drawings</option>
           <option>Contract Documents</option>
@@ -75,7 +77,7 @@ export function AddDocs({ projectId, onUploaded }) {
           <option>Payment Requests & Receipts</option>
         </select>
         <button
-          className="btn btn-accent mt-2 md:m-0"
+          className="rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40"
           type="submit"
           disabled={!file || isUploading}
         >

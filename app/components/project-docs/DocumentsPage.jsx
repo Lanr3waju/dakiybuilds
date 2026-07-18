@@ -56,30 +56,42 @@ function DocumentsPage() {
   }
 
   return Object.keys(project).length > 0 ? (
-    <section className="p-4">
-      <SearchDocs
-        searchTerm={searchTerm}
-        setSearchTerm={setSearchTerm}
-        categoryFilter={categoryFilter}
-        setCategoryFilter={setCategoryFilter}
-        sortNewestFirst={sortNewestFirst}
-        setSortNewestFirst={setSortNewestFirst}
-      />
-      <AddDocs projectId={projectId} onUploaded={handleUploaded} />
+    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+        Drawings, contracts, receipts
+      </p>
+      <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+        Documents
+      </h1>
+
+      <div className="mt-5 rounded-sm border border-line bg-panel p-4">
+        <SearchDocs
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          categoryFilter={categoryFilter}
+          setCategoryFilter={setCategoryFilter}
+          sortNewestFirst={sortNewestFirst}
+          setSortNewestFirst={setSortNewestFirst}
+        />
+        <AddDocs projectId={projectId} onUploaded={handleUploaded} />
+      </div>
+
       <DocType
         name="Document"
         documents={filteredDocuments}
         onDeleted={handleDeleted}
       />
-    </section>
+    </div>
   ) : (
-    <h1 className="m-7 rounded-lg border-2 border-error bg-error-content p-2 text-center text-lg font-bold uppercase text-error">
-      Add and Select a Project{' '}
-      <Link className="link link-info" href="/all-jobs">
-        Here
-      </Link>{' '}
-      to access the Project Docs
-    </h1>
+    <div className="flex min-h-screen items-center justify-center bg-ink p-4">
+      <h1 className="max-w-md rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+        Add and Select a Project{' '}
+        <Link className="underline" href="/all-jobs">
+          Here
+        </Link>{' '}
+        to access the Project Docs
+      </h1>
+    </div>
   )
 }
 
