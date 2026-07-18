@@ -4,6 +4,8 @@ import { DakiyStore } from '@/context/context'
 import { updateProject } from './supabaseTables'
 import { handleFileUpload } from '../add-job/FileUploader'
 
+const fieldLabel = 'mt-3 block font-Mono text-[10px] uppercase tracking-widest text-steel'
+
 const EditableProjectForm = () => {
   const { project, setProject } = useContext(DakiyStore)
   const [formData, setFormData] = useState({
@@ -59,68 +61,68 @@ const EditableProjectForm = () => {
   }
 
   return (
-    <form
-      className="flex w-full flex-col p-4 font-Poppins text-lg font-bold uppercase"
-      onSubmit={handleSubmit}
-    >
+    <form className="flex w-full flex-col" onSubmit={handleSubmit}>
       {status && (
-        <p className={`mb-2 text-sm ${status.type === 'success' ? 'text-success' : 'text-error'}`}>
+        <p className={`mb-2 font-Plex text-sm ${status.type === 'success' ? 'text-chalk' : 'text-red-400'}`}>
           {status.message}
         </p>
       )}
+
+      <label className={fieldLabel}>Site picture</label>
       <input
-        className="file-input file-input-bordered mb-3 w-full"
-        placeholder="Select new Image"
-        aria-label="Select new Image"
+        className="file-input file-input-bordered mt-1 w-full"
         type="file"
         name="image"
         onChange={handleImageChange}
       />
 
+      <label className={fieldLabel}>Location</label>
       <input
-        className="input input-bordered input-warning mb-3 w-full"
-        placeholder="Enter new location"
-        aria-label="Enter new location"
+        className="input input-bordered mt-1 w-full"
         type="text"
         name="location"
         value={formData.location}
         onChange={handleInputChange}
       />
 
+      <label className={fieldLabel}>Project summary</label>
       <textarea
-        className="textarea textarea-primary mb-3"
-        placeholder="Add project summary"
-        aria-label="Add project summary"
+        className="textarea textarea-bordered mt-1 w-full"
+        rows={4}
         name="summary"
         value={formData.summary}
         onChange={handleInputChange}
       />
 
-      <input
-        className="input input-bordered input-warning mb-3 w-full"
-        placeholder="Enter new date"
-        aria-label="Enter new date"
-        type="date"
-        name="startDate"
-        value={formData.startDate}
-        onChange={handleInputChange}
-      />
+      <div className="flex gap-3">
+        <div className="flex-1">
+          <label className={fieldLabel}>Start date</label>
+          <input
+            className="input input-bordered mt-1 w-full"
+            type="date"
+            name="startDate"
+            value={formData.startDate}
+            onChange={handleInputChange}
+          />
+        </div>
+        <div className="flex-1">
+          <label className={fieldLabel}>Finish date</label>
+          <input
+            className="input input-bordered mt-1 w-full"
+            type="date"
+            name="endDate"
+            value={formData.endDate}
+            onChange={handleInputChange}
+          />
+        </div>
+      </div>
 
-      <input
-        className="input input-bordered input-warning mb-3 w-full"
-        placeholder="Enter new date"
-        aria-label="Enter new date"
-        type="date"
-        name="endDate"
-        value={formData.endDate}
-        onChange={handleInputChange}
-      />
-
+      <label className={fieldLabel}>Project type</label>
       <select
         name="jobType"
         value={formData.jobType}
         onChange={handleInputChange}
-        className="select select-warning mb-3 w-full"
+        className="select select-bordered mt-1 w-full"
       >
         <option value="" disabled>Update Job Type</option>
         <option>General Construction</option>
@@ -138,26 +140,29 @@ const EditableProjectForm = () => {
         <option>Other</option>
       </select>
 
+      <label className={fieldLabel}>Client name</label>
       <input
-        className="input input-bordered input-warning mb-3 w-full"
-        placeholder="Update client name"
-        aria-label="Update client name"
+        className="input input-bordered mt-1 w-full"
         type="text"
         name="client"
         value={formData.client}
         onChange={handleInputChange}
       />
 
-      <p className="mb-3 rounded-sm bg-base-200 p-3 normal-case tracking-normal text-sm opacity-80">
+      <p className="mt-4 rounded-sm border border-line bg-ink p-3 font-Plex text-sm text-steel">
         Project progress ({project?.progress ?? 0}%) is calculated automatically
         from task completion on the{' '}
-        <a href="/project-schedule" className="link link-primary">
+        <a href="/project-schedule" className="text-chalk underline">
           schedule
         </a>{' '}
         — update task progress there rather than here.
       </p>
 
-      <button className="btn btn-success" type="submit" disabled={isSubmitting}>
+      <button
+        className="mt-4 rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
+        type="submit"
+        disabled={isSubmitting}
+      >
         {isSubmitting ? 'Updating...' : 'Update Project'}
       </button>
     </form>

@@ -1,6 +1,5 @@
 'use client'
 import { useEffect, useState } from 'react'
-import HorizontalLine from '../utils/HorizontalLine'
 import {
   getAccountData,
   updateProfile,
@@ -84,16 +83,18 @@ function AccountSettingsPage() {
   }
 
   return (
-    <main className="p-4">
-      <h1 className="font-medium uppercase text-primary md:text-lg">
+    <main className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+        You, not just this project
+      </p>
+      <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
         Account Settings
       </h1>
-      <HorizontalLine />
 
-      <section className="my-8 rounded-lg bg-base-200/70 p-4">
-        <h2 className="font-semibold uppercase text-primary-content/75">
+      <section className="mt-5 rounded-sm border border-line bg-panel p-4">
+        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
           Your Profile
-        </h2>
+        </p>
         <form
           className="mt-3 flex flex-col gap-3"
           onSubmit={handleProfileSubmit}
@@ -122,16 +123,16 @@ function AccountSettingsPage() {
               setProfileForm({ ...profileForm, tel: e.target.value })
             }
           />
-          <p className="text-sm opacity-60">Email: {user?.email}</p>
+          <p className="font-Plex text-sm text-steel">Email: {user?.email}</p>
           {profileStatus && (
             <p
-              className={`text-sm ${profileStatus.type === 'success' ? 'text-success' : 'text-error'}`}
+              className={`font-Plex text-sm ${profileStatus.type === 'success' ? 'text-chalk' : 'text-red-400'}`}
             >
               {profileStatus.message}
             </p>
           )}
           <button
-            className="btn btn-primary w-full md:w-fit"
+            className="rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40 md:w-fit"
             type="submit"
             disabled={isSavingProfile}
           >
@@ -140,12 +141,10 @@ function AccountSettingsPage() {
         </form>
       </section>
 
-      <HorizontalLine />
-
-      <section className="my-8 rounded-lg bg-base-200/70 p-4">
-        <h2 className="font-semibold uppercase text-primary-content/75">
+      <section className="mt-5 rounded-sm border border-line bg-panel p-4">
+        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
           Organization
-        </h2>
+        </p>
         <form className="mt-3 flex flex-col gap-3" onSubmit={handleOrgSubmit}>
           <input
             className="input input-bordered w-full"
@@ -167,13 +166,13 @@ function AccountSettingsPage() {
           />
           {orgStatus && (
             <p
-              className={`text-sm ${orgStatus.type === 'success' ? 'text-success' : 'text-error'}`}
+              className={`font-Plex text-sm ${orgStatus.type === 'success' ? 'text-chalk' : 'text-red-400'}`}
             >
               {orgStatus.message}
             </p>
           )}
           <button
-            className="btn btn-primary w-full md:w-fit"
+            className="rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40 md:w-fit"
             type="submit"
             disabled={isSavingOrg}
           >
@@ -182,14 +181,12 @@ function AccountSettingsPage() {
         </form>
       </section>
 
-      <HorizontalLine />
-
-      <section className="my-3 rounded-lg border-2 border-warning bg-warning/10 p-4 text-center">
-        <h3 className="my-3 font-semibold text-warning-content">
+      <section className="mt-6 rounded-sm border border-safety/40 bg-safety/5 p-4 text-center">
+        <h3 className="my-2 font-Plex text-sm text-concrete">
           Sign out of your account
         </h3>
         <form action="/auth/logout" method="post">
-          <button className="btn btn-warning mx-auto mb-3 block w-full md:w-2/5">
+          <button className="mx-auto mt-2 block w-full rounded-sm border border-safety px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-safety transition-colors hover:bg-safety hover:text-ink md:w-auto">
             Sign Out
           </button>
         </form>

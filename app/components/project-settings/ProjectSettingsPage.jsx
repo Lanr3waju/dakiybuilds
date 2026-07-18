@@ -1,7 +1,6 @@
 'use client'
 import { useContext, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import HorizontalLine from '../utils/HorizontalLine'
 import EditableProjectForm from './UpdateProjectInfo'
 import { DakiyStore } from '@/context/context'
 import { deleteProject } from './supabaseTables'
@@ -36,30 +35,32 @@ function ProjectSettingsPage() {
   }
 
   return (
-    <main className="p-4">
-      <h1 className="font-medium uppercase text-primary md:text-lg">
+    <main className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+        This project only
+      </p>
+      <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
         Project Settings
       </h1>
-      <HorizontalLine />
-      <section className="my-8 rounded-lg bg-base-200/70 p-4">
-        <h2 className="font-semibold uppercase text-primary-content/75">
+
+      <section className="mt-5 rounded-sm border border-line bg-panel p-4">
+        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
           Update Project Information
-        </h2>
+        </p>
         <EditableProjectForm />
       </section>
-      <HorizontalLine />
-      <section className="mt-8">
-        <h2 className="font-semibold uppercase text-primary-content/75">
-          Danger zone
-        </h2>
 
-        <section className="my-3 rounded-lg border-2 border-error bg-error/10 p-4 text-center">
-          <h3 className="my-3 font-semibold text-warning-content">
-            This button deletes the project and all the contained data from the
-            database <span className="text-2xl font-bold text-error">‼</span>
+      <section className="mt-8">
+        <p className="font-Mono text-xs uppercase tracking-widest text-red-400">
+          Danger zone
+        </p>
+
+        <section className="mt-3 rounded-sm border border-red-500/40 bg-red-500/5 p-4 text-center">
+          <h3 className="my-2 font-Plex text-sm text-concrete">
+            This deletes the project and everything in it, permanently.
           </h3>
           <button
-            className="btn btn-error mx-auto mb-3 block w-full md:w-2/5"
+            className="mx-auto mt-2 block w-full rounded-sm border border-red-500 px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-red-400 transition-colors hover:bg-red-500 hover:text-ink md:w-auto"
             onClick={() => document.getElementById('delete_project_modal').showModal()}
           >
             Delete this project
@@ -67,17 +68,17 @@ function ProjectSettingsPage() {
         </section>
 
         <dialog id="delete_project_modal" className="modal">
-          <div className="modal-box">
-            <h3 className="text-lg font-bold text-error">
+          <div className="modal-box border border-line bg-panel">
+            <h3 className="font-Shoulders text-lg font-bold uppercase text-red-400">
               Delete &ldquo;{project?.name}&rdquo;?
             </h3>
-            <p className="py-2 text-sm">
+            <p className="py-2 font-Plex text-sm text-steel">
               This permanently deletes the project along with its budgets,
               expenditures, logs, schedule, resources, team, and documents.
               This cannot be undone.
             </p>
-            <p className="py-2 text-sm font-semibold">
-              Type <span className="text-error">{project?.name}</span> to confirm.
+            <p className="py-2 font-Plex text-sm text-concrete">
+              Type <span className="text-red-400">{project?.name}</span> to confirm.
             </p>
             <input
               type="text"
@@ -86,13 +87,15 @@ function ProjectSettingsPage() {
               className="input input-bordered w-full"
             />
             <div className="modal-action">
-              <form method="dialog" className="flex gap-2">
-                <button className="btn">Cancel</button>
+              <form method="dialog">
+                <button className="rounded-sm border border-line px-4 py-2 font-Mono text-xs uppercase tracking-widest text-steel">
+                  Cancel
+                </button>
               </form>
               <button
                 onClick={handleDelete}
                 disabled={confirmText !== project?.name || isDeleting}
-                className="btn btn-error"
+                className="rounded-sm bg-red-500 px-4 py-2 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {isDeleting ? 'Deleting...' : 'Delete permanently'}
               </button>
