@@ -16,7 +16,7 @@ function TeamMembers({ teamMembers, setTeamMembers }) {
       <div className="mt-3 overflow-x-auto rounded-sm border border-line">
         <table className="table w-full">
           <thead>
-            <tr className="border-b border-line bg-panel font-Mono text-[10px] uppercase tracking-widest text-steel">
+            <tr className="border-b border-line bg-panel font-Mono text-xs uppercase tracking-widest text-steel">
               <th className="p-3 text-left font-normal">Name</th>
               <th className="p-3 text-left font-normal">Role</th>
               <th className="p-3 text-left font-normal">Email</th>
@@ -40,7 +40,7 @@ function TeamMembers({ teamMembers, setTeamMembers }) {
                   <td className="p-3 font-Plex text-sm capitalize text-steel">{email}</td>
                   <td className="p-3">
                     <span
-                      className={`rounded-sm px-2 py-1 font-Mono text-[10px] uppercase tracking-widest ${
+                      className={`rounded-sm px-2 py-1 font-Mono text-xs uppercase tracking-widest ${
                         status === 'active'
                           ? 'bg-chalk/10 text-chalk'
                           : 'bg-safety/10 text-safety'
@@ -49,13 +49,13 @@ function TeamMembers({ teamMembers, setTeamMembers }) {
                       {status}
                     </span>
                   </td>
-                  <td className="p-3 font-Mono text-[10px] uppercase tracking-widest text-steel">
+                  <td className="p-3 font-Mono text-xs uppercase tracking-widest text-steel">
                     {created_at ? new Date(created_at).toLocaleDateString() : '—'}
                   </td>
                   <td className="p-3">
                     <button
                       onClick={() => handleRemove(id)}
-                      className="rounded-sm border border-line px-2 py-1 font-Mono text-[10px] uppercase tracking-widest text-steel transition-colors hover:border-red-500 hover:text-red-400"
+                      className="rounded-sm border border-line px-2 py-1 font-Mono text-xs uppercase tracking-widest text-steel transition-colors hover:border-red-500 hover:text-red-400"
                     >
                       remove
                     </button>

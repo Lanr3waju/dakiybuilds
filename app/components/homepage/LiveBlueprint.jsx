@@ -7,7 +7,7 @@ function LiveBlueprint() {
   return (
     <div className="relative mx-auto w-full max-w-md md:mx-4">
       <div className="rounded-sm border border-line bg-panel p-5 shadow-[0_0_0_1px_rgba(79,195,224,0.15)]">
-        <div className="mb-4 flex items-center justify-between font-Mono text-[11px] uppercase tracking-widest text-chalk/70">
+        <div className="mb-4 flex items-center justify-between font-Mono text-xs uppercase tracking-widest text-chalk/70">
           <span>Plot 14B — Ibadan</span>
           <span>Rev. 03</span>
         </div>
@@ -82,7 +82,7 @@ function LiveBlueprint() {
             y="212"
             textAnchor="middle"
             className="font-Mono"
-            fontSize="10"
+            fontSize="11"
             letterSpacing="1.5"
             fill="#5B6B7F"
           >
@@ -104,7 +104,7 @@ function LiveBlueprint() {
           <line x1="30" y1="225" x2="250" y2="225" stroke="#5B6B7F" strokeWidth="1" />
         </svg>
 
-        <div className="mt-4 flex flex-wrap gap-2 font-Mono text-[10px] uppercase tracking-widest text-steel">
+        <div className="mt-4 flex flex-wrap gap-2 font-Mono text-xs uppercase tracking-widest text-steel">
           <span className="rounded-sm border border-line px-2 py-1">Budget: on track</span>
           <span className="rounded-sm border border-line px-2 py-1">Crew: 14 active</span>
           <span className="rounded-sm border border-line px-2 py-1">Last log: today</span>

@@ -1,4 +1,5 @@
 'use client'
+import LoadingScreen from '../utils/LoadingScreen'
 import { useContext, useEffect, useState } from 'react'
 import Progress from '../utils/Progress'
 import NewResourceForm from './NewResource'
@@ -26,10 +27,7 @@ function ProjectSchedulePage() {
   // Loading state
   if (loading) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-transparent">
-        <span className="loading loading-dots loading-lg"></span>
-        <p className="mt-4 text-lg">Fetching your project schedule, please hold on...</p>
-      </div>
+      <LoadingScreen />
     )
   }
 

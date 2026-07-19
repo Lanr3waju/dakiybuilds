@@ -1,4 +1,5 @@
 'use client'
+import LoadingScreen from '../utils/LoadingScreen'
 import { useEffect, useState } from 'react'
 import {
   getAccountData,
@@ -14,7 +15,13 @@ function AccountSettingsPage() {
     profession: '',
     tel: '',
   })
-  const [orgForm, setOrgForm] = useState({ name: '', email: '', phone: '' })
+  const [orgForm, setOrgForm] = useState({
+    name: '',
+    email: '',
+    phone: '',
+    founded_year: '',
+    number_of_staffs: '',
+  })
   const [organizationId, setOrganizationId] = useState(null)
   const [profileStatus, setProfileStatus] = useState(null)
   const [orgStatus, setOrgStatus] = useState(null)
@@ -37,6 +44,8 @@ function AccountSettingsPage() {
             name: account.organization.name || '',
             email: account.organization.email || '',
             phone: account.organization.phone || '',
+            founded_year: account.organization.founded_year || '',
+            number_of_staffs: account.organization.number_of_staffs || '',
           })
         }
       }
@@ -64,7 +73,13 @@ function AccountSettingsPage() {
     if (!organizationId) return
     setIsSavingOrg(true)
     setOrgStatus(null)
-    const { error } = await updateOrganization(organizationId, orgForm)
+    const { error } = await updateOrganization(organizationId, {
+      ...orgForm,
+      founded_year: orgForm.founded_year ? parseInt(orgForm.founded_year, 10) : null,
+      number_of_staffs: orgForm.number_of_staffs
+        ? parseInt(orgForm.number_of_staffs, 10)
+        : null,
+    })
     setIsSavingOrg(false)
     setOrgStatus(
       error
@@ -75,10 +90,7 @@ function AccountSettingsPage() {
 
   if (loading) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-transparent">
-        <span className="loading loading-dots loading-lg"></span>
-        <p className="mt-4 text-lg">Loading your account...</p>
-      </div>
+      <LoadingScreen />
     )
   }
 
@@ -116,7 +128,8 @@ function AccountSettingsPage() {
             }
           />
           <input
-            className="input input-bordered w-full"
+            className="input input-bordered w-full font-Mono tabular-nums"
+            type="tel"
             placeholder="Phone number"
             value={profileForm.tel}
             onChange={(e) =>
@@ -159,11 +172,28 @@ function AccountSettingsPage() {
             onChange={(e) => setOrgForm({ ...orgForm, email: e.target.value })}
           />
           <input
-            className="input input-bordered w-full"
+            className="input input-bordered w-full font-Mono tabular-nums"
+            type="tel"
             placeholder="Organization phone"
             value={orgForm.phone}
             onChange={(e) => setOrgForm({ ...orgForm, phone: e.target.value })}
           />
+          <div className="flex gap-3">
+            <input
+              className="input input-bordered w-full font-Mono tabular-nums"
+              type="number"
+              placeholder="Year founded"
+              value={orgForm.founded_year}
+              onChange={(e) => setOrgForm({ ...orgForm, founded_year: e.target.value })}
+            />
+            <input
+              className="input input-bordered w-full font-Mono tabular-nums"
+              type="number"
+              placeholder="Number of staff"
+              value={orgForm.number_of_staffs}
+              onChange={(e) => setOrgForm({ ...orgForm, number_of_staffs: e.target.value })}
+            />
+          </div>
           {orgStatus && (
             <p
               className={`font-Plex text-sm ${orgStatus.type === 'success' ? 'text-chalk' : 'text-red-400'}`}

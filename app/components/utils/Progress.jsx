@@ -11,7 +11,7 @@ function Progress({ progress = 0 }) {
   return (
     <div className="mt-2">
       <div className="flex items-center justify-between">
-        <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+        <p className="font-Mono text-xs uppercase tracking-widest text-steel">
           Progress
         </p>
         <p className="font-Mono text-xs tabular-nums text-steel">{clamped}%</p>

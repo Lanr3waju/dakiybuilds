@@ -10,7 +10,7 @@ const HomePageFooter = () => (
     <div className="grid grid-cols-1 divide-y divide-line border border-line md:grid-cols-3 md:divide-x md:divide-y-0">
       <div className="p-5">
         <Logo tone="light" />
-        <p className="mt-4 font-Mono text-[10px] uppercase tracking-widest text-steel">
+        <p className="mt-4 font-Mono text-xs uppercase tracking-widest text-steel">
           Product
         </p>
         <p className="mt-1 font-Plex text-sm leading-relaxed text-steel">
@@ -21,7 +21,7 @@ const HomePageFooter = () => (
       </div>
 
       <div className="p-5">
-        <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+        <p className="font-Mono text-xs uppercase tracking-widest text-steel">
           Contact
         </p>
         <Link
@@ -40,13 +40,13 @@ const HomePageFooter = () => (
           <MailSharp fontSize="small" className="text-steel" />
           dakiybuilds@gmail.com
         </Link>
-        <p className="mt-3 font-Mono text-[10px] uppercase tracking-widest text-steel">
+        <p className="mt-3 font-Mono text-xs uppercase tracking-widest text-steel">
           Mon – Fri, 9am – 5pm WAT
         </p>
       </div>
 
       <div className="p-5">
-        <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+        <p className="font-Mono text-xs uppercase tracking-widest text-steel">
           Navigate
         </p>
         <nav className="mt-3 flex flex-col gap-2 font-Plex text-sm text-concrete">
@@ -82,7 +82,7 @@ const HomePageFooter = () => (
       </div>
     </div>
 
-    <p className="mt-4 font-Mono text-[10px] uppercase tracking-widest text-steel">
+    <p className="mt-4 font-Mono text-xs uppercase tracking-widest text-steel">
       dakiyBuilds — Rev. {new Date().getFullYear()}
     </p>
   </footer>

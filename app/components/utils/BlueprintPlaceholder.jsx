@@ -18,7 +18,7 @@ function BlueprintPlaceholder({ className = 'h-64' }) {
         <path d="M80 65 L95 30 L110 65 Z" fill="none" stroke="#FF6A13" strokeWidth="1.5" />
         <circle cx="95" cy="20" r="3" fill="#FF6A13" />
       </svg>
-      <p className="mt-2 font-Mono text-[10px] uppercase tracking-widest text-steel">
+      <p className="mt-2 font-Mono text-xs uppercase tracking-widest text-steel">
         No site photo yet
       </p>
     </div>

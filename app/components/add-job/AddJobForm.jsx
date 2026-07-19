@@ -29,7 +29,7 @@ const currencies = [
   'INR', 'CAD', 'AUD', 'AED', 'CNY', 'JPY', 'BRL', 'MXN', 'PHP', 'PKR',
 ]
 
-const fieldLabel = 'mt-4 block font-Mono text-[10px] uppercase tracking-widest text-steel'
+const fieldLabel = 'mt-4 block font-Mono text-xs uppercase tracking-widest text-steel'
 
 const AddJobForm = () => {
   const initialJobData = {
@@ -184,7 +184,7 @@ const AddJobForm = () => {
             )}
             {picture && <DoneOutline className="ml-4 text-chalk" />}
           </div>
-          <p className="mt-1 font-Mono text-[10px] uppercase tracking-widest text-steel">
+          <p className="mt-1 font-Mono text-xs uppercase tracking-widest text-steel">
             Add the project name and location below first to unlock this upload.
           </p>
         </section>

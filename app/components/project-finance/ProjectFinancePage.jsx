@@ -1,4 +1,5 @@
 'use client'
+import LoadingScreen from '../utils/LoadingScreen'
 import { useContext } from 'react'
 import Link from 'next/link'
 import Payments from './Payments'
@@ -18,10 +19,7 @@ function ProjectFinancePage() {
   // Loading state
   if (loading) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-transparent">
-        <span className="loading loading-dots loading-lg"></span>
-        <p className="mt-4 text-lg">Fetching your project finances, please hold on...</p>
-      </div>
+      <LoadingScreen />
     )
   }
 

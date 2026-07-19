@@ -30,7 +30,7 @@ function DocType({ name, documents, onDeleted }) {
               <p className="mt-2 line-clamp-2 w-full break-words font-Plex text-xs font-medium text-concrete">
                 {doc.name}
               </p>
-              <span className="mt-1 rounded-sm bg-line px-2 py-0.5 font-Mono text-[9px] uppercase tracking-widest text-steel">
+              <span className="mt-1 rounded-sm bg-line px-2 py-0.5 font-Mono text-xs uppercase tracking-widest text-steel">
                 {doc.category}
               </span>
               <button

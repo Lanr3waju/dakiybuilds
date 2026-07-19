@@ -27,7 +27,7 @@ function ProjectLogByTitles() {
                                 <NotesSharp fontSize="small" className="text-chalk" />
                                 {log.title}
                             </span>
-                            <div className="mt-2 font-Mono text-[10px] uppercase tracking-widest text-steel">
+                            <div className="mt-2 font-Mono text-xs uppercase tracking-widest text-steel">
                                 {extractDate(log.created_at)}
                             </div>
                         </Link>

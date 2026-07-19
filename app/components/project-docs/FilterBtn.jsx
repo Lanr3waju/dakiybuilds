@@ -50,7 +50,7 @@ function FilterBtn({
       </button>
       {open && (
         <ul className="absolute z-10 mt-1 w-56 rounded-sm border border-line bg-ink p-2 shadow-lg">
-          <li className="px-2 py-1 font-Mono text-[10px] uppercase tracking-widest text-steel">
+          <li className="px-2 py-1 font-Mono text-xs uppercase tracking-widest text-steel">
             Format
           </li>
           <li>
@@ -71,7 +71,7 @@ function FilterBtn({
               </a>
             </li>
           ))}
-          <li className="mt-2 px-2 py-1 font-Mono text-[10px] uppercase tracking-widest text-steel">
+          <li className="mt-2 px-2 py-1 font-Mono text-xs uppercase tracking-widest text-steel">
             Date uploaded
           </li>
           <li>

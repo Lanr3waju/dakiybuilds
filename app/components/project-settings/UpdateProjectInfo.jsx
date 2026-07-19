@@ -4,7 +4,7 @@ import { DakiyStore } from '@/context/context'
 import { updateProject } from './supabaseTables'
 import { handleFileUpload } from '../add-job/FileUploader'
 
-const fieldLabel = 'mt-3 block font-Mono text-[10px] uppercase tracking-widest text-steel'
+const fieldLabel = 'mt-3 block font-Mono text-xs uppercase tracking-widest text-steel'
 
 const EditableProjectForm = () => {
   const { project, setProject } = useContext(DakiyStore)

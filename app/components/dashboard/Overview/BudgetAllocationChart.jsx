@@ -46,6 +46,8 @@ export default function BudgetAllocationChart() {
                 fontFamily: 'var(--font-plex)',
                 fontSize: 12,
               }}
+              labelStyle={{ color: '#EDEAE3' }}
+              itemStyle={{ color: '#EDEAE3' }}
             />
             <Legend
               wrapperStyle={{ fontFamily: 'var(--font-mono-plex)', fontSize: 11, color: '#5B6B7F' }}

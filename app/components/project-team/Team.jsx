@@ -1,4 +1,5 @@
 'use client'
+import LoadingScreen from '../utils/LoadingScreen'
 import { DakiyStore } from '@/context/context'
 import TeamMembers from './TeamMembers'
 import { useContext, useEffect, useState } from 'react'
@@ -62,10 +63,7 @@ function Team() {
   // Loading state
   if (loading) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-transparent">
-        <span className="loading loading-dots loading-lg"></span>
-        <p className="mt-4 text-lg">Fetching your project team, please hold on...</p>
-      </div>
+      <LoadingScreen />
     )
   }
 

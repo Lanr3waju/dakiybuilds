@@ -41,7 +41,7 @@ function ProjectUpdateComponent() {
 
       <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-2">
         <div className="rounded-sm border border-line bg-panel p-4">
-          <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+          <p className="font-Mono text-xs uppercase tracking-widest text-steel">
             Latest Contract Sum
           </p>
           <p className="mt-1 font-Mono text-2xl tabular-nums text-concrete">
@@ -49,7 +49,7 @@ function ProjectUpdateComponent() {
           </p>
         </div>
         <div className="rounded-sm border border-line bg-panel p-4">
-          <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+          <p className="font-Mono text-xs uppercase tracking-widest text-steel">
             Latest Finish Date
           </p>
           <p className="mt-1 font-Mono text-2xl tabular-nums text-concrete">
@@ -75,12 +75,12 @@ function ProjectUpdateComponent() {
                 key={id}
                 className="rounded-sm border border-line bg-panel p-4"
               >
-                <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+                <p className="font-Mono text-xs uppercase tracking-widest text-steel">
                   {extractDate(created_at)}
                 </p>
                 {subsequent_payments && subsequent_payments !== '0' && (
                   <p className="mt-2 font-Plex text-sm text-concrete">
-                    <span className="block font-Mono text-[10px] uppercase tracking-widest text-chalk">
+                    <span className="block font-Mono text-xs uppercase tracking-widest text-chalk">
                       Payment made by the client
                     </span>
                     {currency} {addCommasToMoney(subsequent_payments)}
@@ -88,7 +88,7 @@ function ProjectUpdateComponent() {
                 )}
                 {new_contract_sum && new_contract_sum !== '0' && (
                   <p className="mt-2 font-Plex text-sm text-concrete">
-                    <span className="block font-Mono text-[10px] uppercase tracking-widest text-chalk">
+                    <span className="block font-Mono text-xs uppercase tracking-widest text-chalk">
                       New contract sum agreed
                     </span>
                     {currency} {addCommasToMoney(new_contract_sum)}
@@ -96,7 +96,7 @@ function ProjectUpdateComponent() {
                 )}
                 {new_finish_date && (
                   <p className="mt-2 font-Plex text-sm text-concrete">
-                    <span className="block font-Mono text-[10px] uppercase tracking-widest text-chalk">
+                    <span className="block font-Mono text-xs uppercase tracking-widest text-chalk">
                       New finish date agreed
                     </span>
                     {new_finish_date}

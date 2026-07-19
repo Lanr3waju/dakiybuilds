@@ -29,7 +29,7 @@ function HeroSection() {
           two-week-old spreadsheet.
         </p>
 
-        <div className="mt-5 flex flex-wrap gap-x-3 gap-y-1 font-Mono text-[11px] uppercase tracking-widest text-steel">
+        <div className="mt-5 flex flex-wrap gap-x-3 gap-y-1 font-Mono text-xs uppercase tracking-widest text-steel">
           {trades.map((trade) => (
             <span key={trade}>{trade}</span>
           ))}
@@ -58,7 +58,7 @@ function HeroSection() {
           </Link>
         </div>
 
-        <div className="mt-10 flex flex-wrap gap-3 font-Mono text-[11px] uppercase tracking-widest text-steel">
+        <div className="mt-10 flex flex-wrap gap-3 font-Mono text-xs uppercase tracking-widest text-steel">
           <span className="rounded-sm border border-line px-3 py-1.5">Real-time site logs</span>
           <span className="rounded-sm border border-line px-3 py-1.5">Live budget tracking</span>
           <span className="rounded-sm border border-safety/40 px-3 py-1.5 text-safety">AI daily summaries</span>

@@ -18,14 +18,17 @@ export const getLogs = async (projectId) => {
 
 export const logsTable = async (log, projectId) => {
   const user = await getUser()
-  const currentDate = new Date().toLocaleDateString()
   const { logBody, logTitle } = log
-  // insert logs into logs table on DB
+  // insert logs into logs table on DB - created_at is left to the
+  // database's own default (now()), which stores a full timestamp
+  // with timezone. Previously this was overridden with
+  // `new Date().toLocaleDateString()`, a date-only string with no
+  // time component, which made every log appear to have been created
+  // at midnight and threw off "time ago" displays elsewhere in the app.
   const { error } = await supabase
     .from('logs')
     .insert([
       {
-        created_at: currentDate,
         title: logTitle,
         note: logBody,
         project_id: projectId,

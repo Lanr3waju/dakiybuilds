@@ -56,7 +56,7 @@ function ProjectDetails() {
 
         <div className="mt-4 grid grid-cols-2 gap-4">
           <div>
-            <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+            <p className="font-Mono text-xs uppercase tracking-widest text-steel">
               Location
             </p>
             <p className="mt-1 font-Plex text-sm text-concrete">
@@ -64,7 +64,7 @@ function ProjectDetails() {
             </p>
           </div>
           <div>
-            <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+            <p className="font-Mono text-xs uppercase tracking-widest text-steel">
               Client
             </p>
             <p className="mt-1 font-Plex text-sm text-concrete">
@@ -75,7 +75,7 @@ function ProjectDetails() {
 
         {project.project_description && (
           <div className="mt-4">
-            <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+            <p className="font-Mono text-xs uppercase tracking-widest text-steel">
               Description
             </p>
             <p className="mt-1 font-Plex text-sm leading-relaxed text-steel">

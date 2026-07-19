@@ -51,7 +51,7 @@ export function AddDocs({ projectId, onUploaded }) {
         onSubmit={onSubmit}
       >
         <label className="flex-1">
-          <span className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+          <span className="font-Mono text-xs uppercase tracking-widest text-steel">
             Add document
           </span>
           <input

@@ -68,7 +68,7 @@ function ProjectLog() {
           </p>
         )}
 
-        <div className="mt-6 flex items-center justify-between border-t border-line pt-3 font-Mono text-[10px] uppercase tracking-widest text-steel">
+        <div className="mt-6 flex items-center justify-between border-t border-line pt-3 font-Mono text-xs uppercase tracking-widest text-steel">
           <span>{extractDate(log?.created_at)}</span>
           <span>
             Logged by <span className="text-chalk">{loggerName}</span>

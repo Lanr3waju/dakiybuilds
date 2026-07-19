@@ -29,7 +29,7 @@ function StatCard({ icon: Icon, label, value, tone = 'default' }) {
   return (
     <div className="flex flex-col justify-between rounded-sm border border-line bg-panel p-4">
       <div className="flex items-center justify-between">
-        <p className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+        <p className="font-Mono text-xs uppercase tracking-widest text-steel">
           {label}
         </p>
         <Icon fontSize="small" className="text-steel" />

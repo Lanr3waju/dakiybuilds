@@ -72,6 +72,7 @@ export default function SpendOverTimeChart() {
                 fontSize: 12,
               }}
               labelStyle={{ color: '#EDEAE3' }}
+              itemStyle={{ color: '#EDEAE3' }}
             />
             <Area
               type="monotone"

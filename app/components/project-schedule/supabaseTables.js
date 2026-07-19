@@ -19,7 +19,10 @@ export const getResources = async (projectId) => {
   return data
 }
 
-export const addResource = async (projectId, { name, resourceGroup, rate, unit, quantity }) => {
+export const addResource = async (
+  projectId,
+  { name, resourceGroup, rate, unit, quantity, ratePeriod, rentalStartDate, rentalEndDate }
+) => {
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -45,6 +48,9 @@ export const addResource = async (projectId, { name, resourceGroup, rate, unit, 
       quantity: parseFloat(quantity) || 0,
       added_by: user?.id,
       added_by_name: addedByName,
+      rate_period: ratePeriod || null,
+      rental_start_date: rentalStartDate || null,
+      rental_end_date: rentalEndDate || null,
     })
     .select()
     .single()
@@ -57,6 +63,18 @@ export const deleteResource = async (id) => {
   const { error } = await supabase.from('resources').delete().eq('id', id)
   if (error) return { error: error.message }
   return { success: true }
+}
+
+export const endRental = async (id) => {
+  const { data, error } = await supabase
+    .from('resources')
+    .update({ is_active: false, rental_end_date: new Date().toISOString().slice(0, 10) })
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (error) return { error: error.message }
+  return { data }
 }
 
 export const getProjectProgress = async (projectId) => {

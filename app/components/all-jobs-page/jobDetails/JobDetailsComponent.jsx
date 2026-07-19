@@ -1,4 +1,5 @@
 'use client'
+import LoadingScreen from '../../utils/LoadingScreen'
 import Image from 'next/image'
 import { DakiyStore } from '@/context/context'
 import { usePathname } from 'next/navigation'
@@ -19,7 +20,7 @@ import { getProjectsPlus } from './supabaseTables'
 import EditJobState from './EditJobState'
 import BlueprintPlaceholder from '../../utils/BlueprintPlaceholder'
 
-const rowLabel = 'block font-Mono text-[10px] uppercase tracking-widest text-steel'
+const rowLabel = 'block font-Mono text-xs uppercase tracking-widest text-steel'
 
 function JobDetailsComponent() {
   const pathname = usePathname()
@@ -97,10 +98,7 @@ function JobDetailsComponent() {
   // Loading state
   if (loading) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-transparent">
-        <span className="loading loading-dots loading-lg"></span>
-        <p className="mt-4 text-lg">Fetching your project details, please hold on...</p>
-      </div>
+      <LoadingScreen />
     )
   }
 

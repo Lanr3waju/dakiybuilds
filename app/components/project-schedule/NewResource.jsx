@@ -33,10 +33,20 @@ export const MATERIAL_UNITS = [
 ]
 
 const TOOL_UNITS = ['Pieces (pcs)', 'Sets', 'Units', 'Pairs']
+const RATE_PERIODS = ['Hour', 'Day', 'Week', 'Month', 'Year']
 
 const TABS = ['Materials', 'Tools', 'Others']
 
-const emptyForm = { name: '', rate: '', quantity: '', unit: '' }
+const emptyForm = {
+  name: '',
+  rate: '',
+  quantity: '',
+  unit: '',
+  isRental: false,
+  ratePeriod: '',
+  rentalStartDate: '',
+  rentalEndDate: '',
+}
 
 const NewResourceForm = ({ projectId, onAdded }) => {
   const [activeTab, setActiveTab] = useState('Materials')
@@ -51,19 +61,26 @@ const NewResourceForm = ({ projectId, onAdded }) => {
   }
 
   const handleInputChange = (event) => {
-    const { name, value } = event.target
-    setFormData({ ...formData, [name]: value })
+    const { name, value, type, checked } = event.target
+    setFormData({ ...formData, [name]: type === 'checkbox' ? checked : value })
   }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (!projectId || !formData.name) return
+    if (formData.isRental && (!formData.ratePeriod || !formData.rentalStartDate)) {
+      setError('Set a billing period and a rental start date, or turn off rental billing.')
+      return
+    }
 
     setIsSubmitting(true)
     setError('')
     const { data, error } = await addResource(projectId, {
       ...formData,
       resourceGroup: activeTab,
+      ratePeriod: formData.isRental ? formData.ratePeriod : null,
+      rentalStartDate: formData.isRental ? formData.rentalStartDate : null,
+      rentalEndDate: formData.isRental ? formData.rentalEndDate : null,
     })
     setIsSubmitting(false)
 
@@ -93,7 +110,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
         ))}
       </div>
 
-      <form className="mt-4 flex w-full flex-col gap-3 md:flex-row">
+      <form className="mt-4 flex w-full flex-col gap-3 md:flex-row md:flex-wrap">
         <input
           className="input input-bordered flex-1"
           placeholder={`Enter ${activeTab.toLowerCase().slice(0, -1)} name`}
@@ -121,7 +138,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
         </select>
 
         <input
-          className="input input-bordered flex-1"
+          className="input input-bordered flex-1 font-Mono tabular-nums"
           placeholder="Enter quantity"
           aria-label="Quantity"
           type="number"
@@ -132,8 +149,8 @@ const NewResourceForm = ({ projectId, onAdded }) => {
 
         {activeTab !== 'Materials' && (
           <input
-            className="input input-bordered flex-1"
-            placeholder="Rate (optional)"
+            className="input input-bordered flex-1 font-Mono tabular-nums"
+            placeholder={formData.isRental ? 'Rate per period' : 'Rate (optional)'}
             aria-label="Rate"
             type="number"
             name="rate"
@@ -142,6 +159,75 @@ const NewResourceForm = ({ projectId, onAdded }) => {
           />
         )}
       </form>
+
+      {activeTab !== 'Materials' && (
+        <div className="mt-3 rounded-sm border border-line bg-ink p-3">
+          <label className="flex items-center gap-2 font-Plex text-sm text-concrete">
+            <input
+              type="checkbox"
+              name="isRental"
+              checked={formData.isRental}
+              onChange={handleInputChange}
+              className="checkbox checkbox-sm"
+            />
+            This is a rented / leased item — bill it automatically each period
+          </label>
+
+          {formData.isRental && (
+            <div className="mt-3 flex flex-col gap-3 md:flex-row">
+              <div className="flex-1">
+                <label className="mb-1 block font-Mono text-xs uppercase tracking-widest text-steel">
+                  Bill every
+                </label>
+                <select
+                  name="ratePeriod"
+                  value={formData.ratePeriod}
+                  onChange={handleInputChange}
+                  className="select select-bordered w-full"
+                >
+                  <option value="" disabled>
+                    Select period
+                  </option>
+                  {RATE_PERIODS.map((period) => (
+                    <option key={period} value={period}>
+                      {period}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex-1">
+                <label className="mb-1 block font-Mono text-xs uppercase tracking-widest text-steel">
+                  Rental start date
+                </label>
+                <input
+                  type="date"
+                  name="rentalStartDate"
+                  value={formData.rentalStartDate}
+                  onChange={handleInputChange}
+                  className="input input-bordered w-full"
+                />
+              </div>
+              <div className="flex-1">
+                <label className="mb-1 block font-Mono text-xs uppercase tracking-widest text-steel">
+                  Rental end date (optional)
+                </label>
+                <input
+                  type="date"
+                  name="rentalEndDate"
+                  value={formData.rentalEndDate}
+                  onChange={handleInputChange}
+                  className="input input-bordered w-full"
+                />
+              </div>
+            </div>
+          )}
+          <p className="mt-2 font-Plex text-xs text-steel">
+            Each period, an Equipment expenditure and a site log are created
+            automatically for this item until it&apos;s ended or its end date passes.
+          </p>
+        </div>
+      )}
+
       {error && <p className="mt-2 text-sm text-error">{error}</p>}
       <button
         onClick={handleSubmit}

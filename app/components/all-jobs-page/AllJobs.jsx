@@ -41,7 +41,7 @@ function AllJobs() {
                   className="flex flex-col justify-between rounded-sm border border-line bg-panel p-4"
                 >
                   <div>
-                    <p className="font-Mono text-[10px] uppercase tracking-widest text-chalk">
+                    <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
                       {type || 'Project'}
                     </p>
                     <h2 className="mt-1 font-Shoulders text-lg font-bold uppercase text-concrete">

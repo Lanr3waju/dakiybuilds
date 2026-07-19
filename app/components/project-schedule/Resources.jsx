@@ -1,9 +1,9 @@
 import addCommasToMoney from '../utils/addCommasToNos'
-import { deleteResource } from './supabaseTables'
+import { deleteResource, endRental } from './supabaseTables'
 
 const SECTIONS = ['Materials', 'Tools', 'Others']
 
-function ResourceTable({ title, resources, onDelete, showRate }) {
+function ResourceTable({ title, resources, onDelete, onEndRental, showRate }) {
   return (
     <div className="mt-4">
       <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
@@ -12,12 +12,12 @@ function ResourceTable({ title, resources, onDelete, showRate }) {
       <div className="mt-2 overflow-x-auto rounded-sm border border-line">
         <table className="table w-full">
           <thead>
-            <tr className="border-b border-line bg-panel font-Mono text-[10px] uppercase tracking-widest text-steel">
+            <tr className="border-b border-line bg-panel font-Mono text-xs uppercase tracking-widest text-steel">
               <th className="p-3 text-left font-normal">Name</th>
               <th className="p-3 text-left font-normal">Quantity</th>
               <th className="p-3 text-left font-normal">Unit</th>
               {showRate && <th className="p-3 text-left font-normal">Rate</th>}
-              {showRate && <th className="p-3 text-left font-normal">Cost</th>}
+              {showRate && <th className="p-3 text-left font-normal">Billing</th>}
               <th className="p-3 text-left font-normal">Added by</th>
               <th className="p-3 text-left font-normal">Added on</th>
               <th className="p-3"></th>
@@ -32,21 +32,69 @@ function ResourceTable({ title, resources, onDelete, showRate }) {
               </tr>
             ) : (
               resources.map(
-                ({ id, name, quantity, unit, rate, cost, added_by_name, created_at }) => (
+                ({
+                  id,
+                  name,
+                  quantity,
+                  unit,
+                  rate,
+                  cost,
+                  added_by_name,
+                  created_at,
+                  rate_period,
+                  rental_start_date,
+                  rental_end_date,
+                  is_active,
+                }) => (
                   <tr key={id} className="border-b border-line last:border-b-0">
                     <td className="p-3 font-Plex text-sm capitalize text-concrete">{name}</td>
                     <td className="p-3 font-Mono text-sm tabular-nums text-concrete">{quantity}</td>
                     <td className="p-3 font-Plex text-sm text-steel">{unit || '—'}</td>
-                    {showRate && <td className="p-3 font-Mono text-sm tabular-nums text-steel">{addCommasToMoney(rate)}</td>}
-                    {showRate && <td className="p-3 font-Mono text-sm tabular-nums text-steel">{addCommasToMoney(cost)}</td>}
+                    {showRate && (
+                      <td className="p-3 font-Mono text-sm tabular-nums text-steel">
+                        {addCommasToMoney(rate)}
+                        {rate_period && <span className="text-xs text-steel">/{rate_period.toLowerCase()}</span>}
+                      </td>
+                    )}
+                    {showRate && (
+                      <td className="p-3">
+                        {rate_period ? (
+                          <div>
+                            <span
+                              className={`rounded-sm px-2 py-1 font-Mono text-xs uppercase tracking-widest ${
+                                is_active ? 'bg-chalk/10 text-chalk' : 'bg-line text-steel'
+                              }`}
+                            >
+                              {is_active ? 'Active rental' : 'Ended'}
+                            </span>
+                            <p className="mt-1 font-Plex text-xs text-steel">
+                              from {rental_start_date}
+                              {rental_end_date ? ` to ${rental_end_date}` : ''}
+                            </p>
+                            {is_active && (
+                              <button
+                                onClick={() => onEndRental(id)}
+                                className="mt-1 rounded-sm border border-line px-2 py-1 font-Mono text-xs uppercase tracking-widest text-steel hover:border-safety hover:text-safety"
+                              >
+                                End rental
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="font-Mono text-xs tabular-nums text-steel">
+                            {addCommasToMoney(cost)}
+                          </span>
+                        )}
+                      </td>
+                    )}
                     <td className="p-3 font-Plex text-sm text-steel">{added_by_name || '—'}</td>
-                    <td className="p-3 font-Mono text-[10px] uppercase tracking-widest text-steel">
+                    <td className="p-3 font-Mono text-xs uppercase tracking-widest text-steel">
                       {created_at ? new Date(created_at).toLocaleString() : '—'}
                     </td>
                     <td className="p-3">
                       <button
                         onClick={() => onDelete(id)}
-                        className="rounded-sm border border-line px-2 py-1 font-Mono text-[10px] uppercase tracking-widest text-steel transition-colors hover:border-red-500 hover:text-red-400"
+                        className="rounded-sm border border-line px-2 py-1 font-Mono text-xs uppercase tracking-widest text-steel transition-colors hover:border-red-500 hover:text-red-400"
                       >
                         remove
                       </button>
@@ -70,6 +118,13 @@ function Resources({ resources, setResources }) {
     }
   }
 
+  const handleEndRental = async (id) => {
+    const { data } = await endRental(id)
+    if (data) {
+      setResources(resources.map((r) => (r.id === id ? data : r)))
+    }
+  }
+
   return (
     <section className="mt-2">
       {SECTIONS.map((section) => (
@@ -78,6 +133,7 @@ function Resources({ resources, setResources }) {
           title={section}
           resources={resources.filter((r) => r.resource_group === section)}
           onDelete={handleDelete}
+          onEndRental={handleEndRental}
           showRate={section !== 'Materials'}
         />
       ))}

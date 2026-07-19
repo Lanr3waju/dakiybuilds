@@ -6,7 +6,7 @@ import { insertProjectPlusTable } from '@/context/supabaseTables'
 import { DakiyStore } from '@/context/context'
 import EditJobModal from './modals/EditJobModal'
 
-const fieldLabel = 'mb-1 block font-Mono text-[10px] uppercase tracking-widest text-steel'
+const fieldLabel = 'mb-1 block font-Mono text-xs uppercase tracking-widest text-steel'
 
 function EditJobState({ currentProject, contractPayments, setEditState }) {
   const initialFormData = {

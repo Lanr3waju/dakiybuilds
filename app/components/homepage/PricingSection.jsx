@@ -72,7 +72,7 @@ function PricingSection() {
               }`}
             >
               {tier.highlight && (
-                <span className="mb-3 w-fit rounded-sm bg-safety px-2 py-1 font-Mono text-[10px] uppercase tracking-widest text-ink">
+                <span className="mb-3 w-fit rounded-sm bg-safety px-2 py-1 font-Mono text-xs uppercase tracking-widest text-ink">
                   Most popular
                 </span>
               )}
@@ -113,7 +113,7 @@ function PricingSection() {
             </div>
           ))}
         </div>
-        <p className="mt-6 font-Mono text-[11px] uppercase tracking-widest text-steel">
+        <p className="mt-6 font-Mono text-xs uppercase tracking-widest text-steel">
           Card required to start your 14-day trial. Cancel anytime before it ends and you won&apos;t be charged.
         </p>
       </ScrollRevealComponent>

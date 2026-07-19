@@ -84,7 +84,7 @@ function ActivityFeed() {
                     </p>
                   )}
                 </div>
-                <span className="shrink-0 font-Mono text-[10px] uppercase tracking-widest text-steel">
+                <span className="shrink-0 font-Mono text-xs uppercase tracking-widest text-steel">
                   {timeAgo(item.timestamp)}
                 </span>
               </div>

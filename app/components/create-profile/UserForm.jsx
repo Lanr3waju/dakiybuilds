@@ -84,7 +84,7 @@ function UserForm({ activateUserForm }) {
         <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
           Your Profile
         </p>
-        <ul className="steps steps-vertical md:steps-horizontal font-Mono text-[10px] uppercase tracking-widest">
+        <ul className="steps steps-vertical md:steps-horizontal font-Mono text-xs uppercase tracking-widest">
           <li className="step step-primary">Organization</li>
           <li className="step step-primary">Your profile</li>
         </ul>

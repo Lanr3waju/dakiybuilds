@@ -1,6 +1,7 @@
 'use client'
 import '../../styles/ganttChart.css'
 import { Gantt, ViewMode } from 'gantt-task-react'
+import Link from 'next/link'
 import { useState, useEffect, useContext, useMemo } from 'react'
 import { DakiyStore } from '@/context/context'
 import {
@@ -55,14 +56,15 @@ function GanttChart() {
 
   const reload = async () => {
     if (!projectId) return
-    const data = await getTasks(projectId)
+    // These two reads are independent - running them in parallel
+    // instead of one after another cuts the wait roughly in half.
+    const [data, progress] = await Promise.all([
+      getTasks(projectId),
+      getProjectProgress(projectId),
+    ])
     setRows(data)
     setIsLoading(false)
 
-    // The trigger on `tasks` recalculates projects.progress
-    // automatically - pull the fresh value into context so the
-    // dashboard gauge/stat cards update immediately, without a reload.
-    const progress = await getProjectProgress(projectId)
     if (progress !== null) {
       setProject((prev) => ({ ...prev, progress }))
     }
@@ -178,9 +180,9 @@ function GanttChart() {
 
   return (
     <main className="min-h-screen bg-ink p-4">
-      <a href="/project-schedule" className="btn btn-secondary mb-4 w-fit">
+      <Link href="/project-schedule" className="btn btn-secondary mb-4 w-fit">
         Back to schedules Page!
-      </a>
+      </Link>
 
       {/* Add / edit task form */}
       <form
@@ -192,7 +194,7 @@ function GanttChart() {
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-1 flex-col gap-1">
-            <label className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+            <label className="font-Mono text-xs uppercase tracking-widest text-steel">
               Task name
             </label>
             <input
@@ -203,7 +205,7 @@ function GanttChart() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+            <label className="font-Mono text-xs uppercase tracking-widest text-steel">
               Start date
             </label>
             <input
@@ -214,7 +216,7 @@ function GanttChart() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+            <label className="font-Mono text-xs uppercase tracking-widest text-steel">
               End date
             </label>
             <input
@@ -225,7 +227,7 @@ function GanttChart() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+            <label className="font-Mono text-xs uppercase tracking-widest text-steel">
               % done
             </label>
             <input
@@ -239,7 +241,7 @@ function GanttChart() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="font-Mono text-[10px] uppercase tracking-widest text-steel">
+            <label className="font-Mono text-xs uppercase tracking-widest text-steel">
               Parent task
             </label>
             <select
@@ -259,7 +261,7 @@ function GanttChart() {
           </div>
         </div>
         <div className="mt-3">
-          <label className="mb-1 block font-Mono text-[10px] uppercase tracking-widest text-steel">
+          <label className="mb-1 block font-Mono text-xs uppercase tracking-widest text-steel">
             Depends on (starts after these finish)
           </label>
           <select

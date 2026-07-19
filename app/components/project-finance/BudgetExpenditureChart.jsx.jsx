@@ -55,7 +55,7 @@ export default function BudgetExpenditureChart() {
               />
             </div>
             {percent > 100 && (
-              <p className="mt-1 font-Mono text-[10px] uppercase tracking-widest text-red-400">
+              <p className="mt-1 font-Mono text-xs uppercase tracking-widest text-red-400">
                 {Math.round(percent - 100)}% over budget
               </p>
             )}
