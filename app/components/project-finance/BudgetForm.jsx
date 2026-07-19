@@ -1,11 +1,13 @@
 import { useState, useContext } from 'react'
 import { DakiyStore } from '@/context/context'
 import { setBudget } from './supabaseTables' // Adjust the import path as necessary
+import { useToast } from '../utils/Toast'
 
 const categories = ['Labor', 'Material', 'Equipment', 'Subcontractor', 'Others']
 
 function BudgetForm() {
     const { setBudgets, project } = useContext(DakiyStore)
+    const { showToast } = useToast()
     const [modifiedBudgets, setModifiedBudgets] = useState({})
     const [errors, setErrors] = useState({})
     const [isLoading, setIsLoading] = useState(false)
@@ -48,10 +50,10 @@ function BudgetForm() {
 
         const { error } = await setBudget(modifiedBudgets, project.id)
         if (error) {
-            alert(`${error.message} Try Again!`)
+            showToast(`${error.message} Try again!`, 'error')
         } else {
             setBudgets(prev => ({ ...prev, ...modifiedBudgets }))
-            alert('Budgets successfully added')
+            showToast('Budgets successfully added', 'success')
             setModifiedBudgets({})
         }
         setIsLoading(false)

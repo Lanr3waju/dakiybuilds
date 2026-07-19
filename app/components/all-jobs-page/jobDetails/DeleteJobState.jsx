@@ -1,8 +1,10 @@
 import React, { useState } from 'react'
 import DeleteJobModal from './modals/DeleteJobModal'
+import { useToast } from '../../utils/Toast'
 
 const DeleteJobState = ({ currentProject, setDeleteState }) => {
   const [userInput, setUserInput] = useState('')
+  const { showToast } = useToast()
 
   const handleInputChange = (event) => {
     setUserInput(event.target.value)
@@ -10,7 +12,7 @@ const DeleteJobState = ({ currentProject, setDeleteState }) => {
 
   const handlePaste = (event) => {
     event.preventDefault()
-    alert('Type in the job title to verify your delete action')
+    showToast('Type in the job title to verify your delete action', 'info')
   }
 
   const handleSubmit = () => {

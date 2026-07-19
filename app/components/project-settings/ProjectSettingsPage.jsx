@@ -4,11 +4,13 @@ import { useRouter } from 'next/navigation'
 import EditableProjectForm from './UpdateProjectInfo'
 import { DakiyStore } from '@/context/context'
 import { deleteProject } from './supabaseTables'
+import { useToast } from '../utils/Toast'
 
 function ProjectSettingsPage() {
   const router = useRouter()
   const { project, projects, setProjects, setProject, setCurrentProjectId } =
     useContext(DakiyStore)
+  const { showToast } = useToast()
   const [isDeleting, setIsDeleting] = useState(false)
   const [confirmText, setConfirmText] = useState('')
 
@@ -20,7 +22,7 @@ function ProjectSettingsPage() {
     setIsDeleting(false)
 
     if (error) {
-      alert(`Could not delete project: ${error}`)
+      showToast(`Could not delete project: ${error}`, 'error')
       return
     }
 

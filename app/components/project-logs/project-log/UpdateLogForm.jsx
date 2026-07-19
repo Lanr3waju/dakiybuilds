@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { updateLog } from '../supabaseTables'
+import { useToast } from '../../utils/Toast'
 
 function UpdateLogForm({
   setNewLog,
@@ -10,6 +11,7 @@ function UpdateLogForm({
   setLog,
 }) {
   const [isLoading, setIsLoading] = useState(false)
+  const { showToast } = useToast()
 
   async function submitNewLog(e) {
     e.preventDefault()
@@ -17,7 +19,7 @@ function UpdateLogForm({
 
     const error = await updateLog(currentLogID, newLog)
     if (error) {
-      alert(error)
+      showToast(error, 'error')
       setIsLoading(false)
     } else {
       setLog({ ...log, note: newLog })

@@ -6,6 +6,7 @@ import { validateForm } from './validateForm'
 import { projectsTable } from './supabase-tables'
 import { DakiyStore } from '@/context/context'
 import { handleFileUpload } from './FileUploader'
+import { useToast } from '../utils/Toast'
 import { DoneOutline } from '@mui/icons-material'
 
 const jobTypes = [
@@ -61,6 +62,7 @@ const AddJobForm = () => {
   const [errors, setErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
   const { setProjects, projects, setProjectSumAndDate } = useContext(DakiyStore)
+  const { showToast } = useToast()
   const [picture, setPicture] = useState(false)
 
   useEffect(() => {
@@ -112,7 +114,7 @@ const AddJobForm = () => {
       setIsLoading(false)
 
       if (error) {
-        alert(error.message)
+        showToast(error.message, 'error')
         return
       }
 

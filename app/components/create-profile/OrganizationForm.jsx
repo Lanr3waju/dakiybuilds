@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { initialOrganizationFormData } from './initialFormData'
 import { renderInputField } from './RenderFields'
 import { organizationTable } from './supabaseTables'
+import { useToast } from '../utils/Toast'
 
 // Permissive, international phone format: optional leading +, digits,
 // spaces, hyphens, and parentheses, 7-20 characters. The previous
@@ -15,6 +16,7 @@ function OrganizationForm({ setActivateUserForm, activateUserForm }) {
   )
   const [formErrors, setFormErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
+  const { showToast } = useToast()
 
   const inputRefs = {
     organizationName: useRef(),
@@ -76,12 +78,13 @@ function OrganizationForm({ setActivateUserForm, activateUserForm }) {
       const errorMessage = error?.message
       if (!errorMessage) {
         setActivateUserForm(true)
-        alert(
-          'Organization Data successfully saved, Please fill in the next form with your profile data!'
+        showToast(
+          'Organization saved — now fill in your profile details.',
+          'success'
         )
       } else {
         setIsLoading(false)
-        alert(errorMessage + '   ' + 'Try Again!')
+        showToast(`${errorMessage} Try again!`, 'error')
       }
     }
   }

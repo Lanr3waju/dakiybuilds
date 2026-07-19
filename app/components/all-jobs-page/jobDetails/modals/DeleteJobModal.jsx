@@ -3,17 +3,19 @@ import { useRouter } from 'next/navigation'
 import { deleteProject } from '../../../project-settings/supabaseTables'
 import { useContext } from 'react'
 import { DakiyStore } from '@/context/context'
+import { useToast } from '../../../utils/Toast'
 
 // Delete Job Modal
 export default function DeleteJobModal({ currentProject, setDeleteState }) {
   const { setProjects, projects } = useContext(DakiyStore)
+  const { showToast } = useToast()
   const router = useRouter()
 
   const handleDeleteProject = async () => {
     const { success, error } = await deleteProject(currentProject.id)
 
     if (error) {
-      alert(`Could not delete project: ${error}`)
+      showToast(`Could not delete project: ${error}`, 'error')
       return
     }
 

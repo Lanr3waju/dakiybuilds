@@ -5,6 +5,7 @@ import { updateProjectTable } from './supabaseTables'
 import { insertProjectPlusTable } from '@/context/supabaseTables'
 import { DakiyStore } from '@/context/context'
 import EditJobModal from './modals/EditJobModal'
+import { useToast } from '../../utils/Toast'
 
 const fieldLabel = 'mb-1 block font-Mono text-xs uppercase tracking-widest text-steel'
 
@@ -23,6 +24,7 @@ function EditJobState({ currentProject, contractPayments, setEditState }) {
   const [formData, setFormData] = useState(initialFormData)
 
   const { setUpdateFormData } = useContext(DakiyStore)
+  const { showToast } = useToast()
 
   const [error, setError] = useState('All fields are empty')
 
@@ -95,7 +97,7 @@ function EditJobState({ currentProject, contractPayments, setEditState }) {
       )
       await updateProjectTable(formData, currentProject)
       if (insertProjectPlusTableResult !== true) {
-        alert(insertProjectPlusTableResult.message)
+        showToast(insertProjectPlusTableResult.message, 'error')
         setIsLoading(false)
       } else if (insertProjectPlusTableResult === true) {
         window.project_edit_successful.showModal()

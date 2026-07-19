@@ -7,6 +7,7 @@ import Header from './components/layout/Header'
 import './styles/globals.css'
 import removeForwardSlash from './components/utils/removeForwardSlash'
 import Context from '@/context/context'
+import { ToastProvider } from './components/utils/Toast'
 import { fontVariables } from './fonts'
 
 export const dynamic = 'force-dynamic'
@@ -39,16 +40,18 @@ export default function RootLayout({ children }) {
               : '!scroll-smooth font-Raleway'
           }
         >
-          {pathname !== '/project-schedule/gantt-chart' &&
+          <ToastProvider>
+            {pathname !== '/project-schedule/gantt-chart' &&
 
-            pathname !== '/' &&
-            pathname !== 'create-profile' &&
-            pathname !== '/add-job' &&
-            pathname !== '/create-profile' ? (
-            <Header children={children} />
-          ) : (
-            children
-          )}
+              pathname !== '/' &&
+              pathname !== 'create-profile' &&
+              pathname !== '/add-job' &&
+              pathname !== '/create-profile' ? (
+              <Header children={children} />
+            ) : (
+              children
+            )}
+          </ToastProvider>
           <Analytics />
           <SpeedInsights />
         </body>

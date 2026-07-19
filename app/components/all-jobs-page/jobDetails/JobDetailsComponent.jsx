@@ -1,31 +1,61 @@
 'use client'
-import LoadingScreen from '../../utils/LoadingScreen'
 import Image from 'next/image'
+import Link from 'next/link'
 import { DakiyStore } from '@/context/context'
 import { usePathname } from 'next/navigation'
 import { useContext, useEffect, useState } from 'react'
 import addCommasToMoney from '../../utils/addCommasToNos'
-import numberToWords from '../../utils/numberToWords'
 import replaceSpacesWithHyphensAndLowerCase from '../../utils/replaceSpacesWithHyphens'
 import LoadJobModal from './modals/LoadJobModal'
 import DeleteJobState from './DeleteJobState'
-import {
-  getLapseTime,
-  getRemainingTime,
-  getWeeksBetween,
-} from '../../add-job/calculateProjectDuration'
+import { getWeeksBetween } from '../../add-job/calculateProjectDuration'
 import { addNewLineBeforeHyphen } from '../../utils/formatProjectDescription'
 import UpdateNotification from './jobUpdates/UpdateNotification'
 import { getProjectsPlus } from './supabaseTables'
+import { updateCurrentProject } from '@/context/supabaseTables'
 import EditJobState from './EditJobState'
 import BlueprintPlaceholder from '../../utils/BlueprintPlaceholder'
+import LoadingScreen from '../../utils/LoadingScreen'
+import {
+  FolderSharp,
+  GroupsSharp,
+  CalendarMonthSharp,
+} from '@mui/icons-material'
 
 const rowLabel = 'block font-Mono text-xs uppercase tracking-widest text-steel'
 
+// A single, clear timeline status instead of three overlapping
+// date-math fields (total duration, remaining time, and lapse time,
+// which said largely the same thing three different ways).
+function getTimelineStatus(startDate, finishDate) {
+  const start = Date.parse(startDate)
+  const end = Date.parse(finishDate)
+  const now = Date.now()
+
+  if (isNaN(start) || isNaN(end)) return { label: 'Dates not set', tone: 'default' }
+  if (now < start) return { label: 'Not started yet', tone: 'default' }
+
+  const weeksLeft = (end - now) / (7 * 24 * 60 * 60 * 1000)
+  if (weeksLeft < 0) {
+    return {
+      label: `${Math.abs(weeksLeft).toFixed(1)} week(s) overdue`,
+      tone: 'warning',
+    }
+  }
+  return { label: `${weeksLeft.toFixed(1)} week(s) remaining`, tone: 'default' }
+}
+
 function JobDetailsComponent() {
   const pathname = usePathname()
-  const { projects, projectSumAndDate, setCurrentProjectId, project, totalBudget, totalExpenditure } =
-    useContext(DakiyStore)
+  const {
+    projects,
+    projectSumAndDate,
+    setCurrentProjectId,
+    project,
+    setProject,
+    totalBudget,
+    totalExpenditure,
+  } = useContext(DakiyStore)
   const [currentProject, setCurrentProject] = useState({})
   const [deleteState, setDeleteState] = useState(false)
   const [editState, setEditState] = useState(false)
@@ -95,12 +125,20 @@ function JobDetailsComponent() {
     }
   }, [currentProject])
 
-  // Loading state
-  if (loading) {
-    return (
-      <LoadingScreen />
-    )
+  // Quick-nav to another feature area for THIS project: makes it the
+  // active project first (same as "Load this project"), then goes
+  // straight to the destination, instead of requiring a separate load
+  // step before the link is even useful.
+  const goToSection = async (path) => {
+    await updateCurrentProject(currentProject.id)
+    setProject(currentProject)
   }
+
+  if (loading) {
+    return <LoadingScreen />
+  }
+
+  const timeline = getTimelineStatus(currentProject.start_date, projectSumAndDate.projectFinishDate)
 
   return (
     <>
@@ -129,7 +167,45 @@ function JobDetailsComponent() {
 
           {update && <UpdateNotification projectID={currentProject.id} />}
 
-          <section className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-2">
+          {/* Progress + quick nav */}
+          <section className="mt-4 rounded-sm border border-line bg-panel p-4">
+            <div className="flex items-center justify-between font-Mono text-xs uppercase tracking-widest text-steel">
+              <span>Progress</span>
+              <span className="tabular-nums text-concrete">{currentProject.progress || 0}%</span>
+            </div>
+            <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-line">
+              <div
+                className="h-full rounded-full bg-safety transition-[width] duration-500"
+                style={{ width: `${currentProject.progress || 0}%` }}
+              />
+            </div>
+
+            <div className="mt-4 flex flex-wrap gap-2">
+              <Link
+                href="/project-team"
+                onClick={() => goToSection('/project-team')}
+                className="flex items-center gap-1.5 rounded-sm border border-line px-3 py-1.5 font-Mono text-xs uppercase tracking-widest text-steel hover:border-chalk hover:text-chalk"
+              >
+                <GroupsSharp fontSize="small" /> Team
+              </Link>
+              <Link
+                href="/project-documents"
+                onClick={() => goToSection('/project-documents')}
+                className="flex items-center gap-1.5 rounded-sm border border-line px-3 py-1.5 font-Mono text-xs uppercase tracking-widest text-steel hover:border-chalk hover:text-chalk"
+              >
+                <FolderSharp fontSize="small" /> Documents
+              </Link>
+              <Link
+                href="/project-schedule"
+                onClick={() => goToSection('/project-schedule')}
+                className="flex items-center gap-1.5 rounded-sm border border-line px-3 py-1.5 font-Mono text-xs uppercase tracking-widest text-steel hover:border-chalk hover:text-chalk"
+              >
+                <CalendarMonthSharp fontSize="small" /> Schedule
+              </Link>
+            </div>
+          </section>
+
+          <section className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
             {/* Left: site picture + financial summary */}
             <section className="rounded-sm border border-line bg-panel p-4">
               {pictureSrc ? (
@@ -151,9 +227,6 @@ function JobDetailsComponent() {
                   <span className={rowLabel}>Project Contract Sum</span>
                   <span className="font-Mono text-lg tabular-nums text-concrete">
                     {currency} {addCommasToMoney(projectSumAndDate.projectContractSum)}
-                  </span>
-                  <span className="ml-2 font-Plex text-xs text-steel">
-                    ({numberToWords(projectSumAndDate.projectContractSum)})
                   </span>
                 </p>
                 <p>
@@ -191,11 +264,7 @@ function JobDetailsComponent() {
 
             {/* Right: project + client details, actions */}
             <section className="rounded-sm border border-line bg-panel p-4">
-              <p className="capitalize">
-                <span className={rowLabel}>Project type</span>
-                <span className="font-Plex text-sm text-concrete">{currentProject.type}</span>
-              </p>
-              <p className="mt-3">
+              <p>
                 <span className={rowLabel}>Project start date</span>
                 <span className="font-Plex text-sm text-concrete">{currentProject.start_date}</span>
               </p>
@@ -204,21 +273,15 @@ function JobDetailsComponent() {
                 <span className="font-Plex text-sm text-concrete">{projectSumAndDate.projectFinishDate}</span>
               </p>
               <p className="mt-3">
-                <span className={rowLabel}>Project duration</span>
+                <span className={rowLabel}>Total planned duration</span>
                 <span className="font-Plex text-sm text-concrete">
                   {getWeeksBetween(currentProject.start_date, projectSumAndDate.projectFinishDate)}
                 </span>
               </p>
               <p className="mt-3">
-                <span className={rowLabel}>Duration to completion</span>
-                <span className="font-Plex text-sm text-concrete">
-                  {getRemainingTime(currentProject.start_date, projectSumAndDate.projectFinishDate)}
-                </span>
-              </p>
-              <p className="mt-3">
-                <span className={rowLabel}>Project lapse time</span>
-                <span className="font-Plex text-sm text-concrete">
-                  {getLapseTime(projectSumAndDate.projectFinishDate)}
+                <span className={rowLabel}>Timeline status</span>
+                <span className={`font-Plex text-sm ${timeline.tone === 'warning' ? 'text-safety' : 'text-concrete'}`}>
+                  {timeline.label}
                 </span>
               </p>
 

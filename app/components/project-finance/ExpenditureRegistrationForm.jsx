@@ -1,9 +1,13 @@
 import { DakiyStore } from '@/context/context'
 import { useContext, useState } from 'react'
-import { registerExpenditure } from './supabaseTables';
+import { registerExpenditure } from './supabaseTables'
+import { useToast } from '../utils/Toast'
+
+const fieldLabel = 'mb-1 block font-Mono text-xs uppercase tracking-widest text-steel'
 
 const ExpenditureRegistrationForm = () => {
     const { project, expenditures, setExpenditures, setTotalExpenditure } = useContext(DakiyStore)
+    const { showToast } = useToast()
     const [formData, setFormData] = useState({
         amount: '',
         category: '',
@@ -34,9 +38,6 @@ const ExpenditureRegistrationForm = () => {
         if (!beneficiary) validationErrors.beneficiary = 'Beneficiary is required'
         else if (beneficiary.length > 25) validationErrors.beneficiary = 'Beneficiary must be 25 characters or less';
 
-        // Uncomment if evidence is required
-        // if (!formData.evidence) validationErrors.evidence = 'Evidence is required';
-
         return validationErrors
     }
 
@@ -53,14 +54,14 @@ const ExpenditureRegistrationForm = () => {
 
         const { data, error } = await registerExpenditure(formData, project.id)
         if (error?.message) {
-            alert(`${error.message} Try Again!`)
+            showToast(`${error.message} Try again!`, 'error')
         } else {
             // Update local state directly instead of a full refetch -
             // the new row is already in `data`, so there's no need to
             // round-trip back to the database just to display it.
             setExpenditures([data, ...expenditures])
             setTotalExpenditure((prev) => prev + parseFloat(data.amount || 0))
-            alert('Expenditure successfully added')
+            showToast('Expenditure successfully added', 'success')
             setFormData({
                 amount: '',
                 category: '',
@@ -79,28 +80,28 @@ const ExpenditureRegistrationForm = () => {
     };
 
     return (
-        <form className='font-Roboto' onSubmit={handleSubmit}>
-            <div className='mt-6'>
-                <label htmlFor="amount" className="mb-2 text-sm font-semibold tracking-widest text-primary-content/40">Amount ({project?.currency || 'USD'})</label>
+        <form className='font-Plex' onSubmit={handleSubmit}>
+            <div className='mt-5'>
+                <label htmlFor="amount" className={fieldLabel}>Amount ({project?.currency || 'USD'})</label>
                 <input
                     type="number"
                     id="amount"
                     name="amount"
                     value={formData.amount}
                     onChange={handleChange}
-                    className="input input-bordered input-primary mb-1 block w-full"
+                    className="input input-bordered w-full font-Mono tabular-nums"
                 />
-                {errors.amount && <span className="text-xs font-semibold lowercase text-error">{errors.amount}</span>}
+                {errors.amount && <span className="mt-1 block text-sm text-red-400">{errors.amount}</span>}
             </div>
 
-            <div className='mt-6'>
-                <label htmlFor="category" className="mb-2 text-sm font-semibold tracking-widest text-primary-content/40">Category</label>
+            <div className='mt-5'>
+                <label htmlFor="category" className={fieldLabel}>Category</label>
                 <select
                     id="category"
                     name="category"
                     value={formData.category}
                     onChange={handleChange}
-                    className="input input-bordered input-primary mb-1 block w-full"
+                    className="select select-bordered w-full"
                 >
                     <option value="">Select Category</option>
                     <option value="Labor">Labor</option>
@@ -109,48 +110,48 @@ const ExpenditureRegistrationForm = () => {
                     <option value="Subcontractor">Subcontractor</option>
                     <option value="Others">Others</option>
                 </select>
-                {errors.category && <span className="text-xs font-semibold lowercase text-error">{errors.category}</span>}
+                {errors.category && <span className="mt-1 block text-sm text-red-400">{errors.category}</span>}
             </div>
 
-            <div className='mt-6'>
-                <label htmlFor="description" className="mb-2 text-sm font-semibold tracking-widest text-primary-content/40">Description</label>
+            <div className='mt-5'>
+                <label htmlFor="description" className={fieldLabel}>Description</label>
                 <input
                     type="text"
                     id="description"
                     name="description"
                     value={formData.description}
                     onChange={handleChange}
-                    className="input input-bordered input-primary mb-1 block w-full"
+                    className="input input-bordered w-full"
                 />
-                {errors.description && <span className="text-xs font-semibold lowercase text-error">{errors.description}</span>}
+                {errors.description && <span className="mt-1 block text-sm text-red-400">{errors.description}</span>}
             </div>
 
-            <div className='mt-6'>
-                <label htmlFor="beneficiary" className="mb-2 text-sm font-semibold tracking-widest text-primary-content/40">Beneficiary</label>
+            <div className='mt-5'>
+                <label htmlFor="beneficiary" className={fieldLabel}>Beneficiary</label>
                 <input
                     type="text"
                     id="beneficiary"
                     name="beneficiary"
                     value={formData.beneficiary}
                     onChange={handleChange}
-                    className="input input-bordered input-primary mb-1 block w-full"
+                    className="input input-bordered w-full"
                 />
-                {errors.beneficiary && <span className="text-xs font-semibold lowercase text-error">{errors.beneficiary}</span>}
+                {errors.beneficiary && <span className="mt-1 block text-sm text-red-400">{errors.beneficiary}</span>}
             </div>
 
-            <div className='mt-6'>
-                <label htmlFor="evidence" className="mb-2 text-sm font-semibold tracking-widest text-primary-content/40">Evidence (Image)</label>
+            <div className='mt-5'>
+                <label htmlFor="evidence" className={fieldLabel}>Evidence (receipt / invoice image)</label>
                 <input
                     type="file"
                     id="evidence"
                     name="evidence"
                     onChange={handleFileChange}
-                    className="file-input file-input-bordered file-input-primary w-full"
+                    className="file-input file-input-bordered w-full"
                 />
-                {errors.evidence && <span className="text-xs font-semibold lowercase text-error">{errors.evidence}</span>}
+                {errors.evidence && <span className="mt-1 block text-sm text-red-400">{errors.evidence}</span>}
             </div>
 
-            <button className="btn btn-secondary mt-6 block w-full" disabled={isLoading} type="submit">
+            <button className="mt-5 block w-full rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40" disabled={isLoading} type="submit">
                 {isLoading ? <span className="loading loading-dots loading-lg"></span> : 'Submit Expenditure'}
             </button>
         </form>

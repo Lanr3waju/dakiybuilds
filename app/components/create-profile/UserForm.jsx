@@ -3,12 +3,14 @@ import { renderInputField } from './RenderFields'
 import { initialUserFormData } from './initialFormData'
 import { useRouter } from 'next/navigation'
 import { profileTable } from './supabaseTables'
+import { useToast } from '../utils/Toast'
 
 // Same permissive, international phone format as OrganizationForm.
 const PHONE_REGEX = /^[+]?[\d\s\-()]{7,20}$/
 
 function UserForm({ activateUserForm }) {
   const router = useRouter()
+  const { showToast } = useToast()
   const [userFormData, setUserFormData] = useState(initialUserFormData)
   const [formErrors, setFormErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
@@ -65,7 +67,7 @@ function UserForm({ activateUserForm }) {
         router.push('/dakiyboard')
       } else {
         setIsLoading(false)
-        alert(profileErrorMessage)
+        showToast(profileErrorMessage, 'error')
       }
     }
   }

@@ -1,10 +1,12 @@
 import { useContext, useState } from 'react'
 import { logsTable } from './supabaseTables'
 import { DakiyStore } from '@/context/context'
+import { useToast } from '../utils/Toast'
 
 const AddLogs = ({ setAddLog, setLog, log }) => {
   const [isLoading, setIsLoading] = useState(false)
   const { project } = useContext(DakiyStore)
+  const { showToast } = useToast()
 
   const handleTextAreaChange = ({ target }) => {
     const { name, value } = target
@@ -26,11 +28,11 @@ const AddLogs = ({ setAddLog, setLog, log }) => {
       const errorMessage = error?.message
       if (!errorMessage) {
         setIsLoading(false)
-        alert('Log successfully added')
+        showToast('Log successfully added', 'success')
         setAddLog(false)
       } else {
         setIsLoading(false)
-        alert(errorMessage + '   ' + 'Try Again!')
+        showToast(`${errorMessage} Try again!`, 'error')
       }
     }
   }
