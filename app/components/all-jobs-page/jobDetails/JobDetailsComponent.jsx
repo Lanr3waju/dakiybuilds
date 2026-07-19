@@ -129,7 +129,7 @@ function JobDetailsComponent() {
   // active project first (same as "Load this project"), then goes
   // straight to the destination, instead of requiring a separate load
   // step before the link is even useful.
-  const goToSection = async (path) => {
+  const goToSection = async () => {
     await updateCurrentProject(currentProject.id)
     setProject(currentProject)
   }
