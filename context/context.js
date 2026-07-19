@@ -211,11 +211,13 @@ function Context({ children }) {
         setProjectSumAndDate,
         workingProjectSumAndDate,
         expenditures,
+        setExpenditures,
         setCurrentProjectId,
         loading,
         totalBudget,
         localExpenditures,
         totalExpenditure,
+        setTotalExpenditure,
         logs,
         setLogs,
       }}
