@@ -1,6 +1,5 @@
 import ScrollRevealComponent from './ScrollRevealComponent'
 import {
-  AirSharp,
   AutoAwesomeSharp,
   EngineeringSharp,
   PriceCheck,
