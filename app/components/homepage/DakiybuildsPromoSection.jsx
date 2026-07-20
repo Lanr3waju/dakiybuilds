@@ -16,13 +16,8 @@ const items = [
   },
   {
     icon: AutoAwesomeSharp,
-    title: 'AI daily summaries',
-    body: 'Each evening, dakiyBuilds turns the day\u2019s logs, spend, and progress into a short written summary, so nothing gets lost between site visits.',
-  },
-  {
-    icon: AirSharp,
-    title: 'No training day required',
-    body: 'If you can use a phone, you can use dakiyBuilds. No IT department, no onboarding call, no manual to read first.',
+    title: 'AI daily summaries & Forecasting',
+    body: 'Automatically generates end-of-day project summaries and provides intelligent forecasts to help you anticipate upcoming progress, budgets, and milestones before they become issues.',
   },
   {
     icon: PriceCheck,

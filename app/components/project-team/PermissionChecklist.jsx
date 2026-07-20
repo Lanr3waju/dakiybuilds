@@ -1,5 +1,5 @@
 'use client'
-import { PERMISSION_GROUPS, ROLES, ROLE_PRESETS, ROLE_DESCRIPTIONS } from './permissions'
+import { PERMISSION_GROUPS, ROLES, ROLE_PRESETS, ROLE_DESCRIPTIONS } from '../utils/permissions.js'
 
 // Shared role-dropdown + granular permission checklist, used both when
 // inviting a new team member and when editing an existing one. Picking
