@@ -13,7 +13,7 @@ import { usePermissions } from '../utils/usePermissions'
 
 function ProjectFinancePage() {
   const { loading, project, workingProjectSumAndDate, totalBudget, totalExpenditure } = useContext(DakiyStore)
-  const { expenditure_add, budget_view, budget_edit, loading: permissionsLoading } = usePermissions()
+  const { expenditure_add, /*budget_view,*/ budget_edit, /*loading: permissionsLoading*/ } = usePermissions()
   const currency = project?.currency || 'USD'
   const contractSum = workingProjectSumAndDate?.workingProjectContractSum || 0
   const spendPercent = contractSum > 0 ? Math.round((totalExpenditure / contractSum) * 100) : 0

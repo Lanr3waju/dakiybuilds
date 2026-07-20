@@ -4,7 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useContext } from 'react'
 import { DakiyStore } from '@/context/context'
 import { getAcronym } from '../utils/getAcronym'
-import { usePermissions, useIsOrgAdmin } from '../utils/usePermissions'
+import { /*usePermissions,*/ useIsOrgAdmin } from '../utils/usePermissions'
 import {
   AccountCircle,
   AddCircleOutline,
