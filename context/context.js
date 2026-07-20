@@ -74,21 +74,20 @@ function Context({ children }) {
         if (Array.isArray(fetchedProjects)) {
           setProjects(fetchedProjects);
 
-          // Auto-select the first project if only one exists
-          if (fetchedProjects.length === 1) {
+          // Fetch this user's last-active project (if any) and use it
+          // if it's still a project they have access to.
+          const fetchedCurrentProjectId = await fetchCurrentProjectId()
+          const matchedProject = fetchedProjects.find(({ id }) => id === fetchedCurrentProjectId)
+
+          if (matchedProject) {
+            setProject(matchedProject)
+            setCurrentProjectId(matchedProject.id)
+          } else if (fetchedProjects.length > 0) {
+            // No remembered project (or it's no longer accessible) -
+            // rather than showing an empty "select a project" screen,
+            // just load the first one they have access to.
             setProject(fetchedProjects[0])
             setCurrentProjectId(fetchedProjects[0].id)
-          }
-
-          // Fetch current project ID and set project details
-          const fetchedCurrentProjectId = await fetchCurrentProjectId()
-          if (fetchedCurrentProjectId) {
-            setCurrentProjectId(fetchedCurrentProjectId)
-
-            const matchedProject = fetchedProjects.find(({ id }) => id === fetchedCurrentProjectId)
-            if (matchedProject) {
-              setProject(matchedProject)
-            }
           }
         } else {
           console.warn('Fetched projects is not an array or is undefined');

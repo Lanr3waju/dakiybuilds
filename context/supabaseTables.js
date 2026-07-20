@@ -1,38 +1,20 @@
 'use server'
 import getUser from '@/app/components/utils/getUser'
-import getUserProfile from '@/app/components/utils/getUserProfile'
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
 
 const supabase = createServerComponentClient({ cookies })
 
-const fetchUserAndOrganization = async () => {
-  const userProfile = await getUserProfile()
-  if (!userProfile) return null
-
-  const user = await getUser()
-  const { data: organizations, error } = await supabase
-    .from('organizations')
-    .select('id, current_project, theme')
-    .eq('user_id', user.id)
-    .single();
-
-  if (error || !organizations) {
-    console.error('Error fetching organization data:', error)
-    return null;
-  }
-
-  return { user, organizations }
-}
-
+// Returns every project the current user can see - RLS itself
+// already scopes this correctly: org admins get every project in
+// their organization, while team members only get the specific
+// project(s) they've been added to. No need to look up an
+// organization first (that lookup only ever worked for the person
+// who created the org, silently returning nothing for team members).
 export const getProjects = async () => {
-  const { organizations } = (await fetchUserAndOrganization()) || {}
-  if (!organizations) return [];
-
   const { data: projects, error } = await supabase
     .from('projects')
     .select('*')
-    .eq('organization_id', organizations.id);
 
   if (error) {
     console.error('Error fetching projects:', error)
@@ -54,19 +36,31 @@ export const insertProjectPlusTable = async (projectData, { id }) => {
   return true
 }
 
+// Per-user "last active project", stored on the user's own profile
+// row so different people working in the same organization don't
+// overwrite each other's current selection.
 export const updateCurrentProject = async (currentProjectId) => {
-  const { organizations } = (await fetchUserAndOrganization()) || {}
-  if (!organizations) return;
+  const user = await getUser()
+  if (!user) return
 
   const { error } = await supabase
-    .from('organizations')
-    .update({ current_project: currentProjectId })
-    .eq('id', organizations.id);
+    .from('profiles')
+    .update({ current_project_id: currentProjectId })
+    .eq('id', user.id);
 
   if (error) return error
 }
 
 export const fetchCurrentProjectId = async () => {
-  const { organizations } = (await fetchUserAndOrganization()) || {}
-  return organizations ? organizations.current_project : null
+  const user = await getUser()
+  if (!user) return null
+
+  const { data: profile, error } = await supabase
+    .from('profiles')
+    .select('current_project_id')
+    .eq('id', user.id)
+    .single()
+
+  if (error || !profile) return null
+  return profile.current_project_id
 }

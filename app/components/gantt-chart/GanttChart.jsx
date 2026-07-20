@@ -53,6 +53,14 @@ function GanttChart() {
   const [form, setForm] = useState(emptyForm)
   const [isEditing, setIsEditing] = useState(false)
   const [collapsedIds, setCollapsedIds] = useState(new Set())
+  const [isMobile, setIsMobile] = useState(false)
+
+  useEffect(() => {
+    const checkWidth = () => setIsMobile(window.innerWidth < 640)
+    checkWidth()
+    window.addEventListener('resize', checkWidth)
+    return () => window.removeEventListener('resize', checkWidth)
+  }, [])
 
   const reload = async () => {
     if (!projectId) return
@@ -327,7 +335,7 @@ function GanttChart() {
           No tasks yet. Add your first task above to start building the schedule.
         </p>
       ) : (
-        <div className="inline-block max-w-full overflow-x-auto rounded-sm border border-line bg-white">
+        <div className="w-full overflow-x-auto rounded-sm border border-line bg-white">
           <Gantt
             tasks={ganttTasks}
             viewMode={viewMode}
@@ -345,8 +353,12 @@ function GanttChart() {
                 return next
               })
             }}
-            listCellWidth="155px"
-            columnWidth={viewMode === ViewMode.Month ? 300 : viewMode === ViewMode.Week ? 250 : 65}
+            listCellWidth={isMobile ? '110px' : '155px'}
+            columnWidth={
+              isMobile
+                ? 45
+                : viewMode === ViewMode.Month ? 300 : viewMode === ViewMode.Week ? 250 : 65
+            }
             barBackgroundColor="#4FC3E0"
             barProgressColor="#FF6A13"
             barBackgroundSelectedColor="#3aa8c2"
