@@ -91,17 +91,20 @@ export const setBudget = async (
 
   const { data, error } = await supabase
     .from('budgets')
-    .insert([
-      {
-        Labor,
-        Material,
-        Equipment,
-        Subcontractor,
-        Others,
-        user_id: user?.id,
-        project_id: projectId,
-      },
-    ])
+    .upsert(
+      [
+        {
+          Labor,
+          Material,
+          Equipment,
+          Subcontractor,
+          Others,
+          user_id: user?.id,
+          project_id: projectId,
+        },
+      ],
+      { onConflict: 'project_id' }
+    )
     .select()
     .single()
 

@@ -7,6 +7,8 @@ import { projectsTable } from './supabase-tables'
 import { DakiyStore } from '@/context/context'
 import { handleFileUpload } from './FileUploader'
 import { useToast } from '../utils/Toast'
+import { useIsOrgAdmin } from '../utils/usePermissions'
+import LoadingScreen from '../utils/LoadingScreen'
 import { DoneOutline } from '@mui/icons-material'
 
 const jobTypes = [
@@ -62,6 +64,7 @@ const AddJobForm = () => {
   const [errors, setErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
   const { setProjects, projects, setProjectSumAndDate } = useContext(DakiyStore)
+  const { isOrgAdmin, loading: orgAdminLoading } = useIsOrgAdmin()
   const { showToast } = useToast()
   const [picture, setPicture] = useState(false)
 
@@ -136,6 +139,20 @@ const AddJobForm = () => {
       }
       setErrors(newErrors)
     }
+  }
+
+  if (orgAdminLoading) {
+    return <LoadingScreen />
+  }
+
+  if (!isOrgAdmin) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-ink p-4">
+        <h1 className="max-w-md rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+          Only organization admins can add new projects. Ask your Super Admin to add this one.
+        </h1>
+      </div>
+    )
   }
 
   return (

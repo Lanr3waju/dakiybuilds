@@ -5,12 +5,15 @@ import EditableProjectForm from './UpdateProjectInfo'
 import { DakiyStore } from '@/context/context'
 import { deleteProject } from './supabaseTables'
 import { useToast } from '../utils/Toast'
+import { usePermissions } from '../utils/usePermissions'
+import LoadingScreen from '../utils/LoadingScreen'
 
 function ProjectSettingsPage() {
   const router = useRouter()
   const { project, projects, setProjects, setProject, setCurrentProjectId } =
     useContext(DakiyStore)
   const { showToast } = useToast()
+  const { settings_manage, loading: permissionsLoading } = usePermissions()
   const [isDeleting, setIsDeleting] = useState(false)
   const [confirmText, setConfirmText] = useState('')
 
@@ -45,7 +48,15 @@ function ProjectSettingsPage() {
         Project Settings
       </h1>
 
-      <section className="mt-5 rounded-sm border border-line bg-panel p-4">
+      {permissionsLoading ? (
+        <LoadingScreen />
+      ) : !settings_manage ? (
+        <p className="mt-6 rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+          You don&apos;t have access to this project&apos;s settings.
+        </p>
+      ) : (
+        <>
+          <section className="mt-5 rounded-sm border border-line bg-panel p-4">
         <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
           Update Project Information
         </p>
@@ -104,7 +115,9 @@ function ProjectSettingsPage() {
             </div>
           </div>
         </dialog>
-      </section>
+        </section>
+        </>
+      )}
     </main>
   )
 }

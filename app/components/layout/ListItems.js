@@ -4,6 +4,7 @@ import { usePathname } from 'next/navigation'
 import { useContext } from 'react'
 import { DakiyStore } from '@/context/context'
 import { getAcronym } from '../utils/getAcronym'
+import { usePermissions, useIsOrgAdmin } from '../utils/usePermissions'
 import {
   AccountCircle,
   AddCircleOutline,
@@ -70,22 +71,25 @@ export function SidebarNav({ collapsed, onNavigate }) {
 
 export function ProjectSwitcher({ collapsed, onNavigate }) {
   const { projects, project } = useContext(DakiyStore)
+  const { isOrgAdmin } = useIsOrgAdmin()
 
   return (
     <div className="mt-4 px-2">
-      <Link
-        href="/add-job"
-        onClick={onNavigate}
-        title={collapsed ? 'Add Job' : undefined}
-        className="flex items-center gap-2 rounded-sm bg-safety px-3 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink transition-transform hover:-translate-y-0.5"
-      >
-        <AddCircleOutline fontSize="small" className="shrink-0" />
-        {!collapsed && 'Add Job'}
-      </Link>
+      {isOrgAdmin && (
+        <Link
+          href="/add-job"
+          onClick={onNavigate}
+          title={collapsed ? 'Add Job' : undefined}
+          className="flex items-center gap-2 rounded-sm bg-safety px-3 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink transition-transform hover:-translate-y-0.5"
+        >
+          <AddCircleOutline fontSize="small" className="shrink-0" />
+          {!collapsed && 'Add Job'}
+        </Link>
+      )}
 
       {!collapsed && (
         <>
-          <p className="mt-5 px-1 font-Mono text-[10px] uppercase tracking-widest text-steel">
+          <p className="mt-5 px-1 font-Mono text-xs uppercase tracking-widest text-steel">
             Your Projects
           </p>
           <div className="mt-2 flex flex-col gap-1">

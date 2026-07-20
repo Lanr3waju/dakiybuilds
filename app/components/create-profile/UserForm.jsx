@@ -3,15 +3,20 @@ import { renderInputField } from './RenderFields'
 import { initialUserFormData } from './initialFormData'
 import { useRouter } from 'next/navigation'
 import { profileTable } from './supabaseTables'
+import { createProfileForInvitedUser } from './invitedProfileTable'
 import { useToast } from '../utils/Toast'
 
 // Same permissive, international phone format as OrganizationForm.
 const PHONE_REGEX = /^[+]?[\d\s\-()]{7,20}$/
 
-function UserForm({ activateUserForm }) {
+function UserForm({ activateUserForm, inviteContext }) {
   const router = useRouter()
   const { showToast } = useToast()
-  const [userFormData, setUserFormData] = useState(initialUserFormData)
+  const [userFormData, setUserFormData] = useState({
+    ...initialUserFormData,
+    firstName: inviteContext?.name?.split(' ')?.[0] || '',
+    lastName: inviteContext?.name?.split(' ')?.slice(1).join(' ') || '',
+  })
   const [formErrors, setFormErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
 
@@ -53,21 +58,23 @@ function UserForm({ activateUserForm }) {
     event.preventDefault()
     if (validateForm()) {
       setIsLoading(true)
-      const profileError = await profileTable(
-        firstName,
-        lastName,
-        profession,
-        tel
-      )
-      const profileErrorMessage = profileError?.message
 
-      if (!profileErrorMessage) {
-        setIsLoading(false)
+      const result = inviteContext
+        ? await createProfileForInvitedUser(inviteContext.projectId, {
+            firstName,
+            lastName,
+            profession,
+            tel,
+          })
+        : { error: (await profileTable(firstName, lastName, profession, tel))?.message }
+
+      setIsLoading(false)
+
+      if (!result.error) {
         window.account_creation_modal.showModal()
         router.push('/dakiyboard')
       } else {
-        setIsLoading(false)
-        showToast(profileErrorMessage, 'error')
+        showToast(result.error, 'error')
       }
     }
   }
@@ -86,10 +93,12 @@ function UserForm({ activateUserForm }) {
         <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
           Your Profile
         </p>
-        <ul className="steps steps-vertical md:steps-horizontal font-Mono text-xs uppercase tracking-widest">
-          <li className="step step-primary">Organization</li>
-          <li className="step step-primary">Your profile</li>
-        </ul>
+        {!inviteContext && (
+          <ul className="steps steps-vertical md:steps-horizontal font-Mono text-xs uppercase tracking-widest">
+            <li className="step step-primary">Organization</li>
+            <li className="step step-primary">Your profile</li>
+          </ul>
+        )}
       </div>
       <form
         className="mx-auto mt-4 flex w-full flex-col rounded-sm border border-line bg-panel p-6 md:p-8"
@@ -142,6 +151,8 @@ function UserForm({ activateUserForm }) {
         >
           {isLoading ? (
             <span className="loading loading-dots loading-lg"></span>
+          ) : inviteContext ? (
+            'Join team'
           ) : (
             'Create Profile'
           )}

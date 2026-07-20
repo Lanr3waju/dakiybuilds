@@ -1,0 +1,125 @@
+// Central definition of every granular permission the app supports,
+// grouped by feature area with separate view/write flags where that
+// distinction matters (per-request: viewing something and being able
+// to add/edit it are always separate toggles, never bundled).
+export const PERMISSION_GROUPS = [
+  {
+    key: 'schedule',
+    label: 'Schedule',
+    permissions: [
+      { key: 'schedule_view', label: 'View schedule' },
+      { key: 'schedule_edit', label: 'Edit schedule (add/move/update tasks)' },
+    ],
+  },
+  {
+    key: 'resources',
+    label: 'Resources',
+    permissions: [
+      { key: 'resources_view', label: 'View resources' },
+      { key: 'resources_edit', label: 'Add/remove resources' },
+    ],
+  },
+  {
+    key: 'budget',
+    label: 'Budget',
+    permissions: [
+      { key: 'budget_view', label: 'View budget' },
+      { key: 'budget_edit', label: 'Set/edit budget' },
+    ],
+  },
+  {
+    key: 'expenditure',
+    label: 'Expenditure',
+    permissions: [
+      { key: 'expenditure_view', label: 'View expenditure' },
+      { key: 'expenditure_add', label: 'Add expenditure' },
+    ],
+  },
+  {
+    key: 'docs',
+    label: 'Documents',
+    permissions: [
+      { key: 'docs_view', label: 'View documents' },
+      { key: 'docs_add', label: 'Add/remove documents' },
+    ],
+  },
+  {
+    key: 'logs',
+    label: 'Logs',
+    permissions: [
+      { key: 'logs_view', label: 'View logs' },
+      { key: 'logs_add', label: 'Add logs' },
+    ],
+  },
+  {
+    key: 'team',
+    label: 'Team',
+    permissions: [
+      { key: 'team_view', label: 'View team' },
+      { key: 'team_manage', label: 'Invite/remove team members' },
+    ],
+  },
+  {
+    key: 'settings',
+    label: 'Settings',
+    permissions: [
+      { key: 'settings_manage', label: 'Edit project info / delete project' },
+    ],
+  },
+]
+
+export const ALL_PERMISSION_KEYS = PERMISSION_GROUPS.flatMap((g) =>
+  g.permissions.map((p) => p.key)
+)
+
+const allTrue = Object.fromEntries(ALL_PERMISSION_KEYS.map((k) => [k, true]))
+const allFalse = Object.fromEntries(ALL_PERMISSION_KEYS.map((k) => [k, false]))
+
+// Role presets - the starting point when a role is picked. Every one
+// of these is just a checklist state, so any individual permission
+// can still be toggled per person after picking a preset.
+export const ROLES = ['Super Admin', 'Manager', 'Supervisor', 'Consultant', 'Site Staff']
+
+export const ROLE_PRESETS = {
+  'Super Admin': { ...allTrue },
+  Manager: { ...allTrue },
+  Supervisor: {
+    ...allFalse,
+    schedule_view: true,
+    resources_view: true,
+    resources_edit: true,
+    budget_view: true,
+    expenditure_view: true,
+    expenditure_add: true,
+    docs_view: true,
+    docs_add: true,
+    logs_view: true,
+    logs_add: true,
+  },
+  Consultant: {
+    ...allFalse,
+    schedule_view: true,
+    docs_view: true,
+    docs_add: true,
+    logs_view: true,
+    logs_add: true,
+  },
+  'Site Staff': {
+    ...allFalse,
+    schedule_view: true,
+    resources_view: true,
+    resources_edit: true,
+    expenditure_view: true,
+    expenditure_add: true,
+    logs_view: true,
+    logs_add: true,
+  },
+}
+
+export const ROLE_DESCRIPTIONS = {
+  'Super Admin': 'Full access across every project in the organization, including adding new projects.',
+  Manager: 'Full access, but only within this project — cannot see or add other projects.',
+  Supervisor: 'Can view schedule and budget, add expenditure, logs, resources, and docs. Cannot set budget or manage team.',
+  Consultant: 'Read-only on schedule. Can add logs and docs. No access to budget, expenditure, team, or settings.',
+  'Site Staff': 'Can add expenditure, logs, and resources, and view the schedule. No budget, team, or settings access.',
+}

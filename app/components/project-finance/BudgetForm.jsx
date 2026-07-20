@@ -1,16 +1,31 @@
-import { useState, useContext } from 'react'
+import { useState, useContext, useEffect } from 'react'
 import { DakiyStore } from '@/context/context'
-import { setBudget } from './supabaseTables' // Adjust the import path as necessary
+import { setBudget } from './supabaseTables'
 import { useToast } from '../utils/Toast'
 
 const categories = ['Labor', 'Material', 'Equipment', 'Subcontractor', 'Others']
+const fieldLabel = 'mb-1 block font-Mono text-xs uppercase tracking-widest text-steel'
 
 function BudgetForm() {
-    const { setBudgets, project } = useContext(DakiyStore)
+    const { setBudgets, project, budgets } = useContext(DakiyStore)
     const { showToast } = useToast()
     const [modifiedBudgets, setModifiedBudgets] = useState({})
     const [errors, setErrors] = useState({})
     const [isLoading, setIsLoading] = useState(false)
+
+    // Pre-fill with whatever budget already exists, so editing doesn't
+    // mean blanking out and re-entering every category from scratch.
+    useEffect(() => {
+        if (budgets && Object.keys(budgets).length > 0) {
+            setModifiedBudgets({
+                Labor: budgets.Labor ?? '',
+                Material: budgets.Material ?? '',
+                Equipment: budgets.Equipment ?? '',
+                Subcontractor: budgets.Subcontractor ?? '',
+                Others: budgets.Others ?? '',
+            })
+        }
+    }, [budgets])
 
     const handleBudgetChange = (category, value) => {
         setModifiedBudgets(prev => ({ ...prev, [category]: value }))
@@ -20,14 +35,12 @@ function BudgetForm() {
         const validationErrors = {}
         const { Labor, Material, Equipment, Subcontractor, Others } = modifiedBudgets
 
-        // Check if all fields are filled and valid
         if (Labor == null || Labor < 0) validationErrors.Labor = 'Labor budget must be greater than or equal to zero'
         if (Material == null || Material < 0) validationErrors.Material = 'Material budget must be greater than or equal to zero'
         if (Equipment == null || Equipment < 0) validationErrors.Equipment = 'Equipment budget must be greater than or equal to zero'
         if (Subcontractor == null || Subcontractor < 0) validationErrors.Subcontractor = 'Subcontractor budget must be greater than or equal to zero'
         if (Others == null || Others < 0) validationErrors.Others = 'Others budget must be greater than or equal to zero'
 
-        // Ensure all fields are filled
         if (!Labor && Labor !== 0) validationErrors.Labor = 'Labor budget is required'
         if (!Material && Material !== 0) validationErrors.Material = 'Material budget is required'
         if (!Equipment && Equipment !== 0) validationErrors.Equipment = 'Equipment budget is required'
@@ -53,38 +66,38 @@ function BudgetForm() {
             showToast(`${error.message} Try again!`, 'error')
         } else {
             setBudgets(prev => ({ ...prev, ...modifiedBudgets }))
-            showToast('Budgets successfully added', 'success')
-            setModifiedBudgets({})
+            showToast('Budget saved', 'success')
         }
         setIsLoading(false)
     }
 
     const isSubmitEnabled = () => {
-        return Object.values(modifiedBudgets).every(value => value >= 0) // Ensure all fields are filled
+        return categories.every((c) => modifiedBudgets[c] >= 0)
     }
 
     return (
         <form onSubmit={handleSubmitBudgets}>
             {categories.map((category) => (
-                <div key={category} className="my-2">
-                    <label className="mr-2 block">{category}:
-                        <input
-                            name={category}
-                            type="number"
-                            placeholder="Budget Amount"
-                            className="input input-bordered my-2 w-full font-Roboto"
-                            onChange={(e) => handleBudgetChange(category, parseFloat(e.target.value))}
-                        />
-                    </label>
-                    {errors[category] && <div className="text-xs font-semibold capitalize text-error">{errors[category]}</div>}
+                <div key={category} className="my-3">
+                    <label htmlFor={category} className={fieldLabel}>{category}</label>
+                    <input
+                        id={category}
+                        name={category}
+                        type="number"
+                        value={modifiedBudgets[category] ?? ''}
+                        placeholder="Budget amount"
+                        className="input input-bordered w-full font-Mono tabular-nums"
+                        onChange={(e) => handleBudgetChange(category, parseFloat(e.target.value))}
+                    />
+                    {errors[category] && <div className="mt-1 font-Plex text-xs text-red-400">{errors[category]}</div>}
                 </div>
             ))}
             <button
                 type="submit"
-                className="btn btn-primary mt-4"
+                className="mt-4 w-full rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
                 disabled={!isSubmitEnabled() || isLoading}
             >
-                {isLoading ? <span className="loading loading-dots loading-lg"></span> : 'Submit Budgets'}
+                {isLoading ? <span className="loading loading-dots loading-lg"></span> : 'Save Budget'}
             </button>
         </form>
     )

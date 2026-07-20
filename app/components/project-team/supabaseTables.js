@@ -17,7 +17,10 @@ export const getTeamMembers = async (projectId) => {
   return data
 }
 
-export const addTeamMember = async (projectId, { email, name, role, phone }) => {
+export const addTeamMember = async (
+  projectId,
+  { email, name, role, phone, permissions }
+) => {
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -29,8 +32,9 @@ export const addTeamMember = async (projectId, { email, name, role, phone }) => 
       invited_by: user?.id,
       email,
       name: name || null,
-      role: role || null,
+      role,
       phone: phone || null,
+      permissions: permissions || {},
     })
     .select()
     .single()
@@ -38,6 +42,46 @@ export const addTeamMember = async (projectId, { email, name, role, phone }) => 
   if (error) {
     return { error: error.message }
   }
+  return { data }
+}
+
+// Sends the actual invite email via the invite-team-member edge
+// function (which uses the service-role key server-side to call
+// Supabase Auth's admin invite API - never exposed to the browser).
+// The team_members row should already exist by the time this runs.
+export const sendTeamInviteEmail = async ({
+  email,
+  name,
+  role,
+  projectId,
+  projectName,
+  organizationName,
+}) => {
+  const { data, error } = await supabase.functions.invoke(
+    'invite-team-member',
+    {
+      body: { email, name, role, projectId, projectName, organizationName },
+    }
+  )
+
+  if (error) {
+    return { error: error.message || 'Could not send the invite email.' }
+  }
+  if (data?.error) {
+    return { error: data.error }
+  }
+  return { success: true }
+}
+
+export const updateTeamMemberPermissions = async (id, { role, permissions }) => {
+  const { data, error } = await supabase
+    .from('team_members')
+    .update({ role, permissions })
+    .eq('id', id)
+    .select()
+    .single()
+
+  if (error) return { error: error.message }
   return { data }
 }
 

@@ -9,9 +9,11 @@ import ExpenditureRegistrationModal from './ExpenditureRegistrationModal'
 import BudgetRegistrationModal from './BudgettingRegistrationModal'
 import BudgetExpenditureChart from './BudgetExpenditureChart.jsx.jsx'
 import Alert from '../utils/Alert'
+import { usePermissions } from '../utils/usePermissions'
 
 function ProjectFinancePage() {
   const { loading, project, workingProjectSumAndDate, totalBudget, totalExpenditure } = useContext(DakiyStore)
+  const { expenditure_add, budget_view, budget_edit, loading: permissionsLoading } = usePermissions()
   const currency = project?.currency || 'USD'
   const contractSum = workingProjectSumAndDate?.workingProjectContractSum || 0
   const spendPercent = contractSum > 0 ? Math.round((totalExpenditure / contractSum) * 100) : 0
@@ -66,19 +68,22 @@ function ProjectFinancePage() {
         </div>
 
         <div className="mt-4 flex gap-3">
-          <button
-            className="flex-1 rounded-sm bg-safety px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink"
-            onClick={() => document.getElementById('payment_form').showModal()}
-          >
-            Register Expenditure
-          </button>
-          <button
-            className="flex-1 rounded-sm border border-chalk px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-chalk disabled:cursor-not-allowed disabled:opacity-40"
-            disabled={totalBudget > 1}
-            onClick={() => document.getElementById('budget_form').showModal()}
-          >
-            Set Budget
-          </button>
+          {expenditure_add && (
+            <button
+              className="flex-1 rounded-sm bg-safety px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink"
+              onClick={() => document.getElementById('payment_form').showModal()}
+            >
+              Register Expenditure
+            </button>
+          )}
+          {budget_edit && (
+            <button
+              className="flex-1 rounded-sm border border-chalk px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-chalk"
+              onClick={() => document.getElementById('budget_form').showModal()}
+            >
+              {totalBudget > 1 ? 'Edit Budget' : 'Set Budget'}
+            </button>
+          )}
         </div>
       </section>
 
