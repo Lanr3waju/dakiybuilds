@@ -150,34 +150,39 @@ function Context({ children }) {
 
           // Check if the data is valid
           if (data && Array.isArray(data) && data.length > 0) {
-            const budget = data[0];
-            setBudgets(budget);
-
-            const totalBudget = Object.keys(budget).reduce((total, key) => {
-              if (['Labor', 'Material', 'Equipment', 'Subcontractor', 'Others'].includes(key)) {
-                return total + parseFloat(budget[key] || 0);
-              }
-              return total;
-            }, 0);
-
-            setTotalBudget(totalBudget);
+            setBudgets(data[0]);
           } else {
             // Handle the case where data is an empty array or invalid
             setBudgets({})
-            setTotalBudget(0);
           }
         } catch (error) {
           console.error('Error fetching budgets:', error);
         }
       } else {
-        // Reset budgets and total budget when there is no valid project ID
+        // Reset budgets when there is no valid project ID
         setBudgets({})
-        setTotalBudget(0);
       }
     };
 
     fetchBudgets();
   }, [currentProjectId]);
+
+  // Recompute totalBudget any time `budgets` changes, regardless of
+  // whether that change came from the initial fetch above or from an
+  // optimistic update elsewhere (e.g. BudgetForm calling setBudgets
+  // directly after a save). Previously this only ran inside the fetch
+  // effect, so a save wouldn't be reflected anywhere in the app until
+  // a full reload re-triggered that fetch.
+  useEffect(() => {
+    const total = Object.keys(budgets).reduce((sum, key) => {
+      if (['Labor', 'Material', 'Equipment', 'Subcontractor', 'Others'].includes(key)) {
+        return sum + parseFloat(budgets[key] || 0);
+      }
+      return sum;
+    }, 0);
+
+    setTotalBudget(total);
+  }, [budgets]);
 
 
   // Fetch logs when the current project changes
