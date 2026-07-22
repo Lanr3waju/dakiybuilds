@@ -28,19 +28,20 @@ function toGanttTasks(rows) {
       ? new Date(row.end_date)
       : new Date(Date.now() + 24 * 60 * 60 * 1000),
     progress: row.progress || 0,
-    type: parentIds.has(row.gantt_id) ? 'project' : 'task',
+    type: row.is_milestone ? 'milestone' : parentIds.has(row.gantt_id) ? 'project' : 'task',
     project: row.parent_gantt_id ? String(row.parent_gantt_id) : undefined,
     dependencies: row.predecessor
       ? row.predecessor.split(',').map((s) => s.trim()).filter(Boolean)
       : [],
-    styles:
-      parentIds.has(row.gantt_id)
+    styles: row.is_milestone
+      ? { backgroundColor: '#FF6A13', backgroundSelectedColor: '#e65f0f' }
+      : parentIds.has(row.gantt_id)
         ? { backgroundColor: '#161E2E', backgroundSelectedColor: '#2A3648', progressColor: '#4FC3E0', progressSelectedColor: '#4FC3E0' }
         : { backgroundColor: '#4FC3E0', backgroundSelectedColor: '#3aa8c2', progressColor: '#FF6A13', progressSelectedColor: '#e65f0f' },
   }))
 }
 
-const emptyForm = { name: '', startDate: '', endDate: '', progress: 0, parent: '', dependsOn: [] }
+const emptyForm = { name: '', startDate: '', endDate: '', progress: 0, parent: '', dependsOn: [], isMilestone: false }
 
 function GanttChart() {
   const { project, setProject } = useContext(DakiyStore)
@@ -101,6 +102,7 @@ function GanttChart() {
       progress: parseInt(form.progress, 10) || 0,
       parentGanttId: form.parent ? parseInt(form.parent, 10) : null,
       predecessor: form.dependsOn.join(','),
+      isMilestone: form.isMilestone,
     }
 
     if (isEditing && selectedTask) {
@@ -125,6 +127,7 @@ function GanttChart() {
         dependsOn: row.predecessor
           ? row.predecessor.split(',').map((s) => s.trim()).filter(Boolean)
           : [],
+        isMilestone: row.is_milestone || false,
       })
       setIsEditing(true)
     }
@@ -258,6 +261,17 @@ function GanttChart() {
                 </option>
               ))}
           </select>
+          </div>
+          <div className="flex flex-col justify-end gap-1 pb-1.5">
+            <label className="flex items-center gap-2 font-Plex text-sm text-concrete">
+              <input
+                type="checkbox"
+                className="checkbox checkbox-sm"
+                checked={form.isMilestone}
+                onChange={(e) => setForm({ ...form, isMilestone: e.target.checked })}
+              />
+              Mark as milestone
+            </label>
           </div>
         </div>
         <div className="mt-3">

@@ -7,6 +7,7 @@ import Weather from './getCurrentWeather/Weather.jsx'
 import GetDate from './greeting/GetDate.jsx'
 import ProjectDetails from './Overview/ProjectDetails.jsx'
 import ProgressGauge from './Overview/ProgressGauge.jsx'
+import Milestones from './Overview/Milestones.jsx'
 import StatCards from './Overview/StatCards.jsx'
 import ActivityFeed from './Overview/ActivityFeed.jsx'
 import BudgetExpenditureChart from '../project-finance/BudgetExpenditureChart.jsx.jsx'
@@ -83,6 +84,7 @@ export default function DashboardComponent() {
 
         <div className="flex flex-col gap-4">
           <ProgressGauge progress={project?.progress || 0} />
+          <Milestones />
           <ProjectDetails />
         </div>
       </div>

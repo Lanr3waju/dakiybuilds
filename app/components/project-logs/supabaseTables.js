@@ -11,6 +11,11 @@ export const getLogs = async (projectId) => {
     .select('*')
     // Filters
     .eq('project_id', projectId)
+    // Newest first - previously unordered, which meant logs came
+    // back in whatever order the database happened to store them
+    // (effectively oldest-first), not the newest-at-top order the
+    // app actually displays them in.
+    .order('created_at', { ascending: false })
 
   if (error) console.error(error)
   return logs

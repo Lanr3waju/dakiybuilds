@@ -77,6 +77,21 @@ export const endRental = async (id) => {
   return { data }
 }
 
+export const getMilestones = async (projectId) => {
+  const { data, error } = await supabase
+    .from('tasks')
+    .select('gantt_id, name, end_date, progress')
+    .eq('project_id', projectId)
+    .eq('is_milestone', true)
+    .order('end_date', { ascending: true })
+
+  if (error) {
+    console.error('Error fetching milestones:', error.message)
+    return []
+  }
+  return data
+}
+
 export const getProjectProgress = async (projectId) => {
   const { data, error } = await supabase
     .from('projects')
@@ -118,6 +133,7 @@ export const addTask = async (projectId, task) => {
       predecessor: task.predecessor || null,
       notes: task.notes || null,
       resource_ids: task.resourceIds || [],
+      is_milestone: task.isMilestone || false,
     })
     .select()
     .single()
@@ -139,6 +155,7 @@ export const updateTask = async (projectId, ganttId, task) => {
       predecessor: task.predecessor || null,
       notes: task.notes || null,
       resource_ids: task.resourceIds || [],
+      is_milestone: task.isMilestone || false,
     })
     .eq('project_id', projectId)
     .eq('gantt_id', ganttId)

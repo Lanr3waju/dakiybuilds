@@ -7,7 +7,7 @@ const supabase = createClientComponentClient()
 // them into a single chronological activity timeline. Each row is
 // normalized to a common shape so the feed can render any of them the
 // same way.
-export const getRecentActivity = async (projectId, limit = 12) => {
+export const getRecentActivity = async (projectId, limit = 10) => {
   if (!projectId) return []
 
   const [logs, resources, documents, team, expenditures] = await Promise.all([
