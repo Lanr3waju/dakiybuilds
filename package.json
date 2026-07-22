@@ -21,7 +21,7 @@
     "@mui/material": "^6.1.1",
     "@supabase/auth-helpers-nextjs": "^0.8.1",
     "@supabase/supabase-js": "^2.38.0",
-    "@wamra/gantt-task-react": "^2.1.2",
+    "@wamra/gantt-task-react": "^0.6.17",
     "@vercel/analytics": "^1.2.2",
     "@vercel/speed-insights": "^1.0.10",
     "axios": "^1.6.1",
