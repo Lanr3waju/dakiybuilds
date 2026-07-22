@@ -77,6 +77,8 @@ function Team() {
         `Added to the project, but the invite email failed to send: ${inviteResult.error}`,
         'error'
       )
+    } else if (inviteResult.note) {
+      showToast(inviteResult.note, 'info')
     } else {
       showToast(`Invite sent to ${email}`, 'success')
     }

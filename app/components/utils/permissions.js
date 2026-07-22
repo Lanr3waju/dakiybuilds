@@ -78,7 +78,7 @@ const allFalse = Object.fromEntries(ALL_PERMISSION_KEYS.map((k) => [k, false]))
 // Role presets - the starting point when a role is picked. Every one
 // of these is just a checklist state, so any individual permission
 // can still be toggled per person after picking a preset.
-export const ROLES = ['Super Admin', 'Manager', 'Supervisor', 'Consultant', 'Site Staff']
+export const ROLES = ['Super Admin', 'Manager', 'Supervisor', 'Consultant', 'Site Staff', 'Client']
 
 export const ROLE_PRESETS = {
   'Super Admin': { ...allTrue },
@@ -114,6 +114,14 @@ export const ROLE_PRESETS = {
     logs_view: true,
     logs_add: true,
   },
+  // Read-only across every area that has a view permission. Doesn't
+  // get settings_manage (no settings_view equivalent exists - a
+  // client has no reason to touch project settings at all) or
+  // team_manage. Like every other role, this is just a starting
+  // point - any of these can still be unchecked per person.
+  Client: Object.fromEntries(
+    ALL_PERMISSION_KEYS.map((key) => [key, key.endsWith('_view')])
+  ),
 }
 
 export const ROLE_DESCRIPTIONS = {
@@ -122,4 +130,5 @@ export const ROLE_DESCRIPTIONS = {
   Supervisor: 'Can view schedule and budget, add expenditure, logs, resources, and docs. Cannot set budget or manage team.',
   Consultant: 'Read-only on schedule. Can add logs and docs. No access to budget, expenditure, team, or settings.',
   'Site Staff': 'Can add expenditure, logs, and resources, and view the schedule. No budget, team, or settings access.',
+  Client: 'Read-only access across the project — can view schedule, budget, expenditure, resources, docs, logs, and team, but cannot add, edit, or delete anything.',
 }

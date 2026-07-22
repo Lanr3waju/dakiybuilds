@@ -1,6 +1,6 @@
 'use client'
 import '../../styles/ganttChart.css'
-import { Gantt, ViewMode } from 'gantt-task-react'
+import { Gantt, ViewMode } from '@wamra/gantt-task-react'
 import Link from 'next/link'
 import { useState, useEffect, useContext, useMemo } from 'react'
 import { DakiyStore } from '@/context/context'
