@@ -1,6 +1,6 @@
 'use client'
 import { useState } from 'react'
-import { removeTeamMember, updateTeamMemberPermissions } from './supabaseTables'
+import { removeTeamMember, updateTeamMemberPermissions, resendTeamInvite } from './supabaseTables'
 import PermissionChecklist from './PermissionChecklist'
 import { useToast } from '../utils/Toast'
 
@@ -56,13 +56,32 @@ function EditMemberModal({ member, onClose, onSaved }) {
   )
 }
 
-function TeamMembers({ teamMembers, setTeamMembers, canManage }) {
+function TeamMembers({ teamMembers, setTeamMembers, canManage, project }) {
   const [editingMember, setEditingMember] = useState(null)
+  const [resendingId, setResendingId] = useState(null)
+  const { showToast } = useToast()
 
   const handleRemove = async (id) => {
     const { success } = await removeTeamMember(id)
     if (success) {
       setTeamMembers(teamMembers.filter((member) => member.id !== id))
+    }
+  }
+
+  const handleResend = async (member) => {
+    setResendingId(member.id)
+    const result = await resendTeamInvite({
+      email: member.email,
+      name: member.name,
+      role: member.role,
+      project,
+    })
+    setResendingId(null)
+
+    if (result.error) {
+      showToast(result.error, 'error')
+    } else {
+      showToast(`Invite resent to ${member.email}`, 'success')
     }
   }
 
@@ -125,7 +144,16 @@ function TeamMembers({ teamMembers, setTeamMembers, canManage }) {
                       {created_at ? new Date(created_at).toLocaleDateString() : '—'}
                     </td>
                     {canManage && (
-                      <td className="flex gap-2 p-3">
+                      <td className="flex flex-wrap gap-2 p-3">
+                        {status === 'invited' && (
+                          <button
+                            onClick={() => handleResend(member)}
+                            disabled={resendingId === member.id}
+                            className="rounded-sm border border-chalk px-2 py-1 font-Mono text-xs uppercase tracking-widest text-chalk hover:bg-chalk hover:text-ink disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            {resendingId === member.id ? 'Sending...' : 'Resend invite'}
+                          </button>
+                        )}
                         <button
                           onClick={() => setEditingMember(member)}
                           className="rounded-sm border border-line px-2 py-1 font-Mono text-xs uppercase tracking-widest text-steel hover:border-chalk hover:text-chalk"

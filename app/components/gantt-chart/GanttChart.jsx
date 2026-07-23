@@ -1,6 +1,12 @@
 'use client'
 import '../../styles/ganttChart.css'
-import { Gantt, ViewMode } from '@wamra/gantt-task-react'
+// KNOWN LIMITATION (backlog): gantt-task-react's chart pane only
+// supports mouse-wheel/drag scrolling, not touch swipe - so on mobile
+// only the task list is scrollable, not the bar chart itself. We
+// tried the @wamra/gantt-task-react fork for better touch support,
+// but reverted per product decision to keep the more stable original
+// library. Revisit if a good touch-friendly alternative appears.
+import { Gantt, ViewMode } from 'gantt-task-react'
 import Link from 'next/link'
 import { useState, useEffect, useContext, useMemo } from 'react'
 import { DakiyStore } from '@/context/context'

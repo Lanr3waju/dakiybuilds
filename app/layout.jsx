@@ -46,7 +46,8 @@ export default function RootLayout({ children }) {
               pathname !== '/' &&
               pathname !== 'create-profile' &&
               pathname !== '/add-job' &&
-              pathname !== '/create-profile' ? (
+              pathname !== '/create-profile' &&
+              pathname !== '/auth/set-password' ? (
               <Header children={children} />
             ) : (
               children

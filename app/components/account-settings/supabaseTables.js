@@ -57,3 +57,13 @@ export const updateOrganization = async (organizationId, updates) => {
   if (error) return { error: error.message }
   return { data }
 }
+
+// For an already-logged-in user changing their password directly from
+// Account Settings. Since they already have a valid session, this
+// doesn't need the hash-token recovery flow that /auth/set-password
+// handles for invite/reset emails - just a normal authenticated call.
+export const changePassword = async (newPassword) => {
+  const { error } = await supabase.auth.updateUser({ password: newPassword })
+  if (error) return { error: error.message }
+  return { success: true }
+}

@@ -25,6 +25,24 @@ export const addTeamMember = async (
     data: { user },
   } = await supabase.auth.getUser()
 
+  // If this email was already added to this project (e.g. a previous
+  // invite that expired before "Resend" existed), don't create a
+  // second row - just reuse the existing one so the caller can go
+  // straight to (re)sending the email.
+  const { data: existing } = await supabase
+    .from('team_members')
+    .select('*')
+    .eq('project_id', projectId)
+    .ilike('email', email)
+    .maybeSingle()
+
+  if (existing) {
+    if (existing.status === 'active') {
+      return { error: 'This person is already an active member of this project.' }
+    }
+    return { data: existing }
+  }
+
   const { data, error } = await supabase
     .from('team_members')
     .insert({
@@ -45,10 +63,11 @@ export const addTeamMember = async (
   return { data }
 }
 
-// Sends the actual invite email via the invite-team-member edge
+// Sends the actual invite/resend email via the invite-team-member edge
 // function (which uses the service-role key server-side to call
-// Supabase Auth's admin invite API - never exposed to the browser).
-// The team_members row should already exist by the time this runs.
+// Supabase Auth's admin API - never exposed to the browser).
+// mode: 'invite' for a brand new invite, 'resend' to re-send access
+// to someone already added (e.g. their original link expired).
 export const sendTeamInviteEmail = async ({
   email,
   name,
@@ -56,11 +75,12 @@ export const sendTeamInviteEmail = async ({
   projectId,
   projectName,
   organizationName,
+  mode = 'invite',
 }) => {
   const { data, error } = await supabase.functions.invoke(
     'invite-team-member',
     {
-      body: { email, name, role, projectId, projectName, organizationName },
+      body: { email, name, role, projectId, projectName, organizationName, mode },
     }
   )
 
@@ -70,8 +90,18 @@ export const sendTeamInviteEmail = async ({
   if (data?.error) {
     return { error: data.error }
   }
-  return { success: true }
+  return { success: true, note: data?.note }
 }
+
+export const resendTeamInvite = ({ email, name, role, project }) =>
+  sendTeamInviteEmail({
+    email,
+    name,
+    role,
+    projectId: project?.id,
+    projectName: project?.name,
+    mode: 'resend',
+  })
 
 export const updateTeamMemberPermissions = async (id, { role, permissions }) => {
   const { data, error } = await supabase

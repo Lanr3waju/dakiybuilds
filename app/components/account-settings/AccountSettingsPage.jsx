@@ -5,7 +5,9 @@ import {
   getAccountData,
   updateProfile,
   updateOrganization,
+  changePassword,
 } from './supabaseTables'
+import { useToast } from '../utils/Toast'
 
 function AccountSettingsPage() {
   const [loading, setLoading] = useState(true)
@@ -27,6 +29,9 @@ function AccountSettingsPage() {
   const [orgStatus, setOrgStatus] = useState(null)
   const [isSavingProfile, setIsSavingProfile] = useState(false)
   const [isSavingOrg, setIsSavingOrg] = useState(false)
+  const { showToast } = useToast()
+  const [passwordForm, setPasswordForm] = useState({ newPassword: '', confirmPassword: '' })
+  const [isSavingPassword, setIsSavingPassword] = useState(false)
 
   useEffect(() => {
     const load = async () => {
@@ -86,6 +91,29 @@ function AccountSettingsPage() {
         ? { type: 'error', message: error }
         : { type: 'success', message: 'Organization updated!' }
     )
+  }
+
+  const handlePasswordSubmit = async (e) => {
+    e.preventDefault()
+    if (passwordForm.newPassword.length < 8) {
+      showToast('Password must be at least 8 characters.', 'error')
+      return
+    }
+    if (passwordForm.newPassword !== passwordForm.confirmPassword) {
+      showToast('Passwords do not match.', 'error')
+      return
+    }
+
+    setIsSavingPassword(true)
+    const { error } = await changePassword(passwordForm.newPassword)
+    setIsSavingPassword(false)
+
+    if (error) {
+      showToast(error, 'error')
+      return
+    }
+    showToast('Password updated', 'success')
+    setPasswordForm({ newPassword: '', confirmPassword: '' })
   }
 
   if (loading) {
@@ -207,6 +235,39 @@ function AccountSettingsPage() {
             disabled={isSavingOrg}
           >
             {isSavingOrg ? 'Saving...' : 'Save organization'}
+          </button>
+        </form>
+      </section>
+
+      <section className="mt-5 rounded-sm border border-line bg-panel p-4">
+        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+          Change Password
+        </p>
+        <form className="mt-3 flex flex-col gap-3" onSubmit={handlePasswordSubmit}>
+          <input
+            className="input input-bordered w-full"
+            type="password"
+            placeholder="New password"
+            value={passwordForm.newPassword}
+            onChange={(e) =>
+              setPasswordForm({ ...passwordForm, newPassword: e.target.value })
+            }
+          />
+          <input
+            className="input input-bordered w-full"
+            type="password"
+            placeholder="Confirm new password"
+            value={passwordForm.confirmPassword}
+            onChange={(e) =>
+              setPasswordForm({ ...passwordForm, confirmPassword: e.target.value })
+            }
+          />
+          <button
+            className="rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40 md:w-fit"
+            type="submit"
+            disabled={isSavingPassword}
+          >
+            {isSavingPassword ? 'Saving...' : 'Update password'}
           </button>
         </form>
       </section>

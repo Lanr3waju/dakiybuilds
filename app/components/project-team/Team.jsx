@@ -158,6 +158,7 @@ function Team() {
         teamMembers={teamMembers}
         setTeamMembers={setTeamMembers}
         canManage={team_manage}
+        project={project}
       />
     </div>
   ) : (
