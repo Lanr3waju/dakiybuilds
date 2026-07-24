@@ -6,15 +6,25 @@ import Logo from '../utils/Logo'
 
 const supabase = createClientComponentClient()
 
-// This page is where every invite and password-recovery email lands.
-// Supabase delivers those links with the session tokens in the URL's
-// hash fragment (#access_token=...), which only ever exists in the
-// browser - a server route handler can never see it. Because this is
-// a plain client component mounted directly at the link's target URL,
-// the Supabase browser client (detectSessionInUrl: true by default)
-// picks the tokens up automatically on load and establishes a real
-// session, which then gets written to cookies so the rest of the app
-// (server components, middleware) sees it too.
+// Parses Supabase's #access_token=...&refresh_token=...&type=... hash
+// fragment by hand, rather than relying on the client's automatic
+// detectSessionInUrl behavior. @supabase/auth-helpers-nextjs is built
+// around the server-side PKCE (?code=) flow, and its browser client
+// may not auto-parse implicit/hash tokens the way plain
+// @supabase/supabase-js does - so depending on that being enabled
+// silently failed here. Parsing and calling setSession() ourselves
+// works regardless of that default.
+function parseHashTokens() {
+  if (typeof window === 'undefined' || !window.location.hash) return null
+
+  const params = new URLSearchParams(window.location.hash.slice(1))
+  const access_token = params.get('access_token')
+  const refresh_token = params.get('refresh_token')
+
+  if (!access_token || !refresh_token) return null
+  return { access_token, refresh_token }
+}
+
 function SetPasswordForm() {
   const router = useRouter()
   const [status, setStatus] = useState('checking') // checking | ready | invalid
@@ -24,37 +34,32 @@ function SetPasswordForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   useEffect(() => {
-    let resolved = false
+    const establishSession = async () => {
+      const tokens = parseHashTokens()
 
-    const finish = (session) => {
-      if (resolved) return
-      resolved = true
+      if (tokens) {
+        const { data, error: sessionError } = await supabase.auth.setSession(tokens)
+
+        // Strip the tokens from the URL bar regardless of outcome -
+        // they shouldn't linger in browser history either way.
+        window.history.replaceState(null, '', window.location.pathname)
+
+        if (!sessionError && data.session) {
+          setStatus('ready')
+          return
+        }
+      }
+
+      // Fall back to checking for an existing session, in case one
+      // was already established some other way.
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
+
       setStatus(session ? 'ready' : 'invalid')
     }
 
-    // The hash may already be parsed by the time this runs, or it may
-    // arrive a moment later via the auth state change event - cover
-    // both instead of assuming one or the other.
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session) finish(session)
-    })
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event, session) => {
-      if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') {
-        finish(session)
-      }
-    })
-
-    // If neither fires within a few seconds, the link is genuinely
-    // invalid or expired.
-    const timeout = setTimeout(() => finish(null), 4000)
-
-    return () => {
-      subscription.unsubscribe()
-      clearTimeout(timeout)
-    }
+    establishSession()
   }, [])
 
   const validate = () => {
