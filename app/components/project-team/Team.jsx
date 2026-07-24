@@ -19,7 +19,7 @@ function Team() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const { loading, project } = useContext(DakiyStore)
   const { showToast } = useToast()
-  const { team_view, team_manage, loading: permissionsLoading } = usePermissions()
+  const { team_view, team_manage, isOrgAdmin, loading: permissionsLoading } = usePermissions()
 
   const projectId = project?.id
 
@@ -158,6 +158,7 @@ function Team() {
         teamMembers={teamMembers}
         setTeamMembers={setTeamMembers}
         canManage={team_manage}
+        isOrgAdmin={isOrgAdmin}
         project={project}
       />
     </div>

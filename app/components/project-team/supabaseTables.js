@@ -120,3 +120,22 @@ export const removeTeamMember = async (id) => {
   if (error) return { error: error.message }
   return { success: true }
 }
+
+// Deletes the person's entire Supabase Auth account, not just their
+// membership on this project - distinct from removeTeamMember above.
+// Restricted to organization admins (enforced server-side in the
+// edge function, not just hidden in the UI).
+export const deleteTeamMemberAccount = async ({ email, projectId }) => {
+  const { data, error } = await supabase.functions.invoke(
+    'delete-team-member-account',
+    { body: { email, projectId } }
+  )
+
+  if (error) {
+    return { error: error.message || 'Could not delete this account.' }
+  }
+  if (data?.error) {
+    return { error: data.error }
+  }
+  return { success: true, accountDeleted: data?.accountDeleted }
+}

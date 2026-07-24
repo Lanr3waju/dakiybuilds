@@ -1,6 +1,11 @@
 'use client'
 import { useState } from 'react'
-import { removeTeamMember, updateTeamMemberPermissions, resendTeamInvite } from './supabaseTables'
+import {
+  removeTeamMember,
+  updateTeamMemberPermissions,
+  resendTeamInvite,
+  deleteTeamMemberAccount,
+} from './supabaseTables'
 import PermissionChecklist from './PermissionChecklist'
 import { useToast } from '../utils/Toast'
 
@@ -56,8 +61,71 @@ function EditMemberModal({ member, onClose, onSaved }) {
   )
 }
 
-function TeamMembers({ teamMembers, setTeamMembers, canManage, project }) {
+function DeleteAccountModal({ member, project, onClose, onDeleted }) {
+  const [confirmText, setConfirmText] = useState('')
+  const [isDeleting, setIsDeleting] = useState(false)
+  const { showToast } = useToast()
+
+  const handleDelete = async () => {
+    setIsDeleting(true)
+    const result = await deleteTeamMemberAccount({
+      email: member.email,
+      projectId: project?.id,
+    })
+    setIsDeleting(false)
+
+    if (result.error) {
+      showToast(result.error, 'error')
+      return
+    }
+
+    showToast(`${member.email}'s account has been permanently deleted`, 'success')
+    onDeleted(member.id)
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/80 p-4">
+      <div className="w-full max-w-md rounded-sm border border-red-500/40 bg-panel p-5">
+        <p className="font-Mono text-xs uppercase tracking-widest text-red-400">
+          Delete account entirely
+        </p>
+        <p className="mt-3 font-Plex text-sm text-concrete">
+          This permanently deletes <span className="font-semibold">{member.email}</span>&apos;s
+          entire account — not just their access to this project. They&apos;ll lose access to
+          every project in this organization, and this cannot be undone.
+        </p>
+        <p className="mt-3 font-Plex text-sm text-steel">
+          Type <span className="text-red-400">{member.email}</span> to confirm.
+        </p>
+        <input
+          type="text"
+          value={confirmText}
+          onChange={(e) => setConfirmText(e.target.value)}
+          className="input input-bordered mt-2 w-full"
+        />
+        <div className="mt-4 flex gap-2">
+          <button
+            onClick={onClose}
+            className="flex-1 rounded-sm border border-line px-4 py-2 font-Mono text-xs uppercase tracking-widest text-steel"
+          >
+            Cancel
+          </button>
+          <button
+            onClick={handleDelete}
+            disabled={confirmText !== member.email || isDeleting}
+            className="flex-1 rounded-sm bg-red-500 px-4 py-2 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {isDeleting ? 'Deleting...' : 'Delete permanently'}
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function TeamMembers({ teamMembers, setTeamMembers, canManage, isOrgAdmin, project }) {
   const [editingMember, setEditingMember] = useState(null)
+  const [deletingMember, setDeletingMember] = useState(null)
   const [resendingId, setResendingId] = useState(null)
   const { showToast } = useToast()
 
@@ -66,6 +134,11 @@ function TeamMembers({ teamMembers, setTeamMembers, canManage, project }) {
     if (success) {
       setTeamMembers(teamMembers.filter((member) => member.id !== id))
     }
+  }
+
+  const handleAccountDeleted = (id) => {
+    setTeamMembers(teamMembers.filter((member) => member.id !== id))
+    setDeletingMember(null)
   }
 
   const handleResend = async (member) => {
@@ -97,6 +170,14 @@ function TeamMembers({ teamMembers, setTeamMembers, canManage, project }) {
           member={editingMember}
           onClose={() => setEditingMember(null)}
           onSaved={handleSaved}
+        />
+      )}
+      {deletingMember && (
+        <DeleteAccountModal
+          member={deletingMember}
+          project={project}
+          onClose={() => setDeletingMember(null)}
+          onDeleted={handleAccountDeleted}
         />
       )}
       <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
@@ -166,6 +247,14 @@ function TeamMembers({ teamMembers, setTeamMembers, canManage, project }) {
                         >
                           remove
                         </button>
+                        {isOrgAdmin && (
+                          <button
+                            onClick={() => setDeletingMember(member)}
+                            className="rounded-sm border border-red-500/50 px-2 py-1 font-Mono text-xs uppercase tracking-widest text-red-400 hover:bg-red-500 hover:text-ink"
+                          >
+                            delete account
+                          </button>
+                        )}
                       </td>
                     )}
                   </tr>
