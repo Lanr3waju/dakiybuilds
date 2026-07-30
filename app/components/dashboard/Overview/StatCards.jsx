@@ -3,12 +3,14 @@ import { useContext, useEffect, useState } from 'react'
 import { DakiyStore } from '@/context/context'
 import addCommasToMoney from '../../utils/addCommasToNos'
 import { getProjectStats } from './activityFeed'
+import { usePermissions } from '../../utils/usePermissions'
 import {
   AccountBalanceWalletSharp,
   CalendarMonthSharp,
   DescriptionSharp,
   GroupsSharp,
   InventorySharp,
+  LockSharp,
   TrendingUpSharp,
 } from '@mui/icons-material'
 
@@ -18,7 +20,7 @@ function daysUntil(dateString) {
   return Math.ceil(diff / (1000 * 60 * 60 * 24))
 }
 
-function StatCard({ icon: Icon, label, value, tone = 'default' }) {
+function StatCard({ icon: Icon, label, value, tone = 'default', restricted = false }) {
   const toneClass =
     tone === 'warning'
       ? 'text-safety'
@@ -32,11 +34,19 @@ function StatCard({ icon: Icon, label, value, tone = 'default' }) {
         <p className="font-Mono text-xs uppercase tracking-widest text-steel">
           {label}
         </p>
-        <Icon fontSize="small" className="text-steel" />
+        {restricted ? (
+          <LockSharp fontSize="small" className="text-steel" />
+        ) : (
+          <Icon fontSize="small" className="text-steel" />
+        )}
       </div>
-      <p className={`mt-3 font-Mono text-2xl font-semibold tabular-nums ${toneClass}`}>
-        {value}
-      </p>
+      {restricted ? (
+        <p className="mt-3 font-Plex text-sm text-steel">No access</p>
+      ) : (
+        <p className={`mt-3 font-Mono text-2xl font-semibold tabular-nums ${toneClass}`}>
+          {value}
+        </p>
+      )}
     </div>
   )
 }
@@ -44,6 +54,7 @@ function StatCard({ icon: Icon, label, value, tone = 'default' }) {
 function StatCards() {
   const { project, workingProjectSumAndDate, totalBudget, totalExpenditure } =
     useContext(DakiyStore)
+  const { budget_view, expenditure_view } = usePermissions()
   const [stats, setStats] = useState({ teamCount: 0, documentCount: 0, resourceCount: 0 })
 
   useEffect(() => {
@@ -67,18 +78,21 @@ function StatCards() {
         icon={AccountBalanceWalletSharp}
         label="Contract sum"
         value={`${currency} ${addCommasToMoney(workingProjectSumAndDate?.workingProjectContractSum)}`}
+        restricted={!budget_view}
       />
       <StatCard
         icon={TrendingUpSharp}
         label="Spent so far"
         value={`${currency} ${addCommasToMoney(totalExpenditure)}`}
         tone={totalExpenditure > totalBudget ? 'warning' : 'default'}
+        restricted={!expenditure_view}
       />
       <StatCard
         icon={AccountBalanceWalletSharp}
         label={remainingIsNegative ? 'Over budget by' : 'Remaining'}
         value={`${currency} ${addCommasToMoney(Math.abs(remaining))}`}
         tone={remainingIsNegative ? 'warning' : 'positive'}
+        restricted={!budget_view}
       />
       <StatCard
         icon={CalendarMonthSharp}

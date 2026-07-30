@@ -4,66 +4,50 @@ import { cookies } from 'next/headers'
 
 const supabase = createServerComponentClient({ cookies })
 
-// This function updates the project table based on the new contract sum and new finish date
-export const updateProjectTable = async (
-  { newContractSum, newFinishDate, subsequentPayments },
-  { id }
-) => {
-  // Initialize an empty object to store properties that need to be updated.
-  let updateObject = {}
+// Updates the LIVE project row with a variation's new contract sum
+// and/or finish date, so every part of the app reading from `project`
+// / `workingProjectSumAndDate` reflects the change immediately - not
+// just the historical projects_plus log. Returns the updated row so
+// the caller can push it into context via setProject().
+export const updateProjectTable = async (variation, currentProject) => {
+  const { newFinishDate, newContractSum, subsequentPayments } = variation
 
-  // Check if 'newContractSum' exists and is truthy.
-  if (newContractSum !== '') {
-    // If 'newContractSum' is truthy, add it to the 'updateObject' with the key 'new_contract_sum'.
-    updateObject = { ...updateObject, new_contract_sum: newContractSum }
+  const updates = {}
+  if (newFinishDate) updates.new_finish_date = newFinishDate
+  if (newContractSum) updates.new_contract_sum = newContractSum
+  if (subsequentPayments) updates.latest_client_payment = subsequentPayments
+
+  if (Object.keys(updates).length === 0) {
+    return { data: currentProject }
   }
 
-  // Check if 'newFinishDate' exists and is truthy.
-  if (newFinishDate !== '') {
-    // If 'newFinishDate' is truthy, add it to the 'updateObject' with the key 'new_finish_date'.
-    updateObject = { ...updateObject, new_finish_date: newFinishDate }
-  }
-
-  // Check if 'subsequentPayments' exists and is truthy.
-  if (subsequentPayments !== '') {
-    // If 'subsequentPayments' is truthy, add it to the 'updateObject' with the key 'latest_client_payment'.
-    updateObject = {
-      ...updateObject,
-      latest_client_payment: subsequentPayments,
-    }
-  }
-
-  // The 'updateObject' will contain properties based on the conditions evaluated above.
-
-  // Perform the update operation
-  if (id) {
-    const { error } = await supabase
-      .from('projects')
-      .update(updateObject)
-      .eq('id', id)
-      .select()
-
-    // If there's an error, return it
-    if (error) {
-      return error
-    } else {
-      return true
-    }
-  } else {
-    console.error('Wrong ID')
-  }
-}
-
-export const getProjectsPlus = async (projectId) => {
-  let { data: projectsPlus, error } = await supabase
-    .from('projects_plus')
-    .select('*')
-    // Filters
-    .eq('project_id', projectId)
+  const { data, error } = await supabase
+    .from('projects')
+    .update(updates)
+    .eq('id', currentProject.id)
+    .select()
+    .single()
 
   if (error) {
-    console.error(error)
-  } else {
-    return projectsPlus
+    console.error('Error updating project with variation:', error)
+    return { error }
   }
+  return { data }
+}
+
+// Full variation history for a project, newest first - powers both
+// the contractPayments running total on Job Details and the
+// dedicated Progress Updates timeline page.
+export const getProjectsPlus = async (projectId) => {
+  const { data, error } = await supabase
+    .from('projects_plus')
+    .select('*')
+    .eq('project_id', projectId)
+    .order('created_at', { ascending: false })
+
+  if (error) {
+    console.error('Error fetching project updates:', error)
+    return []
+  }
+  return data
 }

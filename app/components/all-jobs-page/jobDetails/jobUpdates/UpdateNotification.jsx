@@ -18,7 +18,7 @@ function UpdateNotification({ projectID }) {
   return (
     <Link
       className={`m-4 flex cursor-pointer items-center gap-3 rounded-sm border border-safety bg-safety/10 p-3 ${animationClass}`}
-      href={`${projectID}/update-sheet`}
+      href={`/all-jobs/${projectID}/update-sheet`}
     >
       <NotificationsActiveSharp className="text-safety" />
       <div>

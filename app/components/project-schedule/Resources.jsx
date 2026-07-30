@@ -3,6 +3,17 @@ import { deleteResource, endRental } from './supabaseTables'
 
 const SECTIONS = ['Materials', 'Tools', 'Others']
 
+// The is_active flag only flips to false when someone clicks "End
+// rental", or once an hour when the billing job syncs it - it doesn't
+// update the instant an end date passes. Deriving the display status
+// from the date too means it's correct immediately, not just after
+// the next hourly run.
+function isCurrentlyActive(is_active, rental_end_date) {
+  if (!is_active) return false
+  if (!rental_end_date) return true
+  return new Date(rental_end_date) >= new Date(new Date().toDateString())
+}
+
 function ResourceTable({ title, resources, onDelete, onEndRental, showRate }) {
   return (
     <div className="mt-4">
@@ -45,62 +56,65 @@ function ResourceTable({ title, resources, onDelete, onEndRental, showRate }) {
                   rental_start_date,
                   rental_end_date,
                   is_active,
-                }) => (
-                  <tr key={id} className="border-b border-line last:border-b-0">
-                    <td className="p-3 font-Plex text-sm capitalize text-concrete">{name}</td>
-                    <td className="p-3 font-Mono text-sm tabular-nums text-concrete">{quantity}</td>
-                    <td className="p-3 font-Plex text-sm text-steel">{unit || '—'}</td>
-                    {showRate && (
-                      <td className="p-3 font-Mono text-sm tabular-nums text-steel">
-                        {addCommasToMoney(rate)}
-                        {rate_period && <span className="text-xs text-steel">/{rate_period.toLowerCase()}</span>}
-                      </td>
-                    )}
-                    {showRate && (
-                      <td className="p-3">
-                        {rate_period ? (
-                          <div>
-                            <span
-                              className={`rounded-sm px-2 py-1 font-Mono text-xs uppercase tracking-widest ${
-                                is_active ? 'bg-chalk/10 text-chalk' : 'bg-line text-steel'
-                              }`}
-                            >
-                              {is_active ? 'Active rental' : 'Ended'}
-                            </span>
-                            <p className="mt-1 font-Plex text-xs text-steel">
-                              from {rental_start_date}
-                              {rental_end_date ? ` to ${rental_end_date}` : ''}
-                            </p>
-                            {is_active && (
-                              <button
-                                onClick={() => onEndRental(id)}
-                                className="mt-1 rounded-sm border border-line px-2 py-1 font-Mono text-xs uppercase tracking-widest text-steel hover:border-safety hover:text-safety"
+                }) => {
+                  const active = isCurrentlyActive(is_active, rental_end_date)
+                  return (
+                    <tr key={id} className="border-b border-line last:border-b-0">
+                      <td className="p-3 font-Plex text-sm capitalize text-concrete">{name}</td>
+                      <td className="p-3 font-Mono text-sm tabular-nums text-concrete">{quantity}</td>
+                      <td className="p-3 font-Plex text-sm text-steel">{unit || '—'}</td>
+                      {showRate && (
+                        <td className="p-3 font-Mono text-sm tabular-nums text-steel">
+                          {addCommasToMoney(rate)}
+                          {rate_period && <span className="text-xs text-steel">/{rate_period.toLowerCase()}</span>}
+                        </td>
+                      )}
+                      {showRate && (
+                        <td className="p-3">
+                          {rate_period ? (
+                            <div>
+                              <span
+                                className={`rounded-sm px-2 py-1 font-Mono text-xs uppercase tracking-widest ${
+                                  active ? 'bg-chalk/10 text-chalk' : 'bg-line text-steel'
+                                }`}
                               >
-                                End rental
-                              </button>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="font-Mono text-xs tabular-nums text-steel">
-                            {addCommasToMoney(cost)}
-                          </span>
-                        )}
+                                {active ? 'Active rental' : 'Ended'}
+                              </span>
+                              <p className="mt-1 font-Plex text-xs text-steel">
+                                from {rental_start_date}
+                                {rental_end_date ? ` to ${rental_end_date}` : ''}
+                              </p>
+                              {active && (
+                                <button
+                                  onClick={() => onEndRental(id)}
+                                  className="mt-1 rounded-sm border border-line px-2 py-1 font-Mono text-xs uppercase tracking-widest text-steel hover:border-safety hover:text-safety"
+                                >
+                                  End rental
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="font-Mono text-xs tabular-nums text-steel">
+                              {addCommasToMoney(cost)}
+                            </span>
+                          )}
+                        </td>
+                      )}
+                      <td className="p-3 font-Plex text-sm text-steel">{added_by_name || '—'}</td>
+                      <td className="p-3 font-Mono text-xs uppercase tracking-widest text-steel">
+                        {created_at ? new Date(created_at).toLocaleString() : '—'}
                       </td>
-                    )}
-                    <td className="p-3 font-Plex text-sm text-steel">{added_by_name || '—'}</td>
-                    <td className="p-3 font-Mono text-xs uppercase tracking-widest text-steel">
-                      {created_at ? new Date(created_at).toLocaleString() : '—'}
-                    </td>
-                    <td className="p-3">
-                      <button
-                        onClick={() => onDelete(id)}
-                        className="rounded-sm border border-line px-2 py-1 font-Mono text-xs uppercase tracking-widest text-steel transition-colors hover:border-red-500 hover:text-red-400"
-                      >
-                        remove
-                      </button>
-                    </td>
-                  </tr>
-                )
+                      <td className="p-3">
+                        <button
+                          onClick={() => onDelete(id)}
+                          className="rounded-sm border border-line px-2 py-1 font-Mono text-xs uppercase tracking-widest text-steel transition-colors hover:border-red-500 hover:text-red-400"
+                        >
+                          remove
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                }
               )
             )}
           </tbody>

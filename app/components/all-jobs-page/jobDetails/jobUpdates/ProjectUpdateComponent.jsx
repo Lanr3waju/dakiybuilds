@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation'
 import { useContext, useEffect, useState } from 'react'
+import Link from 'next/link'
 import { getProjectsPlus } from '../supabaseTables'
 import { DakiyStore } from '@/context/context'
 import addCommasToMoney from '@/app/components/utils/addCommasToNos'
@@ -32,7 +33,14 @@ function ProjectUpdateComponent() {
 
   return (
     <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
-      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+      <Link
+        href={`/all-jobs/${project?.id}`}
+        className="font-Mono text-xs uppercase tracking-widest text-steel underline hover:text-chalk"
+      >
+        ← Back to project
+      </Link>
+
+      <p className="mt-4 font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
         Revision history
       </p>
       <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
@@ -60,7 +68,10 @@ function ProjectUpdateComponent() {
 
       <ul className="mt-6 flex flex-col gap-4">
         {projectUpates?.length === 0 ? (
-          <p className="font-Plex text-sm text-steel">No updates recorded yet.</p>
+          <p className="rounded-sm border border-line bg-panel p-6 text-center font-Plex text-sm text-steel">
+            No variations recorded yet. Use &quot;Record a Variation&quot; on the Project
+            Settings page to log the first one.
+          </p>
         ) : (
           projectUpates?.map(
             ({
