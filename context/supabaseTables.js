@@ -1,9 +1,26 @@
 'use server'
-import getUser from '@/app/components/utils/getUser'
 import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
 import { cookies } from 'next/headers'
 
 const supabase = createServerComponentClient({ cookies })
+
+// Unlike the shared getUser() helper, this never redirects - it just
+// reports whether someone's logged in. Context mounts on every page,
+// including the public homepage, so a helper that redirects to '/'
+// when there's no user caused an infinite loop for logged-out
+// visitors on '/': fetchCurrentProjectId (below) called getUser(),
+// which redirected to '/', which remounted Context, which called
+// fetchCurrentProjectId again, forever. Every other page in the app
+// avoids this because it redirects logged-out visitors away before
+// Context/children ever mount client-side - '/' is the only page
+// that lets an anonymous visitor's browser fully mount, so it was
+// the only place this loop could start.
+const getCurrentUser = async () => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  return user
+}
 
 // Returns every project the current user can see - RLS itself
 // already scopes this correctly: org admins get every project in
@@ -59,7 +76,7 @@ export const insertProjectPlusTable = async (projectData, { id }) => {
 }
 
 export const updateCurrentProject = async (currentProjectId) => {
-  const user = await getUser()
+  const user = await getCurrentUser()
   if (!user) return
 
   const { error } = await supabase
@@ -71,7 +88,7 @@ export const updateCurrentProject = async (currentProjectId) => {
 }
 
 export const fetchCurrentProjectId = async () => {
-  const user = await getUser()
+  const user = await getCurrentUser()
   if (!user) return null
 
   const { data: profile, error } = await supabase
