@@ -16,11 +16,11 @@ function GetStartedSection() {
             Get started
           </p>
           <h2 className="mt-2 font-Shoulders text-3xl font-black uppercase leading-tight text-concrete md:text-4xl">
-            Start your 14-day free trial
+            Get started with dakiyBuilds
           </h2>
           <p className="mt-4 max-w-md font-Plex text-base leading-relaxed text-steel">
-            Card required to start. Create an account, add your first job,
-            and cancel anytime before the trial ends at no charge.
+            Create an account and add your first job to start tracking
+            budgets, crews, schedules, and site logs in one place.
           </p>
         </ScrollRevealComponent>
         <ScrollRevealComponent>

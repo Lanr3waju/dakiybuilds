@@ -68,7 +68,7 @@ const HomePageFooter = () => (
             duration={800}
             className="w-fit cursor-pointer hover:text-chalk"
           >
-            Log in / Start trial
+            Log in
           </ScrollLink>
           <button
             className="w-fit cursor-pointer text-left hover:text-chalk"

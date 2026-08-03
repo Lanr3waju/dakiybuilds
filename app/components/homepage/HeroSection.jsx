@@ -44,7 +44,7 @@ function HeroSection() {
             duration={1000}
             className="flex cursor-pointer items-center gap-2 rounded-sm bg-safety px-7 py-3 font-Mono text-sm uppercase tracking-widest text-ink transition-transform hover:-translate-y-0.5"
           >
-            Start free trial <ArrowForwardRounded fontSize="small" />
+            Get started <ArrowForwardRounded fontSize="small" />
           </Link>
           <Link
             to="get-started"

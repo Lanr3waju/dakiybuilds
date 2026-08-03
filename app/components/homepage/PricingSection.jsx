@@ -108,14 +108,11 @@ function PricingSection() {
                     : 'border border-ink text-ink'
                 }`}
               >
-                {tier.name === 'Enterprise' ? 'Talk to sales' : 'Start free trial'}
+                {tier.name === 'Enterprise' ? 'Talk to sales' : 'Get started'}
               </Link>
             </div>
           ))}
         </div>
-        <p className="mt-6 font-Mono text-xs uppercase tracking-widest text-steel">
-          Card required to start your 14-day trial. Cancel anytime before it ends and you won&apos;t be charged.
-        </p>
       </ScrollRevealComponent>
     </section>
   )
