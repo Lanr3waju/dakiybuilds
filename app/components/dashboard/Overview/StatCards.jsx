@@ -20,6 +20,16 @@ function daysUntil(dateString) {
   return Math.ceil(diff / (1000 * 60 * 60 * 24))
 }
 
+// Short "16 Jul" style formatting keeps the stat card compact; falls
+// back to null (rendered as '—') for missing/invalid dates rather
+// than showing "Invalid Date".
+function formatShortDate(dateString) {
+  if (!dateString) return null
+  const date = new Date(dateString)
+  if (isNaN(date.getTime())) return null
+  return date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
+}
+
 function StatCard({ icon: Icon, label, value, tone = 'default', restricted = false }) {
   const toneClass =
     tone === 'warning'
@@ -27,6 +37,10 @@ function StatCard({ icon: Icon, label, value, tone = 'default', restricted = fal
       : tone === 'positive'
         ? 'text-chalk'
         : 'text-concrete'
+  // Most values here are short (a currency figure, a percentage, a
+  // count); "Project dates" is a longer string, so it gets a smaller
+  // size to avoid wrapping/overflowing the card.
+  const sizeClass = typeof value === 'string' && value.length > 10 ? 'text-base' : 'text-2xl'
 
   return (
     <div className="flex flex-col justify-between rounded-sm border border-line bg-panel p-4">
@@ -43,7 +57,7 @@ function StatCard({ icon: Icon, label, value, tone = 'default', restricted = fal
       {restricted ? (
         <p className="mt-3 font-Plex text-sm text-steel">No access</p>
       ) : (
-        <p className={`mt-3 font-Mono text-2xl font-semibold tabular-nums ${toneClass}`}>
+        <p className={`mt-3 font-Mono ${sizeClass} font-semibold tabular-nums ${toneClass}`}>
           {value}
         </p>
       )}
@@ -71,6 +85,7 @@ function StatCards() {
     (workingProjectSumAndDate?.workingProjectContractSum || 0) - totalExpenditure
   const remainingIsNegative = remaining < 0
   const daysLeft = daysUntil(workingProjectSumAndDate?.workingProjectFinishDate)
+  const projectDates = `${formatShortDate(project?.start_date) || '—'} – ${formatShortDate(workingProjectSumAndDate?.workingProjectFinishDate) || '—'}`
 
   return (
     <section className="grid grid-cols-2 gap-3 md:grid-cols-4">
@@ -101,7 +116,7 @@ function StatCards() {
         tone={daysLeft !== null && daysLeft < 0 ? 'warning' : 'default'}
       />
       <StatCard icon={GroupsSharp} label="Team members" value={stats.teamCount} />
-      <StatCard icon={TrendingUpSharp} label="Progress" value={`${project?.progress || 0}%`} />
+      <StatCard icon={CalendarMonthSharp} label="Project dates" value={projectDates} />
       <StatCard icon={DescriptionSharp} label="Documents" value={stats.documentCount} />
       <StatCard icon={InventorySharp} label="Resources logged" value={stats.resourceCount} />
     </section>
