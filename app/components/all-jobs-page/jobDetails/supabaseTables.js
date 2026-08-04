@@ -1,8 +1,5 @@
 'use server'
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
-
-const supabase = createServerComponentClient({ cookies })
+import { createClient } from '@/app/components/utils/supabase/server'
 
 // Updates the LIVE project row with a variation's new contract sum
 // and/or finish date, so every part of the app reading from `project`
@@ -10,6 +7,7 @@ const supabase = createServerComponentClient({ cookies })
 // just the historical projects_plus log. Returns the updated row so
 // the caller can push it into context via setProject().
 export const updateProjectTable = async (variation, currentProject) => {
+  const supabase = await createClient()
   const { newFinishDate, newContractSum, subsequentPayments } = variation
 
   const updates = {}
@@ -39,6 +37,7 @@ export const updateProjectTable = async (variation, currentProject) => {
 // the contractPayments running total on Job Details and the
 // dedicated Progress Updates timeline page.
 export const getProjectsPlus = async (projectId) => {
+  const supabase = await createClient()
   const { data, error } = await supabase
     .from('projects_plus')
     .select('*')

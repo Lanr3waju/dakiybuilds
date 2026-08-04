@@ -1,11 +1,9 @@
 'use server'
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
+import { createClient } from '@/app/components/utils/supabase/server'
 import getUser from '../utils/getUser'
 
-const supabase = createServerComponentClient({ cookies })
-
 export const projectsTable = async (jobData) => {
+  const supabase = await createClient()
   const user = await getUser()
   // Get user organization id
   let { data: organizations } = await supabase

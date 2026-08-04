@@ -1,10 +1,9 @@
 'use server'
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
+import { createClient } from '@/app/components/utils/supabase/server'
 import getUser from './getUser'
 
 export default async function getUserProfile() {
-  const supabase = createServerComponentClient({ cookies })
+  const supabase = await createClient()
   const user = await getUser()
   let { data: profiles } = await supabase
     .from('profiles')

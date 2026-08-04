@@ -1,8 +1,5 @@
 'use server'
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
-
-const supabase = createServerComponentClient({ cookies })
+import { createClient } from '@/app/components/utils/supabase/server'
 
 // Unlike the shared getUser() helper, this never redirects - it just
 // reports whether someone's logged in. Context mounts on every page,
@@ -16,6 +13,7 @@ const supabase = createServerComponentClient({ cookies })
 // that lets an anonymous visitor's browser fully mount, so it was
 // the only place this loop could start.
 const getCurrentUser = async () => {
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
@@ -27,6 +25,7 @@ const getCurrentUser = async () => {
 // their organization, while team members only get the specific
 // project(s) they've been added to.
 export const getProjects = async () => {
+  const supabase = await createClient()
   const { data: projects, error } = await supabase
     .from('projects')
     .select('*')
@@ -51,6 +50,7 @@ export const getProjects = async () => {
 // "could not find the 'newContractSum' column". Mapping explicitly
 // here instead of relying on the keys to already match.
 export const insertProjectPlusTable = async (projectData, { id }) => {
+  const supabase = await createClient()
   const { newFinishDate, newContractSum, subsequentPayments, description } =
     projectData
 
@@ -76,6 +76,7 @@ export const insertProjectPlusTable = async (projectData, { id }) => {
 }
 
 export const updateCurrentProject = async (currentProjectId) => {
+  const supabase = await createClient()
   const user = await getCurrentUser()
   if (!user) return
 
@@ -88,6 +89,7 @@ export const updateCurrentProject = async (currentProjectId) => {
 }
 
 export const fetchCurrentProjectId = async () => {
+  const supabase = await createClient()
   const user = await getCurrentUser()
   if (!user) return null
 

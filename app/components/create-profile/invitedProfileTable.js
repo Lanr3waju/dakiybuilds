@@ -1,7 +1,7 @@
 'use client'
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClient } from '@/app/components/utils/supabase/client'
 
-const supabase = createClientComponentClient()
+const supabase = createClient()
 
 // True if the currently signed-in user arrived via a team invite
 // (set as user_metadata by the invite-team-member edge function).

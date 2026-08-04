@@ -1,5 +1,4 @@
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
+import { createClient } from '@/app/components/utils/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
@@ -9,7 +8,7 @@ export const dynamic = 'force-dynamic'
 // still looked "logged in" here while getUser() elsewhere correctly
 // said otherwise). getUser() always revalidates against Supabase.
 export default async function userSession() {
-  const supabase = createServerComponentClient({ cookies })
+  const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()

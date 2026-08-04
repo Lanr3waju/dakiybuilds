@@ -1,7 +1,7 @@
 'use client'
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClient } from '@/app/components/utils/supabase/client'
 
-const supabase = createClientComponentClient()
+const supabase = createClient()
 const EVIDENCE_BUCKET = 'expenditure-evidence'
 
 export const registerExpenditure = async (

@@ -1,7 +1,7 @@
 'use client'
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClient } from '@/app/components/utils/supabase/client'
 
-const supabase = createClientComponentClient()
+const supabase = createClient()
 
 // Pulls the most recent rows from each project-scoped table and merges
 // them into a single chronological activity timeline. Each row is

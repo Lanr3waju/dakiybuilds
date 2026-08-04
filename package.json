@@ -19,7 +19,7 @@
     "@formspree/react": "^2.5.1",
     "@mui/icons-material": "^6.1.1",
     "@mui/material": "^6.1.1",
-    "@supabase/auth-helpers-nextjs": "^0.8.1",
+    "@supabase/ssr": "^0.5.2",
     "@supabase/supabase-js": "^2.38.0",
     "gantt-task-react": "^0.3.9",
     "@vercel/analytics": "^1.2.2",

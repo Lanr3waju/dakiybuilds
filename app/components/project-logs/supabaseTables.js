@@ -1,11 +1,9 @@
 'use server'
-import { createServerComponentClient } from '@supabase/auth-helpers-nextjs'
-import { cookies } from 'next/headers'
+import { createClient } from '@/app/components/utils/supabase/server'
 import getUser from '../utils/getUser'
 
-const supabase = createServerComponentClient({ cookies })
-
 export const getLogs = async (projectId) => {
+  const supabase = await createClient()
   let { data: logs, error } = await supabase
     .from('logs')
     .select('*')
@@ -22,6 +20,7 @@ export const getLogs = async (projectId) => {
 }
 
 export const logsTable = async (log, projectId) => {
+  const supabase = await createClient()
   const user = await getUser()
   const { logBody, logTitle } = log
   // insert logs into logs table on DB - created_at is left to the
@@ -45,6 +44,7 @@ export const logsTable = async (log, projectId) => {
 }
 
 const getLoggerId = async (currentLogId) => {
+  const supabase = await createClient()
   // Get user_id for the user that created the current log
   let { data: logs } = await supabase
     .from('logs')
@@ -56,6 +56,7 @@ const getLoggerId = async (currentLogId) => {
 }
 
 export const getLoggerName = async (currentLogId) => {
+  const supabase = await createClient()
   const loggerId = await getLoggerId(currentLogId)
 
   // Get the full name of the user that created the log
@@ -68,6 +69,7 @@ export const getLoggerName = async (currentLogId) => {
 }
 
 export const updateLog = async (currentLogID, updatedLog) => {
+  const supabase = await createClient()
   const loggerId = await getLoggerId(currentLogID)
   const { error } = await supabase
     .from('logs')

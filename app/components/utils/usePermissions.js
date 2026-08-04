@@ -1,10 +1,10 @@
 'use client'
 import { useContext, useEffect, useState } from 'react'
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClient } from '@/app/components/utils/supabase/client'
 import { DakiyStore } from '@/context/context'
 import { ALL_PERMISSION_KEYS } from './permissions'
 
-const supabase = createClientComponentClient()
+const supabase = createClient()
 
 const allTrue = Object.fromEntries(ALL_PERMISSION_KEYS.map((k) => [k, true]))
 const allFalse = Object.fromEntries(ALL_PERMISSION_KEYS.map((k) => [k, false]))

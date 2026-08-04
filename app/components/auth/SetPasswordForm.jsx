@@ -1,19 +1,18 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
+import { createClient } from '@/app/components/utils/supabase/client'
 import Logo from '../utils/Logo'
 
-const supabase = createClientComponentClient()
+const supabase = createClient()
 
 // Parses Supabase's #access_token=...&refresh_token=...&type=... hash
 // fragment by hand, rather than relying on the client's automatic
-// detectSessionInUrl behavior. @supabase/auth-helpers-nextjs is built
-// around the server-side PKCE (?code=) flow, and its browser client
-// may not auto-parse implicit/hash tokens the way plain
-// @supabase/supabase-js does - so depending on that being enabled
-// silently failed here. Parsing and calling setSession() ourselves
-// works regardless of that default.
+// detectSessionInUrl behavior, which is built around the server-side
+// PKCE (?code=) flow and may not auto-parse implicit/hash tokens the
+// way plain @supabase/supabase-js does - so depending on that being
+// enabled silently failed here. Parsing and calling setSession()
+// ourselves works regardless of that default.
 function parseHashTokens() {
   if (typeof window === 'undefined' || !window.location.hash) return null
 
