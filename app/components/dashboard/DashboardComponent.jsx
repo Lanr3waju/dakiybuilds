@@ -1,7 +1,6 @@
 'use client'
 import LoadingScreen from '../utils/LoadingScreen'
 import Link from 'next/link'
-import { getProjects } from '@/context/supabaseTables.js'
 import Greeting from './greeting/Greeting.jsx'
 import Weather from './getCurrentWeather/Weather.jsx'
 import GetDate from './greeting/GetDate.jsx'
@@ -14,6 +13,7 @@ import BudgetExpenditureChart from '../project-finance/BudgetExpenditureChart.js
 import SpendOverTimeChart from './Overview/SpendOverTimeChart.jsx'
 import BudgetAllocationChart from './Overview/BudgetAllocationChart.jsx'
 import { useContext, useEffect } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { DakiyStore } from '@/context/context.js'
 import { usePathname } from 'next/navigation.js'
 import addCommasToMoney from '../utils/addCommasToNos.js'
@@ -24,7 +24,6 @@ import { useToast } from '../utils/Toast.jsx'
 export default function DashboardComponent() {
   const {
     project,
-    setProjects,
     loading,
     workingProjectSumAndDate,
     totalExpenditure,
@@ -33,14 +32,18 @@ export default function DashboardComponent() {
   const pathname = usePathname()
   const currency = project?.currency || 'USD'
   const { showToast } = useToast()
+  const queryClient = useQueryClient()
 
+  // Refreshes the shared ['projects'] cache (the same one Context
+  // itself reads from) whenever this page is landed on, so a project
+  // added elsewhere shows up here without a full reload. Previously
+  // this ran its own separate, uncached getProjects() call on every
+  // visit; invalidating the shared query instead means Context's own
+  // subscription refetches once and both places see the same result,
+  // rather than two independent requests racing each other.
   useEffect(() => {
-    const fetchProjects = async () => {
-      const projects = await getProjects()
-      if (projects) setProjects(projects)
-    }
-    fetchProjects()
-  }, [pathname, setProjects])
+    queryClient.invalidateQueries({ queryKey: ['projects'] })
+  }, [pathname, queryClient])
 
   const timelineUrgency = getTimelineUrgency(
     project?.start_date,

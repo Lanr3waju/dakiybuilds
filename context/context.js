@@ -1,18 +1,32 @@
-'use client';
+'use client'
 
-import { createContext, useEffect, useState } from 'react'
+import { createContext, useEffect, useRef, useState } from 'react'
+import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
 import { fetchCurrentProjectId, getProjects } from './supabaseTables'
 import { getBudgetsByProjectId, getExpendituresByProjectId } from '@/app/components/project-finance/supabaseTables'
-import { getLogs } from '@/app/components/project-logs/supabaseTables';
+import { getLogs } from '@/app/components/project-logs/supabaseTables'
 
 // Create a context for managing and sharing state across components
 export const DakiyStore = createContext();
 
-function Context({ children }) {
+// 30 seconds keeps repeated visits to the same project snappy
+// (switching back to a project you were just on doesn't re-fetch)
+// without data going stale for long. Individual queries below
+// override this where a different lifetime makes more sense.
+function makeQueryClient() {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 30 * 1000,
+      },
+    },
+  })
+}
+
+function ContextInner({ children }) {
   const [project, setProject] = useState({}) // Current selected project
   const [projects, setProjects] = useState([]) // List of all projects
   const [currentProjectId, setCurrentProjectId] = useState('') // Current selected project ID
-  const [loading, setLoading] = useState(true) // Loading state
   const [expenditures, setExpenditures] = useState([]) // List of expenditures for the selected project
   const [totalBudget, setTotalBudget] = useState(0) // Total budget for the selected project
   const [totalExpenditure, setTotalExpenditure] = useState(0) // Total expenditure for the selected project
@@ -43,6 +57,98 @@ function Context({ children }) {
     workingProjectContractSum: '',
   });
 
+  // --- Data fetching, via React Query -------------------------------
+  //
+  // Every consumer of this context still reads plain state
+  // (`project`, `projects`, `budgets`, `expenditures`, `logs`,
+  // `loading`) and still calls the same setters they always have for
+  // optimistic updates after their own mutations (BudgetForm calling
+  // setBudgets, AddLogs calling setLogs, etc.) - none of that changed
+  // deliberately, since ~30 files across the app rely on that exact
+  // shape. What changed is *how* the underlying data gets fetched:
+  // each of the four queries below is cached and deduped by React
+  // Query instead of being an uncoordinated fetch-in-useEffect. Two
+  // concrete wins that fall out of that: switching back to a project
+  // you were already on reuses the cache instead of re-fetching, and
+  // DashboardComponent's own projects fetch (see that file) now
+  // shares this same ['projects'] cache entry instead of doing a
+  // second, completely separate request every time you land on the
+  // dashboard.
+  const projectsQuery = useQuery({
+    queryKey: ['projects'],
+    queryFn: getProjects,
+  })
+
+  // A one-time bootstrap value (the user's last-active project),
+  // not something that changes server-side mid-session - staleTime:
+  // Infinity means this is fetched once per page load and never
+  // refetched, matching the original code's "run once on mount"
+  // behavior.
+  const currentProjectIdQuery = useQuery({
+    queryKey: ['currentProjectId'],
+    queryFn: fetchCurrentProjectId,
+    staleTime: Infinity,
+  })
+
+  const expendituresQuery = useQuery({
+    queryKey: ['expenditures', currentProjectId],
+    queryFn: () => getExpendituresByProjectId(currentProjectId),
+    enabled: Boolean(currentProjectId?.trim()),
+  })
+
+  const budgetsQuery = useQuery({
+    queryKey: ['budgets', currentProjectId],
+    queryFn: () => getBudgetsByProjectId(currentProjectId),
+    enabled: Boolean(currentProjectId?.trim()),
+  })
+
+  const logsQuery = useQuery({
+    queryKey: ['logs', currentProjectId],
+    queryFn: () => getLogs(currentProjectId),
+    enabled: Boolean(currentProjectId),
+  })
+
+  const loading = projectsQuery.isLoading || currentProjectIdQuery.isLoading
+
+  // Keep the `projects` list in sync with the cache whenever it
+  // changes - covers both the first load and any later refetch
+  // (e.g. DashboardComponent invalidating this query on navigation).
+  useEffect(() => {
+    if (Array.isArray(projectsQuery.data)) {
+      setProjects(projectsQuery.data)
+    } else if (projectsQuery.data !== undefined) {
+      console.warn('Fetched projects is not an array or is undefined');
+    }
+  }, [projectsQuery.data]);
+
+  // Pick the initial selected project exactly once per page load,
+  // the same as the original mount-only effect - deliberately guarded
+  // so a later ['projects'] refetch (e.g. after adding a new job)
+  // can't clobber a project the person has since switched to via
+  // LoadJobModal/JobDetailsComponent.
+  const hasSelectedInitialProject = useRef(false)
+  useEffect(() => {
+    if (hasSelectedInitialProject.current) return
+    if (!Array.isArray(projectsQuery.data)) return
+    if (currentProjectIdQuery.isLoading) return
+
+    const fetchedProjects = projectsQuery.data
+    const matchedProject = fetchedProjects.find(({ id }) => id === currentProjectIdQuery.data)
+
+    if (matchedProject) {
+      setProject(matchedProject)
+      setCurrentProjectId(matchedProject.id)
+      hasSelectedInitialProject.current = true
+    } else if (fetchedProjects.length > 0) {
+      // No remembered project (or it's no longer accessible) -
+      // rather than showing an empty "select a project" screen,
+      // just load the first one they have access to.
+      setProject(fetchedProjects[0])
+      setCurrentProjectId(fetchedProjects[0].id)
+      hasSelectedInitialProject.current = true
+    }
+  }, [projectsQuery.data, currentProjectIdQuery.data, currentProjectIdQuery.isLoading]);
+
   // Update local expenditures based on fetched expenditures
   useEffect(() => {
     const tempExpenditures = {
@@ -63,46 +169,6 @@ function Context({ children }) {
     setLocalExpenditures(tempExpenditures);
   }, [expenditures]);
 
-  // Fetch all projects and set the current project when the app loads
-  useEffect(() => {
-    const loadProjects = async () => {
-      setLoading(true);
-      try {
-        const fetchedProjects = await getProjects();
-
-        // Check if fetchedProjects is an array and not undefined
-        if (Array.isArray(fetchedProjects)) {
-          setProjects(fetchedProjects);
-
-          // Fetch this user's last-active project (if any) and use it
-          // if it's still a project they have access to.
-          const fetchedCurrentProjectId = await fetchCurrentProjectId()
-          const matchedProject = fetchedProjects.find(({ id }) => id === fetchedCurrentProjectId)
-
-          if (matchedProject) {
-            setProject(matchedProject)
-            setCurrentProjectId(matchedProject.id)
-          } else if (fetchedProjects.length > 0) {
-            // No remembered project (or it's no longer accessible) -
-            // rather than showing an empty "select a project" screen,
-            // just load the first one they have access to.
-            setProject(fetchedProjects[0])
-            setCurrentProjectId(fetchedProjects[0].id)
-          }
-        } else {
-          console.warn('Fetched projects is not an array or is undefined');
-        }
-      } catch (error) {
-        console.error('Error loading projects:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadProjects();
-  }, []);
-
-
   // Update project sum and date when the current project changes
   useEffect(() => {
     const currentProject = Array.isArray(projects) ? projects.find(({ id }) => id === currentProjectId) : null;
@@ -119,56 +185,39 @@ function Context({ children }) {
     }
   }, [currentProjectId, projects]);
 
-  // Fetch and sort expenditures when the current project changes
+  // Sort and total expenditures whenever the query returns new data
+  // for the current project.
   useEffect(() => {
-    const fetchExpenditures = async () => {
-      if (currentProjectId && currentProjectId.trim() !== '') {
-        try {
-          const data = await getExpendituresByProjectId(currentProjectId);
-          const sortedData = data.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
-          setExpenditures(sortedData);
+    if (!expendituresQuery.data) return
+    const sortedData = [...expendituresQuery.data].sort(
+      (a, b) => new Date(b.created_at) - new Date(a.created_at)
+    );
+    setExpenditures(sortedData);
 
-          const totalExpenditure = sortedData.reduce(
-            (total, { amount }) => total + parseFloat(amount || 0),
-            0
-          );
-          setTotalExpenditure(totalExpenditure);
-        } catch (error) {
-          console.error('Error fetching expenditures:', error);
-        }
-      }
-    };
-    fetchExpenditures();
-  }, [currentProjectId]);
+    const total = sortedData.reduce(
+      (sum, { amount }) => sum + parseFloat(amount || 0),
+      0
+    );
+    setTotalExpenditure(total);
+  }, [expendituresQuery.data]);
 
-  // Fetch budgets when the current project changes
+  // Sync budgets with the query - resets to {} both when there's no
+  // valid project ID (query disabled) and when the project genuinely
+  // has no budget row yet, matching the original behavior.
   useEffect(() => {
-    const fetchBudgets = async () => {
-      if (currentProjectId && currentProjectId.trim() !== '') {
-        try {
-          const data = await getBudgetsByProjectId(currentProjectId);
-
-          // Check if the data is valid
-          if (data && Array.isArray(data) && data.length > 0) {
-            setBudgets(data[0]);
-          } else {
-            // Handle the case where data is an empty array or invalid
-            setBudgets({})
-          }
-        } catch (error) {
-          console.error('Error fetching budgets:', error);
-        }
-      } else {
-        // Reset budgets when there is no valid project ID
-        setBudgets({})
-      }
-    };
-
-    fetchBudgets();
-  }, [currentProjectId]);
+    if (!currentProjectId?.trim()) {
+      setBudgets({})
+      return
+    }
+    if (Array.isArray(budgetsQuery.data) && budgetsQuery.data.length > 0) {
+      setBudgets(budgetsQuery.data[0]);
+    } else if (budgetsQuery.data !== undefined) {
+      setBudgets({})
+    }
+  }, [currentProjectId, budgetsQuery.data]);
 
   // Recompute totalBudget any time `budgets` changes, regardless of
-  // whether that change came from the initial fetch above or from an
+  // whether that change came from the query above or from an
   // optimistic update elsewhere (e.g. BudgetForm calling setBudgets
   // directly after a save). Previously this only ran inside the fetch
   // effect, so a save wouldn't be reflected anywhere in the app until
@@ -184,21 +233,12 @@ function Context({ children }) {
     setTotalBudget(total);
   }, [budgets]);
 
-
-  // Fetch logs when the current project changes
+  // Sync logs with the query
   useEffect(() => {
-    const fetchLogs = async () => {
-      if (currentProjectId) {
-        try {
-          const logs = await getLogs(currentProjectId);
-          setLogs(logs);
-        } catch (error) {
-          console.error('Error fetching logs:', error);
-        }
-      }
-    };
-    fetchLogs();
-  }, [currentProjectId]);
+    if (logsQuery.data) {
+      setLogs(logsQuery.data);
+    }
+  }, [logsQuery.data]);
 
   return (
     <DakiyStore.Provider
@@ -228,6 +268,16 @@ function Context({ children }) {
     >
       {children}
     </DakiyStore.Provider>
+  )
+}
+
+function Context({ children }) {
+  const [queryClient] = useState(makeQueryClient)
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ContextInner>{children}</ContextInner>
+    </QueryClientProvider>
   )
 }
 
