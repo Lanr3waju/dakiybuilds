@@ -1,0 +1,107 @@
+'use client'
+import { useEffect, useRef, useState } from 'react'
+import { getChatHistory, sendChatMessage } from '../ai/actions'
+import { useToast } from '../utils/Toast'
+
+function ChatTab({ projectId }) {
+  const [messages, setMessages] = useState([])
+  const [input, setInput] = useState('')
+  const [sending, setSending] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const { showToast } = useToast()
+  const bottomRef = useRef(null)
+
+  useEffect(() => {
+    const load = async () => {
+      setMessages(await getChatHistory(projectId))
+      setLoading(false)
+    }
+    load()
+  }, [projectId])
+
+  useEffect(() => {
+    bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
+  }, [messages])
+
+  const handleSend = async (e) => {
+    e.preventDefault()
+    const question = input.trim()
+    if (!question || sending) return
+
+    setInput('')
+    setSending(true)
+    // Optimistic: show the question immediately, the answer replaces
+    // the "thinking" placeholder once it comes back.
+    setMessages((prev) => [...prev, { role: 'user', content: question, id: `pending-${Date.now()}` }])
+
+    const { data, error } = await sendChatMessage(projectId, question)
+    setSending(false)
+
+    if (error) {
+      showToast(error.message, 'error')
+      setMessages((prev) => prev.filter((m) => !m.id?.startsWith('pending-')))
+      return
+    }
+
+    setMessages((prev) => [
+      ...prev.filter((m) => !m.id?.startsWith('pending-')),
+      { role: 'user', content: question },
+      { role: 'assistant', content: data },
+    ])
+  }
+
+  if (loading) {
+    return <p className="font-Plex text-sm text-steel">Loading chat…</p>
+  }
+
+  return (
+    <div className="flex h-[60vh] flex-col">
+      <div className="flex-1 overflow-y-auto rounded-sm border border-line bg-ink p-4">
+        {messages.length === 0 && (
+          <p className="font-Plex text-sm text-steel">
+            Ask about the schedule, logs, milestones, budget, or anything else about this
+            project.
+          </p>
+        )}
+        <div className="flex flex-col gap-3">
+          {messages.map((m, i) => (
+            <div
+              key={m.id || i}
+              className={`max-w-[85%] rounded-sm px-3 py-2 font-Plex text-sm ${
+                m.role === 'user'
+                  ? 'ml-auto bg-safety/10 text-concrete'
+                  : 'bg-panel text-concrete'
+              }`}
+            >
+              {m.content}
+            </div>
+          ))}
+          {sending && (
+            <div className="max-w-[85%] rounded-sm bg-panel px-3 py-2 font-Plex text-sm text-steel">
+              Thinking…
+            </div>
+          )}
+        </div>
+        <div ref={bottomRef} />
+      </div>
+
+      <form onSubmit={handleSend} className="mt-3 flex gap-2">
+        <input
+          className="input input-bordered w-full"
+          placeholder="Ask a question about this project…"
+          value={input}
+          onChange={(e) => setInput(e.target.value)}
+        />
+        <button
+          type="submit"
+          disabled={sending || !input.trim()}
+          className="shrink-0 rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
+        >
+          Send
+        </button>
+      </form>
+    </div>
+  )
+}
+
+export default ChatTab

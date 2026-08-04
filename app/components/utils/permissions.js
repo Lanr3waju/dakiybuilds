@@ -52,6 +52,13 @@ export const PERMISSION_GROUPS = [
     ],
   },
   {
+    key: 'ai',
+    label: 'AI Insights',
+    permissions: [
+      { key: 'ai_view', label: 'View AI summaries, forecasts, and chat' },
+    ],
+  },
+  {
     key: 'team',
     label: 'Team',
     permissions: [
@@ -95,6 +102,7 @@ export const ROLE_PRESETS = {
     docs_add: true,
     logs_view: true,
     logs_add: true,
+    ai_view: true,
   },
   Consultant: {
     ...allFalse,
@@ -103,6 +111,7 @@ export const ROLE_PRESETS = {
     docs_add: true,
     logs_view: true,
     logs_add: true,
+    ai_view: true,
   },
   'Site Staff': {
     ...allFalse,
@@ -113,6 +122,7 @@ export const ROLE_PRESETS = {
     expenditure_add: true,
     logs_view: true,
     logs_add: true,
+    ai_view: true,
   },
   // Read-only across every area that has a view permission. Doesn't
   // get settings_manage (no settings_view equivalent exists - a

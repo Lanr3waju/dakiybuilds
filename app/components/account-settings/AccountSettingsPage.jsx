@@ -23,6 +23,7 @@ function AccountSettingsPage() {
     phone: '',
     founded_year: '',
     number_of_staffs: '',
+    holiday_country: '',
   })
   const [organizationId, setOrganizationId] = useState(null)
   const [profileStatus, setProfileStatus] = useState(null)
@@ -51,6 +52,7 @@ function AccountSettingsPage() {
             phone: account.organization.phone || '',
             founded_year: account.organization.founded_year || '',
             number_of_staffs: account.organization.number_of_staffs || '',
+            holiday_country: account.organization.holiday_country || '',
           })
         }
       }
@@ -221,6 +223,21 @@ function AccountSettingsPage() {
               value={orgForm.number_of_staffs}
               onChange={(e) => setOrgForm({ ...orgForm, number_of_staffs: e.target.value })}
             />
+          </div>
+          <div>
+            <input
+              className="input input-bordered w-full font-Mono uppercase"
+              placeholder="Holiday country code (e.g. NG, US, GB)"
+              maxLength={2}
+              value={orgForm.holiday_country}
+              onChange={(e) =>
+                setOrgForm({ ...orgForm, holiday_country: e.target.value.toUpperCase() })
+              }
+            />
+            <p className="mt-1 font-Plex text-xs text-steel">
+              2-letter country code. Used by the AI forecast to factor public holidays into
+              schedule projections.
+            </p>
           </div>
           {orgStatus && (
             <p

@@ -9,6 +9,7 @@ import ProgressGauge from './Overview/ProgressGauge.jsx'
 import Milestones from './Overview/Milestones.jsx'
 import StatCards from './Overview/StatCards.jsx'
 import ActivityFeed from './Overview/ActivityFeed.jsx'
+import AIInsightsSummary from './Overview/AIInsightsSummary.jsx'
 import BudgetExpenditureChart from '../project-finance/BudgetExpenditureChart.jsx.jsx'
 import SpendOverTimeChart from './Overview/SpendOverTimeChart.jsx'
 import BudgetAllocationChart from './Overview/BudgetAllocationChart.jsx'
@@ -82,6 +83,10 @@ export default function DashboardComponent() {
         />
       )}
       {timelineUrgency && <Alert message={timelineUrgency.message} />}
+
+      <div className="mb-6">
+        <AIInsightsSummary projectId={project?.id} />
+      </div>
 
       {/* Greeting row */}
       <section className="mb-6 flex flex-wrap items-center justify-between gap-4">

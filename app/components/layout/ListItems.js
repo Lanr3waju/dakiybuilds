@@ -8,6 +8,7 @@ import { useIsOrgAdmin } from '../utils/usePermissions'
 import {
   AccountCircle,
   AddCircleOutline,
+  AutoAwesome,
   BusinessCenterRounded,
   CalendarMonth,
   Dashboard,
@@ -20,6 +21,7 @@ import {
 
 const navItems = [
   { href: '/dakiyboard', label: 'DakiyBoard', icon: Dashboard },
+  { href: '/ai-insights', label: 'AI Insights', icon: AutoAwesome },
   { href: '/project-documents', label: 'Documents', icon: Folder },
   { href: '/project-schedule', label: 'Schedule', icon: CalendarMonth },
   { href: '/project-team', label: 'Team', icon: People },
