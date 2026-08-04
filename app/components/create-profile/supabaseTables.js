@@ -1,8 +1,18 @@
 'use server'
 import { createClient } from '@/app/components/utils/supabase/server'
 import getUser from '../utils/getUser'
+import { organizationSchema, profileSchema } from '../utils/validation/schemas'
+import { firstValidationError } from '../utils/validation/validate'
 
 export const organizationTable = async (name, email, tel, staffs) => {
+  const validationError = firstValidationError(organizationSchema, {
+    name,
+    email,
+    tel,
+    staffs,
+  })
+  if (validationError) return { message: validationError }
+
   const supabase = await createClient()
   const user = await getUser()
 
@@ -23,6 +33,14 @@ export const organizationTable = async (name, email, tel, staffs) => {
 }
 
 export const profileTable = async (firstName, lastName, profession, tel) => {
+  const validationError = firstValidationError(profileSchema, {
+    firstName,
+    lastName,
+    profession,
+    tel,
+  })
+  if (validationError) return { message: validationError }
+
   const supabase = await createClient()
   const user = await getUser()
   const fullName = `${firstName} ${lastName}`

@@ -1,5 +1,7 @@
 'use server'
 import { createClient } from '@/app/components/utils/supabase/server'
+import { variationSchema } from '@/app/components/utils/validation/schemas'
+import { firstValidationError } from '@/app/components/utils/validation/validate'
 
 // Updates the LIVE project row with a variation's new contract sum
 // and/or finish date, so every part of the app reading from `project`
@@ -7,6 +9,24 @@ import { createClient } from '@/app/components/utils/supabase/server'
 // just the historical projects_plus log. Returns the updated row so
 // the caller can push it into context via setProject().
 export const updateProjectTable = async (variation, currentProject) => {
+  const validationError = firstValidationError(variationSchema, variation)
+  if (validationError) return { error: { message: validationError } }
+
+  // The shared schema can't see currentProject, so this business
+  // rule - a new finish date can't be earlier than the project's
+  // own start date - is checked here, same as validateForm() does
+  // client-side.
+  if (
+    variation.newFinishDate &&
+    variation.newFinishDate < currentProject.start_date
+  ) {
+    return {
+      error: {
+        message: 'The new finish date cannot be before the project start date.',
+      },
+    }
+  }
+
   const supabase = await createClient()
   const { newFinishDate, newContractSum, subsequentPayments } = variation
 

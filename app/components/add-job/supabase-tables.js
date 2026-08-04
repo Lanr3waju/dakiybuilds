@@ -1,8 +1,13 @@
 'use server'
 import { createClient } from '@/app/components/utils/supabase/server'
 import getUser from '../utils/getUser'
+import { jobDataSchema } from '../utils/validation/schemas'
+import { firstValidationError } from '../utils/validation/validate'
 
 export const projectsTable = async (jobData) => {
+  const validationError = firstValidationError(jobDataSchema, jobData)
+  if (validationError) return { error: { message: validationError } }
+
   const supabase = await createClient()
   const user = await getUser()
   // Get user organization id

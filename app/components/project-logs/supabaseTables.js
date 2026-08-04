@@ -1,6 +1,8 @@
 'use server'
 import { createClient } from '@/app/components/utils/supabase/server'
 import getUser from '../utils/getUser'
+import { logSchema, updateLogSchema } from '../utils/validation/schemas'
+import { firstValidationError } from '../utils/validation/validate'
 
 export const getLogs = async (projectId) => {
   const supabase = await createClient()
@@ -20,9 +22,12 @@ export const getLogs = async (projectId) => {
 }
 
 export const logsTable = async (log, projectId) => {
+  const { logBody, logTitle } = log
+  const validationError = firstValidationError(logSchema, { logBody, logTitle })
+  if (validationError) return { message: validationError }
+
   const supabase = await createClient()
   const user = await getUser()
-  const { logBody, logTitle } = log
   // insert logs into logs table on DB - created_at is left to the
   // database's own default (now()), which stores a full timestamp
   // with timezone. Previously this was overridden with
@@ -69,6 +74,12 @@ export const getLoggerName = async (currentLogId) => {
 }
 
 export const updateLog = async (currentLogID, updatedLog) => {
+  const validationError = firstValidationError(updateLogSchema, {
+    currentLogID,
+    updatedLog,
+  })
+  if (validationError) return validationError
+
   const supabase = await createClient()
   const loggerId = await getLoggerId(currentLogID)
   const { error } = await supabase
