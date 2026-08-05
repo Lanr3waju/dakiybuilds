@@ -36,7 +36,7 @@ function ChatTab({ projectId }) {
 
     let data, error
     try {
-      ;({ data, error } = await sendChatMessage(projectId, question))
+      ({ data, error } = await sendChatMessage(projectId, question))
     } catch (err) {
       // Same reasoning as ForecastTab's handleGenerate - a rejected
       // Server Action call (network drop, gateway timeout) used to
