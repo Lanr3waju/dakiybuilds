@@ -107,7 +107,7 @@ function ForecastTab({ projectId }) {
     setLoading(true)
     let data, error
     try {
-      ;({ data, error } = await generateForecast(projectId, horizon))
+      ({ data, error } = await generateForecast(projectId, horizon))
     } catch (err) {
       // A Server Action call can reject outright (network drop,
       // platform-level timeout/gateway error) rather than resolving
