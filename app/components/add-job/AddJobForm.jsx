@@ -69,6 +69,15 @@ const AddJobForm = () => {
   const [picture, setPicture] = useState(false)
 
   useEffect(() => {
+    // Guards against the crash this used to have: with an empty
+    // dependency array, this only ever ran once, right after the
+    // FIRST commit - and since orgAdminLoading starts true, that
+    // first commit renders <LoadingScreen /> instead of the form
+    // below, so containerRef was never attached to anything yet.
+    // Depending on [orgAdminLoading, isOrgAdmin] instead means this
+    // re-runs once the real form actually mounts.
+    if (!containerRef.current) return
+
     const handleWheel = (e) => {
       e.preventDefault() // Prevent the default scrolling behavior
     }
@@ -85,7 +94,7 @@ const AddJobForm = () => {
         input.removeEventListener('wheel', handleWheel)
       })
     }
-  }, [])
+  }, [orgAdminLoading, isOrgAdmin])
 
   const handleInputChange = (event) => {
     const { name, value } = event.target

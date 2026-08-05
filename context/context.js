@@ -76,7 +76,18 @@ function ContextInner({ children }) {
   // dashboard.
   const projectsQuery = useQuery({
     queryKey: ['projects'],
-    queryFn: getProjects,
+    // Wrapped in an arrow function - NOT `queryFn: getProjects`. React
+    // Query calls queryFn(context), passing an internal object (with
+    // a non-serializable AbortSignal among other things) as the first
+    // argument. getProjects is a Next.js Server Action, so that
+    // argument has to cross the server boundary and gets serialized -
+    // which throws, since AbortSignal can't be serialized. React
+    // Query swallows that into a silent error state rather than
+    // crashing, so `projects` just never populated: no visible error,
+    // the query simply never succeeded. Wrapping in `() => getProjects()`
+    // means React Query's context argument is discarded by the arrow
+    // function instead of being forwarded into the Server Action call.
+    queryFn: () => getProjects(),
   })
 
   // A one-time bootstrap value (the user's last-active project),
@@ -86,7 +97,7 @@ function ContextInner({ children }) {
   // behavior.
   const currentProjectIdQuery = useQuery({
     queryKey: ['currentProjectId'],
-    queryFn: fetchCurrentProjectId,
+    queryFn: () => fetchCurrentProjectId(), // see projectsQuery above for why this can't be a bare reference
     staleTime: Infinity,
   })
 
