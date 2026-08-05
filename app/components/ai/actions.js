@@ -11,20 +11,6 @@ import {
   forecastResponseSchema,
 } from './buildPrompts'
 
-// generateForecast and sendChatMessage each do several sequential
-// steps - gathering project data, an external holiday/weather
-// lookup, then a Gemini call, then a DB write - which can add up to
-// more than Vercel's DEFAULT serverless function duration (10s on
-// Hobby without Fluid Compute enabled). Without this override, that
-// combination was hitting the platform timeout (504) before Gemini
-// even finished responding, which is what caused "Generating..."
-// to hang forever and the chat/forecast crash. This raises the cap
-// for every Server Action in this file; if you're on Vercel Hobby
-// without Fluid Compute, the real ceiling may still be lower than 60s
-// - either enable Fluid Compute in your Vercel project settings, or
-// upgrade to Pro (up to 300s) if timeouts persist.
-export const maxDuration = 60
-
 const HORIZON_DAYS = { day: 1, week: 7, month: 30, year: 365 }
 const VALID_HORIZONS = ['day', 'week', 'month', 'year', 'project']
 
