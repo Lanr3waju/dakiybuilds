@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import { generateSummaryForProject } from '@/app/components/ai/actions'
 
 export const dynamic = 'force-dynamic'
-export const maxDuration = 300 // Vercel Cron routes get a longer default timeout than user-facing requests; generating a summary per project can take a while once there are many projects.
+export const maxDuration = 60 // Vercel Cron routes get a longer default timeout than user-facing requests; generating a summary per project can take a while once there are many projects.
 
 export async function GET(request) {
   // Vercel sends this header automatically when a route is invoked by
