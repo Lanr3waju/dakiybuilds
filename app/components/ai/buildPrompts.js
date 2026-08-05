@@ -1,4 +1,10 @@
-'use server'
+// Not a Server Action boundary itself - just a plain helper module
+// imported only by actions.js (which already has 'use server'). It
+// deliberately does NOT have 'use server' here: this file exports
+// forecastResponseSchema, a plain object, and Next.js requires every
+// export of a 'use server' file to be an async function - mixing the
+// two fails the build ("A 'use server' file can only export async
+// functions, found object").
 
 const HORIZON_LABELS = {
   day: 'the next day',
