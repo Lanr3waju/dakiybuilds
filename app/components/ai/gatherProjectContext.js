@@ -14,17 +14,23 @@ export default async function gatherProjectContext(projectId, supabaseOverride =
   const supabase = supabaseOverride || (await createClient())
 
   const [
-    { data: project },
+    { data: project, error: projectError },
     { data: budgetRows },
     { data: expenditures },
     { data: logs },
     { data: tasks },
   ] = await Promise.all([
-    supabase
-      .from('projects')
-      .select('*, organizations(holiday_country)')
-      .eq('id', projectId)
-      .maybeSingle(),
+    // Deliberately NOT embedding organizations(holiday_country) here.
+    // Your `organizations` table's only RLS policy is org-admin-only
+    // (org_admins_all) - a regular team member has no SELECT access
+    // to it at all, even their own org's row. An embedded join into
+    // an RLS-blocked table risks the whole projects row coming back
+    // null depending on PostgREST/join behavior, which would show up
+    // exactly as "Project not found" even though the project itself
+    // was perfectly readable. Fetching it separately below means a
+    // holiday-country lookup failure can only ever null out that one
+    // field, never the whole project.
+    supabase.from('projects').select('*').eq('id', projectId).maybeSingle(),
     supabase.from('budgets').select('*').eq('project_id', projectId),
     supabase
       .from('expenditures')
@@ -43,7 +49,23 @@ export default async function gatherProjectContext(projectId, supabaseOverride =
       .order('gantt_id', { ascending: true }),
   ])
 
+  if (projectError) {
+    console.error('gatherProjectContext: failed to load project', projectError)
+  }
   if (!project) return null
+
+  // Best-effort - if this fails (RLS denial for a non-admin, missing
+  // organization_id, network hiccup) the forecast/summary/chat still
+  // generates, just without holiday-awareness for that run.
+  let holidayCountry = null
+  if (project.organization_id) {
+    const { data: org } = await supabase
+      .from('organizations')
+      .select('holiday_country')
+      .eq('id', project.organization_id)
+      .maybeSingle()
+    holidayCountry = org?.holiday_country || null
+  }
 
   const budget = budgetRows?.[0] || null
   const totalBudget = budget
@@ -76,7 +98,7 @@ export default async function gatherProjectContext(projectId, supabaseOverride =
       contractSum: project.new_contract_sum || project.contract_sum,
       progressPercent: project.progress || 0,
     },
-    holidayCountry: project.organizations?.holiday_country || null,
+    holidayCountry,
     budget: {
       total: totalBudget,
       byCategory: budget

@@ -30,7 +30,7 @@ export async function generateForecast(projectId, horizon) {
   }
 
   const context = await gatherProjectContext(projectId)
-  if (!context) return { error: { message: 'Project not found.' } }
+  if (!context) return { error: { message: 'Could not load this project - either it no longer exists, or you no longer have access to it.' } }
 
   const today = new Date().toISOString().slice(0, 10)
   const endDate =
@@ -168,7 +168,7 @@ export async function sendChatMessage(projectId, message) {
   if (!user) return { error: { message: 'You must be signed in.' } }
 
   const context = await gatherProjectContext(projectId)
-  if (!context) return { error: { message: 'Project not found.' } }
+  if (!context) return { error: { message: 'Could not load this project - either it no longer exists, or you no longer have access to it.' } }
 
   const history = await getChatHistory(projectId)
   const systemInstruction = await buildChatSystemPrompt(context)
