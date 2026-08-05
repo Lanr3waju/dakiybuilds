@@ -27,7 +27,7 @@ function formatShortDate(dateString) {
   if (!dateString) return null
   const date = new Date(dateString)
   if (isNaN(date.getTime())) return null
-  return date.toLocaleDateString('en-US', { day: 'numeric', month: 'short' })
+  return date.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 function StatCard({ icon: Icon, label, value, tone = 'default', restricted = false }) {

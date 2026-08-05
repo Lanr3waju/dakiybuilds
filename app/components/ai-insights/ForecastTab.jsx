@@ -105,7 +105,20 @@ function ForecastTab({ projectId }) {
 
   const handleGenerate = async () => {
     setLoading(true)
-    const { data, error } = await generateForecast(projectId, horizon)
+    let data, error
+    try {
+      ;({ data, error } = await generateForecast(projectId, horizon))
+    } catch (err) {
+      // A Server Action call can reject outright (network drop,
+      // platform-level timeout/gateway error) rather than resolving
+      // with the {data, error} shape it normally returns - without
+      // this catch, that used to throw an uncaught "Cannot
+      // destructure property 'data' of undefined" and leave the
+      // button stuck on "Generating..." forever.
+      setLoading(false)
+      showToast('Something went wrong generating the forecast. Please try again.', 'error')
+      return
+    }
     setLoading(false)
     if (error) {
       showToast(error.message, 'error')
