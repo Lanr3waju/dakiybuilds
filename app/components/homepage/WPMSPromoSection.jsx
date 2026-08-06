@@ -51,13 +51,10 @@ function WPMSPromoSection() {
         Your site already moved online. Your paperwork hasn&apos;t.
       </h2>
 
-      <ScrollRevealComponent>
-        <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {items.map(({ icon: Icon, title, body }) => (
-            <li
-              key={title}
-              className="rounded-sm border border-ink/10 bg-white/60 p-6 text-left"
-            >
+      <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {items.map(({ icon: Icon, title, body }, i) => (
+          <ScrollRevealComponent key={title} delay={i * 90}>
+            <li className="card-lift h-full rounded-sm border border-ink/10 bg-white/60 p-6 text-left hover:border-safety/50">
               <Icon className="text-safety" fontSize="large" />
               <h3 className="mt-3 font-Plex text-lg font-semibold text-ink">
                 {title}
@@ -66,9 +63,9 @@ function WPMSPromoSection() {
                 {body}
               </p>
             </li>
-          ))}
-        </ul>
-      </ScrollRevealComponent>
+          </ScrollRevealComponent>
+        ))}
+      </ul>
     </section>
   )
 }

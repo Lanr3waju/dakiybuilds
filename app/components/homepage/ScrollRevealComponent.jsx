@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 
-const ScrollRevealComponent = ({ children }) => {
+const ScrollRevealComponent = ({ children, delay = 0 }) => {
   const [isVisible, setIsVisible] = useState(false) // State to track visibility of the component
   const domRef = useRef() // Ref to reference the DOM element of the component
 
@@ -26,6 +26,7 @@ const ScrollRevealComponent = ({ children }) => {
       className={`transition-all delay-150 duration-1000 ease-in-out ${
         isVisible ? 'translate-y-0 opacity-100' : 'translate-y-14 opacity-0'
       }`}
+      style={delay ? { transitionDelay: `${150 + delay}ms` } : undefined}
       ref={domRef} // Attach ref to the DOM element
     >
       {children}

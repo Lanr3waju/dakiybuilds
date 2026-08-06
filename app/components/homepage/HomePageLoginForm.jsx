@@ -183,34 +183,6 @@ function HomePageLoginForm() {
           )}
         </div>
       </form>
-      <section className="mt-3 text-left font-Plex text-sm text-steel">
-        <p>
-          Want to look around first?{' '}
-          <button
-            className="text-chalk underline underline-offset-4"
-            onClick={() => document.getElementById('login_credentials').showModal()}
-          >
-            Use a demo account
-          </button>
-        </p>
-        <dialog id="login_credentials" className="modal">
-          <div className="modal-box border border-line bg-panel text-concrete">
-            <form method="dialog">
-              <button className="btn btn-circle btn-ghost btn-sm absolute right-2 top-2">✕</button>
-            </form>
-            <h2 className="mb-2 font-Mono text-xs uppercase tracking-widest text-chalk">
-              Demo credentials (case-sensitive password)
-            </h2>
-            <HorizontalLine />
-            <p className="font-Plex text-sm">
-              Email: <span className="font-Mono font-semibold">dakiybuilds@gmail.com</span>
-            </p>
-            <p className="font-Plex text-sm">
-              Password: <span className="font-Mono font-semibold">Dakiybuilds101</span>
-            </p>
-          </div>
-        </dialog>
-      </section>
     </section>
   )
 }

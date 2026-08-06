@@ -2,7 +2,7 @@ import ScrollRevealComponent from './ScrollRevealComponent'
 import {
   AutoAwesomeSharp,
   EngineeringSharp,
-  PriceCheck,
+  GroupsSharp,
   ShieldSharp,
   SupportAgentSharp,
 } from '@mui/icons-material'
@@ -15,13 +15,13 @@ const items = [
   },
   {
     icon: AutoAwesomeSharp,
-    title: 'AI daily summaries & Forecasting',
+    title: 'AI daily summaries & forecasting',
     body: 'Automatically generates end-of-day project summaries and provides intelligent forecasts to help you anticipate upcoming progress, budgets, and milestones before they become issues.',
   },
   {
-    icon: PriceCheck,
-    title: 'Plans that scale with you',
-    body: 'Start at $29.99/month as a solo operator, move up as your crew and project count grow. No feature paywalled behind a sales call.',
+    icon: GroupsSharp,
+    title: 'Shape the roadmap with us',
+    body: 'We\u2019re building this in the open with a small group of early access partners. What ships next comes directly from what beta users tell us they need.',
   },
   {
     icon: ShieldSharp,
@@ -45,13 +45,10 @@ function DakiybuildsPromoSection() {
         Software that understands what a job site actually needs
       </h2>
 
-      <ScrollRevealComponent>
-        <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {items.map(({ icon: Icon, title, body }) => (
-            <li
-              key={title}
-              className="rounded-sm border border-line bg-panel p-6 text-left"
-            >
+      <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {items.map(({ icon: Icon, title, body }, i) => (
+          <ScrollRevealComponent key={title} delay={i * 90}>
+            <li className="card-lift h-full rounded-sm border border-line bg-panel p-6 text-left hover:border-safety/50">
               <Icon className="text-safety" fontSize="large" />
               <h3 className="mt-3 font-Plex text-lg font-semibold text-concrete">
                 {title}
@@ -60,9 +57,9 @@ function DakiybuildsPromoSection() {
                 {body}
               </p>
             </li>
-          ))}
-        </ul>
-      </ScrollRevealComponent>
+          </ScrollRevealComponent>
+        ))}
+      </ul>
     </section>
   )
 }

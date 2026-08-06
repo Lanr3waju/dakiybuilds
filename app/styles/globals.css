@@ -23,6 +23,27 @@
   .gauge-sweep {
     animation: gauge-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
   }
+
+  /* Continuous ticker for the hero's trades list - pauses on hover so
+     it never fights someone trying to actually read it. */
+  .marquee-track {
+    animation: marquee 22s linear infinite;
+  }
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  /* Shared hover lift for feature/FAQ cards throughout the marketing
+     site - one deliberate micro-interaction reused everywhere rather
+     than a different effect per section. */
+  .card-lift {
+    transition:
+      transform 0.25s ease,
+      border-color 0.25s ease;
+  }
+  .card-lift:hover {
+    transform: translateY(-4px);
+  }
 }
 
 @keyframes draw-line {
@@ -49,11 +70,26 @@
   }
 }
 
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    /* Track content is duplicated once in the markup, so -50% is
+       exactly one full loop with no visible seam. */
+    transform: translateX(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .draw-in,
   .marker-pulse,
-  .gauge-sweep {
+  .gauge-sweep,
+  .marquee-track {
     animation: none;
     stroke-dashoffset: 0;
+  }
+  .card-lift:hover {
+    transform: none;
   }
 }

@@ -4,8 +4,10 @@ import HomePageHeader from './HomePageHeader'
 import HeroSection from './HeroSection'
 import WPMSPromoSection from './WPMSPromoSection'
 import DakiybuildsPromoSection from './DakiybuildsPromoSection'
-import PricingSection from './PricingSection'
+import HowItWorksSection from './HowItWorksSection'
+import FAQSection from './FAQSection'
 import GetStartedSection from './GetStartedSection'
+import RequestDemoModal from './RequestDemoModal'
 
 const HomeComponent = () => {
   return (
@@ -15,10 +17,12 @@ const HomeComponent = () => {
         <HeroSection />
         <WPMSPromoSection />
         <DakiybuildsPromoSection />
-        <PricingSection />
+        <HowItWorksSection />
+        <FAQSection />
         <GetStartedSection />
       </main>
       <HomePageFooter />
+      <RequestDemoModal />
     </>
   )
 }

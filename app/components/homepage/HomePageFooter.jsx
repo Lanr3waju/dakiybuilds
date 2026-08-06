@@ -51,14 +51,24 @@ const HomePageFooter = () => (
         </p>
         <nav className="mt-3 flex flex-col gap-2 font-Plex text-sm text-concrete">
           <ScrollLink
-            to="pricing"
+            to="how-it-works"
             spy={true}
             smooth={true}
             offset={0}
             duration={800}
             className="w-fit cursor-pointer hover:text-chalk"
           >
-            Pricing
+            How it works
+          </ScrollLink>
+          <ScrollLink
+            to="faq"
+            spy={true}
+            smooth={true}
+            offset={0}
+            duration={800}
+            className="w-fit cursor-pointer hover:text-chalk"
+          >
+            FAQ
           </ScrollLink>
           <ScrollLink
             to="login-signup"
@@ -76,7 +86,7 @@ const HomePageFooter = () => (
               document.getElementById('request_demo_modal').showModal()
             }
           >
-            Talk to us
+            Request a demo
           </button>
         </nav>
       </div>
