@@ -34,7 +34,7 @@ export default async function gatherProjectContext(projectId, supabaseOverride =
     supabase.from('budgets').select('*').eq('project_id', projectId),
     supabase
       .from('expenditures')
-      .select('amount, category, description, beneficiary, created_at')
+      .select('amount, category, description, beneficiary, added_by_name, created_at')
       .eq('project_id', projectId)
       .order('created_at', { ascending: false }),
     supabase
@@ -113,9 +113,9 @@ export default async function gatherProjectContext(projectId, supabaseOverride =
     },
     expenditure: {
       total: totalExpenditure,
-      recentEntries: (expenditures || []).slice(0, 30),
+      recentEntries: (expenditures || []).slice(0, 20),
     },
-    logs: (logs || []).slice(0, 60),
+    logs: (logs || []).slice(0, 30),
     tasks: (tasks || []).map((t) => ({
       name: t.name,
       startDate: t.start_date,

@@ -35,14 +35,24 @@ function formatContext(context) {
   lines.push(`EXPENDITURE TO DATE: total ${expenditure.total}`)
   if (expenditure.recentEntries.length > 0) {
     lines.push('Recent expenditure entries:')
-    expenditure.recentEntries.slice(0, 15).forEach((e) => {
-      lines.push(`  - ${e.created_at?.slice(0, 10)}: ${e.category} - ${e.amount} (${e.description || 'no description'})`)
+    expenditure.recentEntries.slice(0, 12).forEach((e) => {
+      const source =
+        e.added_by_name === 'System (automated)'
+          ? 'auto-billed equipment rental'
+          : e.added_by_name
+            ? `logged by ${e.added_by_name}`
+            : 'source unknown'
+      lines.push(`  - ${e.created_at?.slice(0, 10)}: ${e.category} - ${e.amount} (${e.description || 'no description'}) [${source}]`)
     })
   }
   lines.push('')
 
   lines.push(`GANTT CHART / SCHEDULE (${tasks.length} tasks):`)
-  tasks.slice(0, 80).forEach((t) => {
+  // Capped well below gatherProjectContext's fetch limit - trims
+  // tokens sent to Gemini (smaller prompt = faster response), which
+  // matters more as a project's task list grows. Doesn't affect the
+  // total task count shown above, just how many are listed in detail.
+  tasks.slice(0, 40).forEach((t) => {
     lines.push(`  - ${t.isMilestone ? '[MILESTONE] ' : ''}${t.name}: ${t.startDate} to ${t.endDate} (${t.progressPercent}% done)${t.predecessor ? `, depends on task ${t.predecessor}` : ''}`)
   })
   lines.push('')
@@ -57,7 +67,7 @@ function formatContext(context) {
   lines.push('')
 
   lines.push(`RECENT SITE LOGS (${logs.length} shown, most recent first):`)
-  logs.slice(0, 25).forEach((l) => {
+  logs.slice(0, 20).forEach((l) => {
     lines.push(`  - ${l.created_at?.slice(0, 10)} "${l.title}": ${l.note}`)
   })
 
@@ -91,7 +101,7 @@ export async function buildForecastPrompt(context, horizon, holidays, weather) {
 
   const prompt = `You are a construction project forecasting assistant. Based on the project data below, produce a forecast for ${HORIZON_LABELS[horizon]}.
 
-Consider: current progress vs. the schedule, budget vs. expenditure trend, upcoming/overdue gantt tasks and milestones, recent site logs (delays, issues, weather disruptions mentioned in notes), public holidays and weather in the forecast window (weekends are non-working days by default - factor that into any day/week timeline math), and general feasibility of hitting the next milestone and the overall finish date.
+Consider: current progress vs. the schedule, budget vs. expenditure trend, upcoming/overdue gantt tasks and milestones, recent site logs (delays, issues, weather disruptions mentioned in notes), public holidays and weather in the forecast window (weekends are non-working days by default - factor that into any day/week timeline math), and general feasibility of hitting the next milestone and the overall finish date. Expenditure entries are tagged with their source - "auto-billed equipment rental" charges are predictable/recurring, while "logged by [name]" entries are one-off human-recorded spend; weigh them differently when reasoning about spend trend (a spike from a new manual entry is a different signal than the same amount from a routine rental charge).
 
 Be specific and grounded in the data given - cite concrete task names, dates, or figures rather than generic advice. If data is missing or too sparse to assess something, say so rather than guessing.
 
