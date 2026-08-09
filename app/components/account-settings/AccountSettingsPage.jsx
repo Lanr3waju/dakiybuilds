@@ -8,6 +8,7 @@ import {
   changePassword,
 } from './supabaseTables'
 import { useToast } from '../utils/Toast'
+import { triggerSocialPostNow } from '../social/actions'
 
 function AccountSettingsPage() {
   const [loading, setLoading] = useState(true)
@@ -30,6 +31,7 @@ function AccountSettingsPage() {
   const [orgStatus, setOrgStatus] = useState(null)
   const [isSavingProfile, setIsSavingProfile] = useState(false)
   const [isSavingOrg, setIsSavingOrg] = useState(false)
+  const [isPosting, setIsPosting] = useState(false)
   const { showToast } = useToast()
   const [passwordForm, setPasswordForm] = useState({ newPassword: '', confirmPassword: '' })
   const [isSavingPassword, setIsSavingPassword] = useState(false)
@@ -93,6 +95,34 @@ function AccountSettingsPage() {
         ? { type: 'error', message: error }
         : { type: 'success', message: 'Organization updated!' }
     )
+  }
+
+  const handlePostNow = async () => {
+    setIsPosting(true)
+    let data, error
+    try {
+      ;({ data, error } = await triggerSocialPostNow())
+    } catch (err) {
+      setIsPosting(false)
+      showToast('Something went wrong posting. Please try again.', 'error')
+      return
+    }
+    setIsPosting(false)
+    if (error) {
+      showToast(error.message, 'error')
+      return
+    }
+    const posted = data.results.filter((r) => r.status === 'posted').map((r) => r.platform)
+    const failed = data.results.filter((r) => r.status === 'failed')
+    if (posted.length > 0) {
+      showToast(`Posted to ${posted.join(' and ')}.`, 'success')
+    }
+    if (failed.length > 0) {
+      showToast(
+        `Failed on ${failed.map((f) => f.platform).join(', ')}: ${failed[0].error}`,
+        'error'
+      )
+    }
   }
 
   const handlePasswordSubmit = async (e) => {
@@ -254,6 +284,24 @@ function AccountSettingsPage() {
             {isSavingOrg ? 'Saving...' : 'Save organization'}
           </button>
         </form>
+      </section>
+
+      <section className="mt-5 rounded-sm border border-line bg-panel p-4">
+        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+          Social Media
+        </p>
+        <p className="mt-2 max-w-md font-Plex text-sm text-steel">
+          A post generates and publishes automatically every day (Instagram + LinkedIn, no
+          review step). Use this to generate and publish one on demand - useful for checking
+          output quality, or just posting something today without waiting for the schedule.
+        </p>
+        <button
+          className="mt-3 rounded-sm border border-chalk px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-chalk transition-colors hover:bg-chalk hover:text-ink disabled:opacity-40"
+          onClick={handlePostNow}
+          disabled={isPosting}
+        >
+          {isPosting ? 'Posting...' : 'Post now'}
+        </button>
       </section>
 
       <section className="mt-5 rounded-sm border border-line bg-panel p-4">
