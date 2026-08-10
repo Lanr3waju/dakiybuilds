@@ -13,7 +13,7 @@ function HomePageHeader() {
           smooth={true}
           offset={-30}
           duration={1000}
-          className="hidden cursor-pointer rounded-sm border border-line px-4 py-2 font-Mono text-xs uppercase tracking-widest text-steel transition-colors hover:border-chalk hover:text-chalk md:block md:px-6 md:py-2.5"
+          className="cursor-pointer rounded-sm border border-line px-3 py-2 font-Mono text-xs uppercase tracking-widest text-steel transition-colors hover:border-chalk hover:text-chalk md:px-6 md:py-2.5"
         >
           Log in
         </Link>

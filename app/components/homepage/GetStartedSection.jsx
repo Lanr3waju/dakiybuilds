@@ -3,7 +3,17 @@ import { useState } from 'react'
 import RequestDemoForm from './RequestDemoForm'
 import ScrollRevealComponent from './ScrollRevealComponent'
 import HomePageLoginForm from './HomePageLoginForm'
-import { ExpandMoreRounded } from '@mui/icons-material'
+import {
+  ExpandMoreRounded,
+  CheckCircleRounded,
+  LoginRounded,
+} from '@mui/icons-material'
+
+const included = [
+  'A short walkthrough on a real project, not a canned demo',
+  'Full beta access - budgets, schedule, logs, and AI insights',
+  'A direct line to us, not a support ticket queue',
+]
 
 function GetStartedSection() {
   const [showLogin, setShowLogin] = useState(false)
@@ -11,7 +21,7 @@ function GetStartedSection() {
   return (
     <section
       id="get-started"
-      className="border-y border-line bg-panel px-4 py-16 text-concrete md:flex md:items-start md:justify-between md:gap-12 md:px-12 md:py-24"
+      className="border-y border-line bg-panel px-4 py-16 text-concrete md:flex md:items-center md:justify-between md:gap-12 md:px-12 md:py-24"
     >
       <section className="w-full text-left md:w-2/5">
         <ScrollRevealComponent>
@@ -28,11 +38,24 @@ function GetStartedSection() {
           </p>
         </ScrollRevealComponent>
 
-        <ScrollRevealComponent delay={120}>
+        <ScrollRevealComponent delay={90}>
+          <ul className="mt-7 flex flex-col gap-3">
+            {included.map((item) => (
+              <li key={item} className="flex items-start gap-2.5 font-Plex text-sm text-steel">
+                <CheckCircleRounded fontSize="small" className="mt-0.5 shrink-0 text-chalk" />
+                {item}
+              </li>
+            ))}
+          </ul>
+        </ScrollRevealComponent>
+
+        <ScrollRevealComponent delay={150}>
           <button
+            id="login-signup"
             onClick={() => setShowLogin(!showLogin)}
-            className="mt-8 flex items-center gap-1.5 font-Mono text-xs uppercase tracking-widest text-steel transition-colors hover:text-chalk"
+            className="mt-8 flex items-center gap-2 rounded-sm border border-line px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-concrete transition-colors hover:border-chalk hover:text-chalk"
           >
+            <LoginRounded fontSize="small" />
             Already testing dakiyBuilds? Log in
             <ExpandMoreRounded
               fontSize="small"

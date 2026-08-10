@@ -94,6 +94,7 @@ npm run lint
 | `GEMINI_MODEL` | No | Overrides the default Gemini model (`gemini-3.5-flash`). Gemini model names get deprecated on a rolling basis - check [ai.google.dev/gemini-api/docs/models](https://ai.google.dev/gemini-api/docs/models) if AI features start failing. |
 | `CRON_SECRET` | Yes (for AI summaries cron) | Any random string. Vercel sends this automatically as a bearer token to authenticate its own cron requests to `/api/cron/ai-summaries` and `/api/cron/social-post`. |
 | `BUFFER_API_KEY` | Yes (for social media automation) | Personal API key from Buffer's [API settings](https://publish.buffer.com/settings/api). Used only by `/api/cron/social-post`, which posts daily to the Instagram and LinkedIn channels connected to that Buffer account - fully autonomous, no human review step by design. See BUSINESS.md before enabling this on a real account. |
+| `SOCIAL_ADMIN_EMAILS` | Yes (for the manual "Post now" trigger) | Comma-separated allowlist of emails allowed to manually trigger a social post (Account Settings). Deliberately NOT the same as "is an org admin" - every customer becomes an org admin of their own organization on signup, which would otherwise let any customer trigger a real post on dakiyBuilds' own connected accounts. |
 
 Supabase Edge Functions (`invite-team-member`, `delete-team-member-account`, source under `supabase/functions/`) use `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` from their own Supabase-managed environment, not this app's `.env` - see Supabase's Edge Function secrets settings if those need updating.
 

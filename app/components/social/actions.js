@@ -1,26 +1,28 @@
 'use server'
 import { createClient as createServiceClient } from '@supabase/supabase-js'
-import { createClient } from '@/app/components/utils/supabase/server'
 import getUser from '@/app/components/utils/getUser'
 import { runSocialPostCycle } from './runSocialPostCycle'
+import { isDakiyBuildsTeamMember } from './isDakiyBuildsTeamMember'
+
+// Lets the UI decide whether to render the "Social Media" section at
+// all - a customer who's an admin of their own organization should
+// never even see a button for this, let alone be able to click it.
+export async function canManageSocialPosts() {
+  const user = await getUser()
+  return isDakiyBuildsTeamMember(user?.email)
+}
 
 // Manual equivalent of the daily cron - same underlying cycle, just
-// triggered by a click instead of a schedule. Gated to org admins
-// specifically (not just any team member with some permission flag),
-// matching how posting-as-the-business is treated as an org-level
-// decision elsewhere in this app.
+// triggered by a click instead of a schedule. Gated to the
+// dakiyBuilds team specifically via SOCIAL_ADMIN_EMAILS - deliberately
+// NOT "is an org admin", since every customer who signs up becomes an
+// org admin of their own organization and would otherwise be able to
+// trigger a real post on dakiyBuilds' own connected accounts.
 export async function triggerSocialPostNow() {
-  const supabase = await createClient()
   const user = await getUser()
 
-  const { data: isAdminOrg } = await supabase
-    .from('organizations')
-    .select('id')
-    .eq('user_id', user.id)
-    .maybeSingle()
-
-  if (!isAdminOrg) {
-    return { error: { message: 'Only an organization admin can trigger this.' } }
+  if (!isDakiyBuildsTeamMember(user?.email)) {
+    return { error: { message: 'Not authorized to trigger this.' } }
   }
 
   // The cycle itself writes across social_posts and a public storage
@@ -39,3 +41,4 @@ export async function triggerSocialPostNow() {
     return { error: { message: err.message } }
   }
 }
+

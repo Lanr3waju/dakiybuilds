@@ -8,7 +8,7 @@ import {
   changePassword,
 } from './supabaseTables'
 import { useToast } from '../utils/Toast'
-import { triggerSocialPostNow } from '../social/actions'
+import { triggerSocialPostNow, canManageSocialPosts } from '../social/actions'
 
 function AccountSettingsPage() {
   const [loading, setLoading] = useState(true)
@@ -32,9 +32,18 @@ function AccountSettingsPage() {
   const [isSavingProfile, setIsSavingProfile] = useState(false)
   const [isSavingOrg, setIsSavingOrg] = useState(false)
   const [isPosting, setIsPosting] = useState(false)
+  const [showSocialSection, setShowSocialSection] = useState(false)
   const { showToast } = useToast()
   const [passwordForm, setPasswordForm] = useState({ newPassword: '', confirmPassword: '' })
   const [isSavingPassword, setIsSavingPassword] = useState(false)
+
+  useEffect(() => {
+    // Server-checked (SOCIAL_ADMIN_EMAILS), not inferred from
+    // anything client-visible - this call is what actually decides
+    // whether the section renders, the client never sees the
+    // allowlist itself.
+    canManageSocialPosts().then(setShowSocialSection)
+  }, [])
 
   useEffect(() => {
     const load = async () => {
@@ -101,7 +110,7 @@ function AccountSettingsPage() {
     setIsPosting(true)
     let data, error
     try {
-      ({ data, error } = await triggerSocialPostNow())
+      ;({ data, error } = await triggerSocialPostNow())
     } catch (err) {
       setIsPosting(false)
       showToast('Something went wrong posting. Please try again.', 'error')
@@ -286,23 +295,25 @@ function AccountSettingsPage() {
         </form>
       </section>
 
-      <section className="mt-5 rounded-sm border border-line bg-panel p-4">
-        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
-          Social Media
-        </p>
-        <p className="mt-2 max-w-md font-Plex text-sm text-steel">
-          A post generates and publishes automatically every day (Instagram + LinkedIn, no
-          review step). Use this to generate and publish one on demand - useful for checking
-          output quality, or just posting something today without waiting for the schedule.
-        </p>
-        <button
-          className="mt-3 rounded-sm border border-chalk px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-chalk transition-colors hover:bg-chalk hover:text-ink disabled:opacity-40"
-          onClick={handlePostNow}
-          disabled={isPosting}
-        >
-          {isPosting ? 'Posting...' : 'Post now'}
-        </button>
-      </section>
+      {showSocialSection && (
+        <section className="mt-5 rounded-sm border border-line bg-panel p-4">
+          <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+            Social Media
+          </p>
+          <p className="mt-2 max-w-md font-Plex text-sm text-steel">
+            A post generates and publishes automatically every day (Instagram + LinkedIn, no
+            review step). Use this to generate and publish one on demand - useful for checking
+            output quality, or just posting something today without waiting for the schedule.
+          </p>
+          <button
+            className="mt-3 rounded-sm border border-chalk px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-chalk transition-colors hover:bg-chalk hover:text-ink disabled:opacity-40"
+            onClick={handlePostNow}
+            disabled={isPosting}
+          >
+            {isPosting ? 'Posting...' : 'Post now'}
+          </button>
+        </section>
+      )}
 
       <section className="mt-5 rounded-sm border border-line bg-panel p-4">
         <p className="font-Mono text-xs uppercase tracking-widest text-chalk">

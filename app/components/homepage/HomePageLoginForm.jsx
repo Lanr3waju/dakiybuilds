@@ -97,7 +97,6 @@ function HomePageLoginForm() {
 
   return (
     <section
-      id="login-signup"
       className="mx-auto max-w-xl rounded-sm border border-line bg-ink p-6 text-left leading-relaxed md:mx-0"
     >
       <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
