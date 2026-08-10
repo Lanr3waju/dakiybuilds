@@ -110,7 +110,7 @@ function AccountSettingsPage() {
     setIsPosting(true)
     let data, error
     try {
-      ;({ data, error } = await triggerSocialPostNow())
+      ({ data, error } = await triggerSocialPostNow())
     } catch (err) {
       setIsPosting(false)
       showToast('Something went wrong posting. Please try again.', 'error')
