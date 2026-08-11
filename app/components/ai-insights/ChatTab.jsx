@@ -34,9 +34,9 @@ function ChatTab({ projectId }) {
     // the "thinking" placeholder once it comes back.
     setMessages((prev) => [...prev, { role: 'user', content: question, id: `pending-${Date.now()}` }])
 
-    let data, error
+    let result
     try {
-      ({ data, error } = await sendChatMessage(projectId, question))
+      result = await sendChatMessage(projectId, question)
     } catch (err) {
       // Same reasoning as ForecastTab's handleGenerate - a rejected
       // Server Action call (network drop, gateway timeout) used to
@@ -47,6 +47,7 @@ function ChatTab({ projectId }) {
       return
     }
     setSending(false)
+    const { data, error } = result
 
     if (error) {
       showToast(error.message, 'error')

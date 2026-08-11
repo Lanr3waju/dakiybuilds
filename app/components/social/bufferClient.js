@@ -53,7 +53,7 @@ export async function getBufferChannels() {
 
   const channelData = await bufferRequest(
     `
-    query GetChannels($organizationId: String!) {
+    query GetChannels($organizationId: OrganizationId!) {
       channels(input: { organizationId: $organizationId }) {
         id
         service

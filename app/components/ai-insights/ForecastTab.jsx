@@ -105,9 +105,9 @@ function ForecastTab({ projectId }) {
 
   const handleGenerate = async () => {
     setLoading(true)
-    let data, error
+    let result
     try {
-      ({ data, error } = await generateForecast(projectId, horizon))
+      result = await generateForecast(projectId, horizon)
     } catch (err) {
       // A Server Action call can reject outright (network drop,
       // platform-level timeout/gateway error) rather than resolving
@@ -120,6 +120,7 @@ function ForecastTab({ projectId }) {
       return
     }
     setLoading(false)
+    const { data, error } = result
     if (error) {
       showToast(error.message, 'error')
       return

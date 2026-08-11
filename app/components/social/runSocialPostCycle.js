@@ -110,7 +110,8 @@ export async function runSocialPostCycle(supabaseClient) {
     .limit(12)
 
   const themeCounts = Object.fromEntries(THEMES.map((t) => [t, 0]))
-  ;(recentPosts || []).forEach((p) => {
+  const posts = recentPosts || []
+  posts.forEach((p) => {
     if (themeCounts[p.theme] !== undefined) themeCounts[p.theme]++
   })
   const theme = THEMES.reduce((least, t) => (themeCounts[t] < themeCounts[least] ? t : least))

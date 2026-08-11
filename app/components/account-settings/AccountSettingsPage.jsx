@@ -108,15 +108,16 @@ function AccountSettingsPage() {
 
   const handlePostNow = async () => {
     setIsPosting(true)
-    let data, error
+    let result
     try {
-      ({ data, error } = await triggerSocialPostNow())
+      result = await triggerSocialPostNow()
     } catch (err) {
       setIsPosting(false)
       showToast('Something went wrong posting. Please try again.', 'error')
       return
     }
     setIsPosting(false)
+    const { data, error } = result
     if (error) {
       showToast(error.message, 'error')
       return
