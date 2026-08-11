@@ -147,7 +147,12 @@ export async function runSocialPostCycle(supabaseClient) {
     const caption = platform === 'instagram' ? content.instagramCaption : content.linkedinCaption
 
     try {
-      const post = await createBufferPost({ channelId: channel.id, text: caption, imageUrl })
+      const post = await createBufferPost({
+        channelId: channel.id,
+        service: platform,
+        text: caption,
+        imageUrl,
+      })
       await supabaseClient.from('social_posts').insert({
         platform,
         theme,

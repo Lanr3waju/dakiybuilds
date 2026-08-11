@@ -75,13 +75,22 @@ export async function getBufferChannels() {
 // always be passed for Instagram - Instagram's platform rules
 // generally require a feed post to carry media.
 //
+// service is needed (not just channelId) because Instagram posts
+// specifically require a `metadata.instagram.type` - Buffer's error
+// for a missing one is "Instagram posts require a type (post, story,
+// or reel)". Per Buffer's schema (InstagramPostMetadataInput),
+// shouldShareToFeed is also required once type is set - true here
+// since these are meant to land in the main feed, not just stories.
+// LinkedIn has no equivalent requirement, so this is only added when
+// posting to Instagram.
+//
 // Uses customScheduled with a near-immediate dueAt rather than
 // addToQueue - addToQueue relies on the channel having its own
 // configured posting-time schedule in Buffer, which a freshly
 // connected channel may not have set up, and would otherwise leave
 // posts sitting unpublished indefinitely. A fixed few-minutes-out
 // dueAt is predictable regardless of queue configuration.
-export async function createBufferPost({ channelId, text, imageUrl }) {
+export async function createBufferPost({ channelId, service, text, imageUrl }) {
   const dueAt = new Date(Date.now() + 5 * 60 * 1000).toISOString()
 
   const data = await bufferRequest(
@@ -105,6 +114,9 @@ export async function createBufferPost({ channelId, text, imageUrl }) {
         mode: 'customScheduled',
         dueAt,
         ...(imageUrl && { assets: [{ image: { url: imageUrl } }] }),
+        ...(service?.toLowerCase() === 'instagram' && {
+          metadata: { instagram: { type: 'post', shouldShareToFeed: true } },
+        }),
       },
     }
   )
