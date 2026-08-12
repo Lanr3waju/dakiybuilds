@@ -67,6 +67,7 @@ const AddJobForm = () => {
   const { isOrgAdmin, loading: orgAdminLoading } = useIsOrgAdmin()
   const { showToast } = useToast()
   const [picture, setPicture] = useState(false)
+  const [picturePath, setPicturePath] = useState(null)
 
   useEffect(() => {
     // Guards against the crash this used to have: with an empty
@@ -107,14 +108,15 @@ const AddJobForm = () => {
 
   const handleFileChange = async (event) => {
     setIsLoading(true)
-    const result = await handleFileUpload(event, jobData.jobName)
-    if (result !== '') {
-      setIsLoading(false)
+    const result = await handleFileUpload(event)
+    setIsLoading(false)
+
+    if (!result.success) {
+      if (result.error) showToast(result.error, 'error')
+      return
     }
-    if (result === true) {
-      setIsLoading(false)
-      setPicture(true)
-    }
+    setPicture(true)
+    setPicturePath(result.path)
   }
 
   const handleSubmission = async (event) => {
@@ -122,7 +124,7 @@ const AddJobForm = () => {
     const newErrors = validateForm(jobData)
     if (Object.keys(newErrors).length === 0) {
       setIsLoading(true)
-      const { data, error } = await projectsTable(jobData)
+      const { data, error } = await projectsTable(jobData, picturePath)
       setIsLoading(false)
 
       if (error) {
@@ -138,6 +140,7 @@ const AddJobForm = () => {
       }))
       window.job_addition_modal.showModal()
       setPicture(false)
+      setPicturePath(null)
       setJobData(initialJobData)
     } else {
       for (const field in newErrors) {

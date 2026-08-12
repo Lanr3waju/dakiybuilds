@@ -2,7 +2,6 @@
 import { DakiyStore } from '@/context/context'
 import { useContext, useEffect, useState } from 'react'
 import Image from 'next/image'
-import replaceSpacesWithHyphensAndLowerCase from '../../utils/replaceSpacesWithHyphens'
 import BlueprintPlaceholder from '../../utils/BlueprintPlaceholder'
 
 function ProjectDetails() {
@@ -11,9 +10,17 @@ function ProjectDetails() {
   const [isImageLoading, setIsImageLoading] = useState(true)
 
   useEffect(() => {
-    const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/project-site-picture/${replaceSpacesWithHyphensAndLowerCase(
-      project.name
-    )}`
+    // Reads the actual stored path (site_picture_path) instead of
+    // re-deriving a filename from the project's name - see
+    // JobDetailsComponent.jsx for why that used to collide between
+    // projects with similar names.
+    if (!project.site_picture_path) {
+      setPictureSrc(null)
+      setIsImageLoading(false)
+      return
+    }
+
+    const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/project-site-picture/${project.site_picture_path}`
 
     fetch(url)
       .then((response) => {
@@ -25,7 +32,7 @@ function ProjectDetails() {
       .finally(() => {
         setIsImageLoading(false)
       })
-  }, [project])
+  }, [project.site_picture_path])
 
   return (
     <section className="overflow-hidden rounded-sm border border-line bg-panel">

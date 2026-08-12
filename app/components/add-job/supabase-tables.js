@@ -4,7 +4,7 @@ import getUser from '../utils/getUser'
 import { jobDataSchema } from '../utils/validation/schemas'
 import { firstValidationError } from '../utils/validation/validate'
 
-export const projectsTable = async (jobData) => {
+export const projectsTable = async (jobData, picturePath = null) => {
   const validationError = firstValidationError(jobDataSchema, jobData)
   if (validationError) return { error: { message: validationError } }
 
@@ -16,6 +16,19 @@ export const projectsTable = async (jobData) => {
     .select('id')
     // Filters
     .eq('user_id', user.id)
+
+  // organizations[0] used to be accessed directly here - if this
+  // came back empty (no organization row for this user yet, e.g. org
+  // creation failed during signup), that threw an unhandled
+  // "Cannot read properties of undefined" instead of a clear message.
+  if (!organizations || organizations.length === 0) {
+    return {
+      error: {
+        message:
+          'No organization is linked to your account yet. Try logging out and back in, or contact support if this persists.',
+      },
+    }
+  }
   const organizationId = organizations[0].id
 
   const {
@@ -54,6 +67,7 @@ export const projectsTable = async (jobData) => {
         organization_id: organizationId,
         initial_advance_payment: initialAdvancePayment || null,
         progress: 0,
+        site_picture_path: picturePath,
       },
     ])
     .select()

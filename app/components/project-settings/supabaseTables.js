@@ -12,6 +12,20 @@ export const updateProject = async (projectId, updates) => {
     .single()
 
   if (error) return { error: error.message }
+
+  // .single() doesn't reliably error here: when RLS's WITH CHECK
+  // filters out the row being updated (no settings_manage permission
+  // for this project), Postgres can report 0 rows affected with no
+  // error at all - the update silently does nothing and the UI
+  // showed no feedback whatsoever. Treating an empty result as a
+  // failure surfaces that instead of pretending it succeeded.
+  if (!data) {
+    return {
+      error:
+        'The project was not updated - you may not have permission to edit it, or it may no longer exist.',
+    }
+  }
+
   return { data }
 }
 

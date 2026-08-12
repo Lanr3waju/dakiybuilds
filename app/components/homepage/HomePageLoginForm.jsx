@@ -58,10 +58,8 @@ function HomePageLoginForm() {
 
   function validateFormInput({ target }) {
     const { name, value } = target
-    setFormData({
-      ...formData,
-      [name]: value,
-    })
+    const updatedFormData = { ...formData, [name]: value }
+    setFormData(updatedFormData)
 
     const errors = { ...formErrors }
 
@@ -80,10 +78,19 @@ function HomePageLoginForm() {
       } else {
         errors.password = ''
       }
+
+      // Editing the password after retype was already filled in used
+      // to leave a stale "passwords match" result in place, since
+      // only the field actually being typed into got re-validated -
+      // re-check the match here too whenever the password changes.
+      if (createAccount && updatedFormData.retypePassword) {
+        errors.retypePassword =
+          updatedFormData.retypePassword !== value ? 'Passwords do not match' : ''
+      }
     }
 
     if (name === 'retypePassword') {
-      if (createAccount && value !== formData.password) {
+      if (createAccount && value !== updatedFormData.password) {
         errors.retypePassword = 'Passwords do not match'
       } else {
         errors.retypePassword = ''

@@ -1,50 +1,48 @@
 import { createClient } from '@supabase/supabase-js'
-import replaceSpacesWithHyphensAndLowerCase from '../utils/replaceSpacesWithHyphens'
 
 export const supabaseStorage = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
 )
 
-export const handleFileUpload = async (event, fileName) => {
+// Returns { success, path, error } instead of a bare boolean, and no
+// longer takes a project name at all - the storage path is a random,
+// always-unique id, decoupled entirely from anything about the
+// project. Two projects (or the same project renamed) can never
+// collide again, and the caller is expected to persist the returned
+// `path` onto the project row (site_picture_path) rather than the
+// old approach of re-deriving a filename from the project's name
+// again at read time.
+export const handleFileUpload = async (event) => {
   const file = event.target.files[0]
-  if (file) {
-    // Check if file size exceeds 1MB
-    if (file.size > 1 * 1024 * 1024) {
-      alert('File size exceeds 1MB, upload another picture')
-      return false
-    }
+  if (!file) return { success: false, error: null }
 
-    // Check if file type is supported
-    const supportedTypes = ['image/png', 'image/jpeg', 'image/webp']
-    if (!supportedTypes.includes(file.type)) {
-      alert('File type not supported')
-      return false
-    }
-
-    // If the file size and type are valid, upload the file
-    const res = await uploadToSupabase(file, fileName)
-    if (res === true) {
-      return true
-    } else {
-      return false
-    }
+  if (file.size > 1 * 1024 * 1024) {
+    return { success: false, error: 'File size exceeds 1MB, upload another picture.' }
   }
+
+  const supportedTypes = ['image/png', 'image/jpeg', 'image/webp']
+  if (!supportedTypes.includes(file.type)) {
+    return { success: false, error: 'File type not supported.' }
+  }
+
+  return uploadToSupabase(file)
 }
 
-const uploadToSupabase = async (file, fileName) => {
-  const pictureName = replaceSpacesWithHyphensAndLowerCase(fileName)
+const uploadToSupabase = async (file) => {
+  const extension = file.name.split('.').pop()
+  const uniquePath = `${crypto.randomUUID()}.${extension}`
+
   const { error } = await supabaseStorage.storage
     .from('project-site-picture')
-    .upload(pictureName, file, { upsert: true }) // Using file.name as the file path
+    .upload(uniquePath, file)
 
+  // Surfaces the real Supabase error instead of always assuming and
+  // guessing "already exists" regardless of the actual cause - with a
+  // random unique path per upload, a genuine name collision is no
+  // longer possible anyway.
   if (error) {
-    alert(
-      'Picture with the same name already exists, try changing the name of the project'
-    )
-    return false
-  } else {
-    alert('File uploaded successfully:')
-    return true
+    return { success: false, error: error.message }
   }
+  return { success: true, path: uniquePath }
 }

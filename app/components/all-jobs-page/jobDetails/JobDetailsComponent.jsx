@@ -5,7 +5,6 @@ import { DakiyStore } from '@/context/context'
 import { usePathname } from 'next/navigation'
 import { useContext, useEffect, useState } from 'react'
 import addCommasToMoney from '../../utils/addCommasToNos'
-import replaceSpacesWithHyphensAndLowerCase from '../../utils/replaceSpacesWithHyphens'
 import LoadJobModal from './modals/LoadJobModal'
 import DeleteJobState from './DeleteJobState'
 import { getWeeksBetween } from '../../add-job/calculateProjectDuration'
@@ -72,9 +71,15 @@ function JobDetailsComponent() {
   }
 
   useEffect(() => {
-    if (currentProject.name) {
-      const formattedName = replaceSpacesWithHyphensAndLowerCase(currentProject.name)
-      const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/project-site-picture/${formattedName}`
+    // Reads the actual stored path (site_picture_path) rather than
+    // re-deriving a filename from the project's name - the old
+    // approach meant two projects with similar names could collide on
+    // the same storage object, and renaming a project broke its own
+    // picture. The existence check (fetch + content-type) stays,
+    // since site_picture_path can be null for a project with no
+    // picture uploaded yet.
+    if (currentProject.site_picture_path) {
+      const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/project-site-picture/${currentProject.site_picture_path}`
 
       fetch(url)
         .then((response) => {
@@ -90,7 +95,7 @@ function JobDetailsComponent() {
     } else {
       setPictureSrc(null)
     }
-  }, [currentProject.name])
+  }, [currentProject.site_picture_path])
 
   useEffect(() => {
     const projectID = pathname.replace('/all-jobs/', '')

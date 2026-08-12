@@ -16,6 +16,7 @@ const EditableProjectForm = () => {
     jobType: project?.type || '',
     client: project?.client_name || '',
   })
+  const [picturePath, setPicturePath] = useState(project?.site_picture_path || null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [status, setStatus] = useState(null) // { type, message }
 
@@ -28,8 +29,12 @@ const EditableProjectForm = () => {
   }
 
   const handleImageChange = async (event) => {
-    if (!project?.name) return
-    await handleFileUpload(event, project.name)
+    const result = await handleFileUpload(event)
+    if (!result.success) {
+      if (result.error) setStatus({ type: 'error', message: result.error })
+      return
+    }
+    setPicturePath(result.path)
   }
 
   const handleSubmit = async (event) => {
@@ -46,6 +51,7 @@ const EditableProjectForm = () => {
       finish_date: formData.endDate || null,
       type: formData.jobType,
       client_name: formData.client,
+      site_picture_path: picturePath,
     })
 
     setIsSubmitting(false)
