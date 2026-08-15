@@ -199,7 +199,7 @@ const AddJobForm = () => {
           <p className="font-Plex text-sm text-steel">
             Upload a site picture, if available.{' '}
             <span className="text-safety">
-              (900kb maximum) wait for the &apos;uploaded successfully&apos; alert before leaving the page.
+              (1MB maximum) wait for the &apos;uploaded successfully&apos; alert before leaving the page.
             </span>
           </p>
           <div className="mt-2 flex items-center">

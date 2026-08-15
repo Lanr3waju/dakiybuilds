@@ -1,9 +1,4 @@
-import { createClient } from '@supabase/supabase-js'
-
-export const supabaseStorage = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-)
+import { createClient } from '@/app/components/utils/supabase/client'
 
 // Returns { success, path, error } instead of a bare boolean, and no
 // longer takes a project name at all - the storage path is a random,
@@ -33,9 +28,16 @@ const uploadToSupabase = async (file) => {
   const extension = file.name.split('.').pop()
   const uniquePath = `${crypto.randomUUID()}.${extension}`
 
-  const { error } = await supabaseStorage.storage
-    .from('project-site-picture')
-    .upload(uniquePath, file)
+  // Was previously a plain anon-key client with no session attached
+  // at all, meaning every upload authenticated as the `anon`
+  // PostgREST role - but this bucket's policy requires `authenticated`.
+  // Every upload has likely been silently rejected by RLS since this
+  // was written; the old "picture already exists" alert was almost
+  // certainly this same auth failure, misreported. Using the shared
+  // browser client (which carries the logged-in user's session) is
+  // the actual fix, not the random-filename change alone.
+  const supabase = createClient()
+  const { error } = await supabase.storage.from('project-site-picture').upload(uniquePath, file)
 
   // Surfaces the real Supabase error instead of always assuming and
   // guessing "already exists" regardless of the actual cause - with a
