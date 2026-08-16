@@ -13,25 +13,20 @@ function ProjectDetails() {
     // Reads the actual stored path (site_picture_path) instead of
     // re-deriving a filename from the project's name - see
     // JobDetailsComponent.jsx for why that used to collide between
-    // projects with similar names.
+    // projects with similar names. Trusted directly (no separate
+    // existence-check fetch) since it's only ever set right after a
+    // confirmed-successful upload - that extra fetch was its own
+    // point of failure independent of whether the image existed.
     if (!project.site_picture_path) {
       setPictureSrc(null)
       setIsImageLoading(false)
       return
     }
 
-    const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/project-site-picture/${project.site_picture_path}`
-
-    fetch(url)
-      .then((response) => {
-        setPictureSrc(response.ok ? url : null)
-      })
-      .catch(() => {
-        setPictureSrc(null)
-      })
-      .finally(() => {
-        setIsImageLoading(false)
-      })
+    setPictureSrc(
+      `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/project-site-picture/${project.site_picture_path}`
+    )
+    setIsImageLoading(false)
   }, [project.site_picture_path])
 
   return (

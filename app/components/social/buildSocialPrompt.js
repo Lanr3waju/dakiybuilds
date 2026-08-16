@@ -8,7 +8,9 @@
 // Rotated round-robin by how many posts of each theme already exist,
 // not a fixed day-of-week mapping - keeps the mix even over time
 // regardless of gaps (a paused cron, a failed run, etc.) without
-// needing to track "day N of the cycle" anywhere.
+// needing to track "day N of the cycle" anywhere. Roughly half of
+// these are product-focused, half are general/entertaining -
+// deliberately, so the account doesn't read as a wall of pitches.
 export const THEMES = [
   'problem',
   'feature_explainer',
@@ -16,7 +18,33 @@ export const THEMES = [
   'beta_cta',
   'how_it_works',
   'behind_the_build',
+  'fun_fact',
+  'joke',
+  'historical_fact',
 ]
+
+// Which posts should push toward a demo/beta ask vs. just be worth
+// reading/sharing on its own. Hard-CTA-ing every single post reads as
+// spammy and works against the "aim for shareability" goal - real
+// accounts earn attention with content that isn't always selling
+// something, then convert on a smaller share of posts.
+const CTA_THEMES = new Set(['problem', 'feature_explainer', 'beta_cta', 'how_it_works'])
+
+// Maps each theme to a graphic style (see runSocialPostCycle.js) -
+// picking a style that actually fits the content is most of what
+// makes this feel varied rather than "the same blueprint card every
+// day."
+export const THEME_STYLES = {
+  problem: 'blueprint',
+  feature_explainer: 'blueprint',
+  industry_fact: 'stat',
+  beta_cta: 'bold',
+  how_it_works: 'blueprint',
+  behind_the_build: 'quote',
+  fun_fact: 'stat',
+  joke: 'bold',
+  historical_fact: 'quote',
+}
 
 const THEME_BRIEFS = {
   problem: 'The pain of tracking a construction project across scattered notebooks, spreadsheets, and WhatsApp - and what that costs in practice (missed cost overruns, schedule surprises).',
@@ -25,6 +53,9 @@ const THEME_BRIEFS = {
   beta_cta: 'A direct call to action: dakiyBuilds is in early access, taking on a small number of beta partners, no pricing pitch, no free-trial framing - request a demo or ask to join.',
   how_it_works: 'Walk through the actual workflow: set up a job, crew logs from the site as work happens, AI keeps the manager briefed daily. Concrete, not abstract.',
   behind_the_build: 'A "building in public" style post about developing dakiyBuilds itself - being built alongside a small group of real construction firms rather than in isolation, or a specific product decision explained honestly (e.g. why there is no pricing published yet).',
+  fun_fact: 'A genuinely interesting, true, well-known fact about construction, architecture, engineering, or famous buildings/structures - NOT about dakiyBuilds at all. Something a person in the trade would want to share because it is surprising or cool, not because it sells anything. If unsure of an exact figure or date, say so qualitatively rather than inventing a precise number.',
+  joke: 'A genuinely funny, good-natured joke, one-liner, or bit of relatable humor about construction/site life/contractor life - the kind of thing that makes someone in the trade laugh and tag a coworker. Not corporate, not cringe, not a pun forced onto the product. Keep it good-natured - never punch down at any trade, nationality, or group.',
+  historical_fact: 'A true, verifiable historical fact about construction, architecture, or a famous engineering feat/structure - not about dakiyBuilds. If you are not confident of an exact date/figure, describe it in general terms ("centuries ago", "one of the tallest of its time") rather than stating a precise number or date you are not sure of.',
 }
 
 // Hardcoded rather than pulled from BUSINESS.md at runtime - these
@@ -41,7 +72,7 @@ Built for: construction business owners/admins, project managers, site superviso
 
 Honest limitations, never contradict these: no payment/invoicing processing; not a full accounting system; AI summaries/forecasts can be wrong and depend on data quality entered into the project; single currency per project; no free trial (early access demo + beta instead); no public pricing yet.
 
-Never invent: specific customer names, specific user counts, specific revenue figures, or pricing.
+Never invent: specific customer names, specific user counts, specific revenue figures, or pricing, or a statistic/date/source you are not confident is real.
 `.trim()
 
 export const socialPostResponseSchema = {
@@ -58,20 +89,26 @@ export const socialPostResponseSchema = {
 export async function buildSocialPrompt(theme, recentPosts) {
   const recentText =
     recentPosts.length > 0
-      ? `Recent posts (do not repeat these angles or phrasing):\n${recentPosts.map((p) => `- [${p.platform}/${p.theme}] ${p.caption.slice(0, 200)}`).join('\n')}`
+      ? `Recent posts (do not repeat these angles, jokes, facts, or phrasing):\n${recentPosts.map((p) => `- [${p.platform}/${p.theme}] ${p.caption.slice(0, 200)}`).join('\n')}`
       : 'No recent posts yet - this is one of the first.'
 
-  return `You are writing social media content for dakiyBuilds, a construction project management app. Today's theme: ${theme} - ${THEME_BRIEFS[theme]}
+  const ctaInstruction = CTA_THEMES.has(theme)
+    ? 'Both captions should end with a clear call to action pointing toward requesting a demo or joining the beta waitlist - never toward a free trial, self-serve signup, or any pricing.'
+    : "This post is meant to be genuinely worth reading/sharing on its own, not a pitch - do NOT force a call to action onto it. A light, natural mention that this is from the dakiyBuilds team is fine (e.g. in a sign-off or hashtag), but the content itself should stand alone. No 'request a demo' or 'join our beta' language here."
+
+  return `You are writing social media content for dakiyBuilds, a construction project management app. The goal is a genuinely engaging, varied account - not a wall of product pitches. Today's theme: ${theme} - ${THEME_BRIEFS[theme]}
+
+Write with real personality and a strong hook in the first line - something that makes someone stop scrolling. Aim for the kind of post people in construction would actually want to share or tag a coworker in. That said, stay within these guardrails: never invent a statistic, date, customer, price, or fact you're not confident is true; never punch down at any trade, nationality, gender, or group; keep humor good-natured, not edgy or crude; nothing that could read as unsafe advice about an actual job site.
 
 ${PRODUCT_FACTS}
 
 ${recentText}
 
 Write ONE post idea as JSON with these fields:
-- linkedinCaption: 80-150 words, professional but not corporate-stiff, can use a stat or a direct question as a hook. No hashtag spam - at most 3-5 relevant hashtags at the end.
-- instagramCaption: 40-100 words, punchier and more casual than LinkedIn, can use 1-2 emojis naturally (not excessive). At most 5-8 relevant hashtags at the end.
-- imageHeadline: A short, bold headline (under 8 words) for a graphic to accompany the post - this is NOT the caption, it's a big display line for a branded image card.
+- linkedinCaption: 60-150 words. Professional but with real voice - a strong opening line, not corporate throat-clearing. No hashtag spam - at most 3-5 relevant hashtags at the end.
+- instagramCaption: 30-100 words, punchier and more casual than LinkedIn, can use 1-2 emojis naturally (not excessive). At most 5-8 relevant hashtags at the end.
+- imageHeadline: A short, punchy headline (under 8 words) for a graphic to accompany the post - this is NOT the caption, it's a big display line for a branded image card. Make it stand alone and grab attention even without reading the caption.
 - imageSubtext: One short supporting line (under 15 words) for the same graphic, or empty string if the headline stands alone.
 
-Both captions should end with a clear call to action pointing toward requesting a demo or joining the beta waitlist - never toward a free trial, self-serve signup, or any pricing.`
+${ctaInstruction}`
 }

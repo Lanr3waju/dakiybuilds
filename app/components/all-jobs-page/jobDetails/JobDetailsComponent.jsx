@@ -75,23 +75,15 @@ function JobDetailsComponent() {
     // re-deriving a filename from the project's name - the old
     // approach meant two projects with similar names could collide on
     // the same storage object, and renaming a project broke its own
-    // picture. The existence check (fetch + content-type) stays,
-    // since site_picture_path can be null for a project with no
-    // picture uploaded yet.
+    // picture. site_picture_path is only ever set right after a
+    // confirmed-successful upload, so it's trusted directly here
+    // rather than re-verified with a separate existence-check fetch -
+    // that extra fetch was its own point of failure (CORS, timing)
+    // independent of whether the image actually existed.
     if (currentProject.site_picture_path) {
-      const url = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/project-site-picture/${currentProject.site_picture_path}`
-
-      fetch(url)
-        .then((response) => {
-          if (response.ok && response.headers.get('content-type').includes('image')) {
-            setPictureSrc(url)
-          } else {
-            setPictureSrc(null)
-          }
-        })
-        .catch(() => {
-          setPictureSrc(null)
-        })
+      setPictureSrc(
+        `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/project-site-picture/${currentProject.site_picture_path}`
+      )
     } else {
       setPictureSrc(null)
     }

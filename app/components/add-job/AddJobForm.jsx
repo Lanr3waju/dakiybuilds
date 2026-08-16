@@ -204,7 +204,6 @@ const AddJobForm = () => {
           </p>
           <div className="mt-2 flex items-center">
             <input
-              disabled={!jobData.jobName || !jobData.jobLocation}
               className="file-input file-input-bordered w-full max-w-md"
               type="file"
               accept="image/png, image/jpeg, image/webp"
@@ -215,9 +214,6 @@ const AddJobForm = () => {
             )}
             {picture && <DoneOutline className="ml-4 text-chalk" />}
           </div>
-          <p className="mt-1 font-Mono text-xs uppercase tracking-widest text-steel">
-            Add the project name and location below first to unlock this upload.
-          </p>
         </section>
 
         <h3 className="mb-1 mt-6 border-t border-line pt-4 font-Mono text-xs uppercase tracking-widest text-chalk">
