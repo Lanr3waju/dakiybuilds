@@ -16,7 +16,7 @@ function RequestDemoForm() {
       name: form.name.value,
       email: form.email.value,
       phone: form.phone.value,
-      interest: form.interest.value,
+      interest: 'demo',
       source: typeof document !== 'undefined' ? document.referrer : '',
     }
 
@@ -30,7 +30,7 @@ function RequestDemoForm() {
         const data = await res.json().catch(() => ({}))
         throw new Error(data.error || 'Something went wrong. Please try again.')
       }
-      track('demo_request_submitted', { interest: payload.interest })
+      track('demo_request_submitted')
       setStatus('success')
     } catch (err) {
       setErrorMsg(err.message || 'Something went wrong. Please try again.')
@@ -56,8 +56,8 @@ function RequestDemoForm() {
         Request a demo
       </h3>
       <p className="mt-1 font-Plex text-sm text-steel">
-        Leave your details and tell us what you&apos;re after - we&apos;ll set up a short call
-        or add you straight to the beta. No card, no sales team.
+        Leave your details and we&apos;ll set up a short call on your schedule.
+        No card, no sales team.
       </p>
       <form className="mt-4 flex flex-col" onSubmit={handleSubmit}>
         <input
@@ -77,39 +77,12 @@ function RequestDemoForm() {
           required
         />
         <input
-          className="mb-3 w-full rounded-sm border border-line bg-ink px-4 py-3 font-Plex text-concrete placeholder:text-steel focus:border-chalk focus:outline-none"
+          className="mb-4 w-full rounded-sm border border-line bg-ink px-4 py-3 font-Plex text-concrete placeholder:text-steel focus:border-chalk focus:outline-none"
           id="phone"
           type="tel"
           name="phone"
           placeholder="Phone number (optional - fastest way to reach you)"
         />
-
-        <fieldset className="mb-3">
-          <legend className="mb-2 font-Mono text-xs uppercase tracking-widest text-steel">
-            I&apos;m looking to
-          </legend>
-          <div className="flex flex-col gap-2">
-            {[
-              { value: 'demo', label: 'See a live demo' },
-              { value: 'beta', label: 'Join as a beta tester' },
-              { value: 'waitlist', label: 'Just get on the waitlist for now' },
-            ].map(({ value, label }) => (
-              <label
-                key={value}
-                className="flex cursor-pointer items-center gap-2 font-Plex text-sm text-concrete"
-              >
-                <input
-                  type="radio"
-                  name="interest"
-                  value={value}
-                  defaultChecked={value === 'demo'}
-                  className="h-4 w-4 accent-safety"
-                />
-                {label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
 
         {status === 'error' && (
           <p className="mb-3 font-Mono text-xs text-red-400">{errorMsg}</p>
@@ -120,7 +93,7 @@ function RequestDemoForm() {
           type="submit"
           disabled={status === 'submitting'}
         >
-          {status === 'submitting' ? 'Sending…' : 'Send request'}
+          {status === 'submitting' ? 'Sending…' : 'Request a demo'}
         </button>
 
         <p className="mt-3 font-Mono text-[11px] uppercase tracking-widest text-steel">

@@ -32,9 +32,9 @@ function GetStartedSection() {
             Let&apos;s get you on site
           </h2>
           <p className="mt-4 max-w-md font-Plex text-base leading-relaxed text-steel">
-            We&apos;re bringing on early access partners a few at a time. Tell us a bit
-            about your work and we&apos;ll set you up - as a live demo, a beta tester,
-            or just a heads-up when we open up further.
+            We&apos;re bringing on early access partners a few at a time. Tell us a
+            bit about your work and we&apos;ll set up a short demo on your
+            schedule.
           </p>
         </ScrollRevealComponent>
 

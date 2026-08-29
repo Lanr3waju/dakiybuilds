@@ -3,7 +3,6 @@ import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
 
-const ALLOWED_INTERESTS = ['demo', 'beta', 'waitlist']
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 
 export async function POST(request) {
@@ -17,7 +16,7 @@ export async function POST(request) {
   const name = (body.name || '').trim()
   const email = (body.email || '').trim()
   const phone = (body.phone || '').trim()
-  const interest = ALLOWED_INTERESTS.includes(body.interest) ? body.interest : 'demo'
+  const interest = 'demo'
   const source = (body.source || '').trim().slice(0, 500)
 
   if (!name || !email) {

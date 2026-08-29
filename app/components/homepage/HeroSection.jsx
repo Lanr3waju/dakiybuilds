@@ -1,6 +1,5 @@
-import { ArrowForwardRounded, EventAvailableRounded } from '@mui/icons-material'
+import { EventAvailableRounded } from '@mui/icons-material'
 import LiveBlueprint from './LiveBlueprint'
-import { Link } from 'react-scroll'
 import { track } from '@vercel/analytics'
 
 const trades = [
@@ -40,17 +39,6 @@ function HeroSection() {
           >
             Request a demo <EventAvailableRounded fontSize="small" />
           </button>
-          <Link
-            to="get-started"
-            spy={true}
-            smooth={true}
-            offset={0}
-            duration={1000}
-            onClick={() => track('waitlist_link_clicked', { location: 'hero' })}
-            className="flex cursor-pointer items-center gap-1 font-Mono text-sm uppercase tracking-widest text-chalk underline underline-offset-4"
-          >
-            Join the beta waitlist <ArrowForwardRounded fontSize="small" />
-          </Link>
         </div>
 
         <div className="mt-10 flex flex-wrap gap-3 font-Mono text-xs uppercase tracking-widest text-steel">
