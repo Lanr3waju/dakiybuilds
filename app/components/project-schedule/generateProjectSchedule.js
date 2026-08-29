@@ -8,6 +8,15 @@ import { SCHEDULE_TEMPLATES, getFallbackTemplate } from './scheduleTemplates'
 // intentionally simple (no parallel phases) - it's a starting
 // schedule the user is expected to fine-tune afterward in the Gantt
 // UI, not a final CPM-optimized plan.
+//
+// Milestone phases are a special case: a milestone is meant to be a
+// single-day checkpoint (start === end), not a multi-day bar - that
+// zero-duration shape is what makes frappe-gantt (and Gantt charts in
+// general) render it as a diamond marker instead of a normal task
+// bar. So a milestone's `weight` still reserves its share of the
+// timeline (so surrounding phases aren't crammed together), but the
+// milestone itself is placed as a single-day marker at the *end* of
+// that reserved window, not stretched across the whole thing.
 function scheduleDates(phases, startDate, finishDate) {
   const start = new Date(startDate)
   const finish = new Date(finishDate)
@@ -17,11 +26,15 @@ function scheduleDates(phases, startDate, finishDate) {
   let cursor = new Date(start)
   return phases.map((phase) => {
     const phaseDays = Math.max(1, Math.round((phase.weight / totalWeight) * totalDays))
-    const phaseStart = new Date(cursor)
-    const phaseEnd = new Date(cursor)
-    phaseEnd.setDate(phaseEnd.getDate() + phaseDays - 1)
-    cursor = new Date(phaseEnd)
+    const windowStart = new Date(cursor)
+    const windowEnd = new Date(cursor)
+    windowEnd.setDate(windowEnd.getDate() + phaseDays - 1)
+    cursor = new Date(windowEnd)
     cursor.setDate(cursor.getDate() + 1)
+
+    const phaseStart = phase.milestone ? windowEnd : windowStart
+    const phaseEnd = windowEnd
+
     return {
       ...phase,
       start_date: phaseStart.toISOString().slice(0, 10),

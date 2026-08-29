@@ -1,1 +1,60 @@
-@import 'gantt-task-react/dist/index.css';
+@import 'frappe-gantt/dist/frappe-gantt.css';
+
+/* frappe-gantt renders as SVG, so styling targets its generated
+   classes directly rather than component props for most of this. */
+
+.gantt-scroll-wrapper {
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+/* Summary/parent rows (a phase that has sub-tasks under it) get a
+   darker, taller bar so they read as a grouping, not just another
+   task - the closest visual equivalent to gantt-task-react's old
+   "project" bar type without needing native hierarchy support. */
+.bar-wrapper.bar-summary .bar {
+  fill: #161e2e;
+}
+.bar-wrapper.bar-summary .bar-progress {
+  fill: #4fc3e0;
+}
+
+/* Milestones: frappe-gantt has no built-in diamond marker (this is
+   a known, still-open gap in the library itself - see
+   github.com/frappe/gantt/issues/521) - a zero-duration task just
+   renders as a very thin ordinary rectangle otherwise. clip-path
+   reshapes that rectangle into an actual diamond so a milestone
+   reads as visually distinct from a normal task bar at a glance. */
+.bar-wrapper.bar-milestone .bar {
+  fill: #ff6a13;
+  clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+}
+.bar-wrapper.bar-milestone .bar-progress {
+  display: none;
+}
+
+/* Critical path: red outline on the bar so a delay-sensitive task is
+   visible at a glance without needing to open it. Outline rather
+   than a full color swap so progress/milestone coloring underneath
+   still reads correctly. */
+.bar-wrapper.bar-critical .bar,
+.bar-wrapper.bar-critical .bar-progress {
+  stroke: #ef4444;
+  stroke-width: 2px;
+}
+
+/* Bigger touch targets on small screens - the default bar/handle
+   sizing is tuned for a mouse pointer, not a fingertip. */
+@media (max-width: 640px) {
+  .gantt .bar {
+    height: 24px !important;
+  }
+  .gantt .handle {
+    width: 10px !important;
+  }
+  .gantt-container .grid-header,
+  .gantt-container .lower-text,
+  .gantt-container .upper-text {
+    font-size: 11px;
+  }
+}
