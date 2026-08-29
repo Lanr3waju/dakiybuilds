@@ -92,9 +92,18 @@ export async function buildSocialPrompt(theme, recentPosts) {
       ? `Recent posts (do not repeat these angles, jokes, facts, or phrasing):\n${recentPosts.map((p) => `- [${p.platform}/${p.theme}] ${p.caption.slice(0, 200)}`).join('\n')}`
       : 'No recent posts yet - this is one of the first.'
 
+  // Public URL used in post CTAs. LinkedIn renders a plain URL in post
+  // text as a live clickable link, so it's inserted directly into the
+  // caption there. Instagram never makes caption links clickable
+  // (their platform rule, not something a caption can work around) -
+  // the only clickable path is the profile's bio link, so Instagram
+  // captions point there by name instead of repeating a dead URL.
+  const SITE_URL = 'https://dakiybuilds.vercel.app'
+  const LINKEDIN_CTA_URL = `${SITE_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=organic`
+
   const ctaInstruction = CTA_THEMES.has(theme)
-    ? 'Both captions should end with a clear call to action pointing toward requesting a demo or joining the beta waitlist - never toward a free trial, self-serve signup, or any pricing.'
-    : "This post is meant to be genuinely worth reading/sharing on its own, not a pitch - do NOT force a call to action onto it. A light, natural mention that this is from the dakiyBuilds team is fine (e.g. in a sign-off or hashtag), but the content itself should stand alone. No 'request a demo' or 'join our beta' language here."
+    ? `Both captions should end with a clear call to action pointing toward requesting a demo - never toward a free trial, self-serve signup, or any pricing. For linkedinCaption specifically: the call to action MUST include this exact URL as plain text so it renders as a clickable link: ${LINKEDIN_CTA_URL} - e.g. "Request a demo: ${LINKEDIN_CTA_URL}". For instagramCaption specifically: Instagram never makes links in captions clickable, so do NOT include a URL - instead say "link in bio" (or equivalent) as the way to act on the CTA.`
+    : "This post is meant to be genuinely worth reading/sharing on its own, not a pitch - do NOT force a call to action onto it. A light, natural mention that this is from the dakiyBuilds team is fine (e.g. in a sign-off or hashtag), but the content itself should stand alone. No 'request a demo', URL, or 'link in bio' language here."
 
   return `You are writing social media content for dakiyBuilds, a construction project management app. The goal is a genuinely engaging, varied account - not a wall of product pitches. Today's theme: ${theme} - ${THEME_BRIEFS[theme]}
 
