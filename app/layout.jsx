@@ -31,6 +31,7 @@ export default function RootLayout({ children }) {
     <html data-theme="dim" id="app" lang="en" className={`${bodyClass} ${fontVariables}`}>
       <head>
         <title>{title}</title>
+        <meta name="google-site-verification" content="bbtqEfiTeo-LGg_EzJ5UE-jPXO65wZh074_bkgVXZ0A" />
       </head>
       <Context>
         <body
