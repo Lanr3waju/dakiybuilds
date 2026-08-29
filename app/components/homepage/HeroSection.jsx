@@ -1,6 +1,7 @@
 import { ArrowForwardRounded, EventAvailableRounded } from '@mui/icons-material'
 import LiveBlueprint from './LiveBlueprint'
 import { Link } from 'react-scroll'
+import { track } from '@vercel/analytics'
 
 const trades = [
   'General contractors',
@@ -31,9 +32,10 @@ function HeroSection() {
 
         <div className="mt-7 flex flex-wrap items-center gap-4">
           <button
-            onClick={() =>
+            onClick={() => {
+              track('demo_modal_opened', { location: 'hero' })
               document.getElementById('request_demo_modal').showModal()
-            }
+            }}
             className="flex cursor-pointer items-center gap-2 rounded-sm bg-safety px-7 py-3 font-Mono text-sm uppercase tracking-widest text-ink transition-transform hover:-translate-y-0.5"
           >
             Request a demo <EventAvailableRounded fontSize="small" />
@@ -44,6 +46,7 @@ function HeroSection() {
             smooth={true}
             offset={0}
             duration={1000}
+            onClick={() => track('waitlist_link_clicked', { location: 'hero' })}
             className="flex cursor-pointer items-center gap-1 font-Mono text-sm uppercase tracking-widest text-chalk underline underline-offset-4"
           >
             Join the beta waitlist <ArrowForwardRounded fontSize="small" />

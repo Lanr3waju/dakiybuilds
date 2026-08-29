@@ -1,5 +1,6 @@
 import { Link } from 'react-scroll'
 import Logo from '../utils/Logo'
+import { track } from '@vercel/analytics'
 
 function HomePageHeader() {
   return (
@@ -19,9 +20,10 @@ function HomePageHeader() {
         </Link>
         <button
           className="cursor-pointer rounded-sm bg-safety px-4 py-2 font-Mono text-xs uppercase tracking-widest text-ink transition-transform hover:-translate-y-0.5 md:px-6 md:py-2.5"
-          onClick={() =>
+          onClick={() => {
+            track('demo_modal_opened', { location: 'header' })
             document.getElementById('request_demo_modal').showModal()
-          }
+          }}
         >
           Request a demo
         </button>

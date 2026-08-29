@@ -49,6 +49,14 @@ function GetStartedSection() {
           </ul>
         </ScrollRevealComponent>
 
+        <ScrollRevealComponent delay={120}>
+          <p className="mt-7 max-w-md border-l-2 border-safety/60 pl-4 font-Plex text-sm italic leading-relaxed text-steel">
+            We&apos;re a small team, not a call center. When you request a demo,
+            one of us calls or emails you directly - there&apos;s no sales team
+            in between.
+          </p>
+        </ScrollRevealComponent>
+
         <ScrollRevealComponent delay={150}>
           <button
             id="login-signup"
