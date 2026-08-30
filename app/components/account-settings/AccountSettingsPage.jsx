@@ -36,6 +36,7 @@ function AccountSettingsPage() {
   const { showToast } = useToast()
   const [passwordForm, setPasswordForm] = useState({ newPassword: '', confirmPassword: '' })
   const [isSavingPassword, setIsSavingPassword] = useState(false)
+  const [theme, setTheme] = useState('dakiy')
 
   useEffect(() => {
     // Server-checked (SOCIAL_ADMIN_EMAILS), not inferred from
@@ -44,6 +45,19 @@ function AccountSettingsPage() {
     // allowlist itself.
     canManageSocialPosts().then(setShowSocialSection)
   }, [])
+
+  useEffect(() => {
+    if (window.localStorage.getItem('dakiy-theme') === 'dakiy-dark') {
+      setTheme('dakiy-dark')
+    }
+  }, [])
+
+  const updateTheme = (nextTheme) => {
+    setTheme(nextTheme)
+    window.localStorage.setItem('dakiy-theme', nextTheme)
+    document.documentElement.dataset.theme = nextTheme
+    window.dispatchEvent(new CustomEvent('dakiy-theme-change', { detail: nextTheme }))
+  }
 
   useEffect(() => {
     const load = async () => {
@@ -165,16 +179,49 @@ function AccountSettingsPage() {
   }
 
   return (
-    <main className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
-      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+    <main className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
+      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
         You, not just this project
       </p>
-      <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+      <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
         Account Settings
       </h1>
 
-      <section className="mt-5 rounded-sm border border-line bg-panel p-4">
-        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+      <section className="mt-5 rounded-lg border border-line bg-panel p-4">
+        <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">Appearance</p>
+        <p className="mt-2 font-Roboto text-sm text-steel">
+          Choose the workspace theme that is easiest on your eyes.
+        </p>
+        <div className="mt-4 inline-flex rounded-lg border border-line bg-canvas p-1">
+          <button
+            type="button"
+            onClick={() => updateTheme('dakiy')}
+            aria-pressed={theme === 'dakiy'}
+            className={`rounded-md px-4 py-2 font-Roboto text-sm font-semibold transition-colors ${
+              theme === 'dakiy'
+                ? 'bg-safety text-white shadow-sm'
+                : 'text-steel hover:text-concrete'
+            }`}
+          >
+            Light mode
+          </button>
+          <button
+            type="button"
+            onClick={() => updateTheme('dakiy-dark')}
+            aria-pressed={theme === 'dakiy-dark'}
+            className={`rounded-md px-4 py-2 font-Roboto text-sm font-semibold transition-colors ${
+              theme === 'dakiy-dark'
+                ? 'bg-chalk text-[#0E1420] shadow-sm'
+                : 'text-steel hover:text-concrete'
+            }`}
+          >
+            Dark mode
+          </button>
+        </div>
+      </section>
+
+      <section className="mt-5 rounded-lg border border-line bg-panel p-4">
+        <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
           Your Profile
         </p>
         <form
@@ -198,7 +245,7 @@ function AccountSettingsPage() {
             }
           />
           <input
-            className="input input-bordered w-full font-Mono tabular-nums"
+            className="input input-bordered w-full font-Roboto tabular-nums"
             type="tel"
             placeholder="Phone number"
             value={profileForm.tel}
@@ -206,16 +253,16 @@ function AccountSettingsPage() {
               setProfileForm({ ...profileForm, tel: e.target.value })
             }
           />
-          <p className="font-Plex text-sm text-steel">Email: {user?.email}</p>
+          <p className="font-Roboto text-sm text-steel">Email: {user?.email}</p>
           {profileStatus && (
             <p
-              className={`font-Plex text-sm ${profileStatus.type === 'success' ? 'text-chalk' : 'text-red-400'}`}
+              className={`font-Roboto text-sm ${profileStatus.type === 'success' ? 'text-chalk' : 'text-red-700'}`}
             >
               {profileStatus.message}
             </p>
           )}
           <button
-            className="rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40 md:w-fit"
+            className="rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:opacity-40 md:w-fit"
             type="submit"
             disabled={isSavingProfile}
           >
@@ -224,8 +271,8 @@ function AccountSettingsPage() {
         </form>
       </section>
 
-      <section className="mt-5 rounded-sm border border-line bg-panel p-4">
-        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+      <section className="mt-5 rounded-lg border border-line bg-panel p-4">
+        <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
           Organization
         </p>
         <form className="mt-3 flex flex-col gap-3" onSubmit={handleOrgSubmit}>
@@ -242,7 +289,7 @@ function AccountSettingsPage() {
             onChange={(e) => setOrgForm({ ...orgForm, email: e.target.value })}
           />
           <input
-            className="input input-bordered w-full font-Mono tabular-nums"
+            className="input input-bordered w-full font-Roboto tabular-nums"
             type="tel"
             placeholder="Organization phone"
             value={orgForm.phone}
@@ -250,14 +297,14 @@ function AccountSettingsPage() {
           />
           <div className="flex gap-3">
             <input
-              className="input input-bordered w-full font-Mono tabular-nums"
+              className="input input-bordered w-full font-Roboto tabular-nums"
               type="number"
               placeholder="Year founded"
               value={orgForm.founded_year}
               onChange={(e) => setOrgForm({ ...orgForm, founded_year: e.target.value })}
             />
             <input
-              className="input input-bordered w-full font-Mono tabular-nums"
+              className="input input-bordered w-full font-Roboto tabular-nums"
               type="number"
               placeholder="Number of staff"
               value={orgForm.number_of_staffs}
@@ -266,7 +313,7 @@ function AccountSettingsPage() {
           </div>
           <div>
             <input
-              className="input input-bordered w-full font-Mono uppercase"
+              className="input input-bordered w-full font-Roboto uppercase"
               placeholder="Holiday country code (e.g. NG, US, GB)"
               maxLength={2}
               value={orgForm.holiday_country}
@@ -274,20 +321,20 @@ function AccountSettingsPage() {
                 setOrgForm({ ...orgForm, holiday_country: e.target.value.toUpperCase() })
               }
             />
-            <p className="mt-1 font-Plex text-xs text-steel">
+            <p className="mt-1 font-Roboto text-xs text-steel">
               2-letter country code. Used by the AI forecast to factor public holidays into
               schedule projections.
             </p>
           </div>
           {orgStatus && (
             <p
-              className={`font-Plex text-sm ${orgStatus.type === 'success' ? 'text-chalk' : 'text-red-400'}`}
+              className={`font-Roboto text-sm ${orgStatus.type === 'success' ? 'text-chalk' : 'text-red-700'}`}
             >
               {orgStatus.message}
             </p>
           )}
           <button
-            className="rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40 md:w-fit"
+            className="rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:opacity-40 md:w-fit"
             type="submit"
             disabled={isSavingOrg}
           >
@@ -297,17 +344,17 @@ function AccountSettingsPage() {
       </section>
 
       {showSocialSection && (
-        <section className="mt-5 rounded-sm border border-line bg-panel p-4">
-          <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+        <section className="mt-5 rounded-lg border border-line bg-panel p-4">
+          <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
             Social Media
           </p>
-          <p className="mt-2 max-w-md font-Plex text-sm text-steel">
+          <p className="mt-2 max-w-md font-Roboto text-sm text-steel">
             A post generates and publishes automatically every day (Instagram + LinkedIn, no
             review step). Use this to generate and publish one on demand - useful for checking
             output quality, or just posting something today without waiting for the schedule.
           </p>
           <button
-            className="mt-3 rounded-sm border border-chalk px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-chalk transition-colors hover:bg-chalk hover:text-ink disabled:opacity-40"
+            className="mt-3 rounded-lg border border-chalk px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-chalk transition-colors hover:bg-chalk hover:text-white disabled:opacity-40"
             onClick={handlePostNow}
             disabled={isPosting}
           >
@@ -316,8 +363,8 @@ function AccountSettingsPage() {
         </section>
       )}
 
-      <section className="mt-5 rounded-sm border border-line bg-panel p-4">
-        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+      <section className="mt-5 rounded-lg border border-line bg-panel p-4">
+        <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
           Change Password
         </p>
         <form className="mt-3 flex flex-col gap-3" onSubmit={handlePasswordSubmit}>
@@ -340,7 +387,7 @@ function AccountSettingsPage() {
             }
           />
           <button
-            className="rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40 md:w-fit"
+            className="rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:opacity-40 md:w-fit"
             type="submit"
             disabled={isSavingPassword}
           >
@@ -349,12 +396,12 @@ function AccountSettingsPage() {
         </form>
       </section>
 
-      <section className="mt-6 rounded-sm border border-safety/40 bg-safety/5 p-4 text-center">
-        <h3 className="my-2 font-Plex text-sm text-concrete">
+      <section className="mt-6 rounded-lg border border-safety/40 bg-safety/5 p-4 text-center">
+        <h3 className="my-2 font-Roboto text-sm text-concrete">
           Sign out of your account
         </h3>
         <form action="/auth/logout" method="post">
-          <button className="mx-auto mt-2 block w-full rounded-sm border border-safety px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-safety transition-colors hover:bg-safety hover:text-ink md:w-auto">
+          <button className="mx-auto mt-2 block w-full rounded-lg border border-safety px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-safety transition-colors hover:bg-safety hover:text-white md:w-auto">
             Sign Out
           </button>
         </form>

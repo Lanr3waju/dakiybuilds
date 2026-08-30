@@ -32,7 +32,7 @@ const currencies = [
   'INR', 'CAD', 'AUD', 'AED', 'CNY', 'JPY', 'BRL', 'MXN', 'PHP', 'PKR',
 ]
 
-const fieldLabel = 'mt-4 block font-Mono text-xs uppercase tracking-widest text-steel'
+const fieldLabel = 'mt-4 block font-Roboto text-xs uppercase tracking-widest text-steel'
 
 const AddJobForm = () => {
   const initialJobData = {
@@ -159,8 +159,8 @@ const AddJobForm = () => {
 
   if (!isOrgAdmin) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-ink p-4">
-        <h1 className="max-w-md rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+      <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+        <h1 className="max-w-md rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
           Only organization admins can add new projects. Ask your Super Admin to add this one.
         </h1>
       </div>
@@ -168,15 +168,15 @@ const AddJobForm = () => {
   }
 
   return (
-    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+    <div className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
       <SuccessModal />
-      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
         New project
       </p>
-      <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+      <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
         Add Job
       </h1>
-      <p className="mt-2 max-w-2xl font-Plex text-sm text-steel">
+      <p className="mt-2 max-w-2xl font-Roboto text-sm text-steel">
         Fields marked required are what we use to track and forecast this
         project. Everything else is optional context you can add now or
         later.
@@ -185,10 +185,10 @@ const AddJobForm = () => {
       <form
         ref={containerRef}
         onSubmit={handleSubmission}
-        className="mx-auto mt-5 flex w-full max-w-3xl flex-col rounded-sm border border-line bg-panel p-6 md:p-8"
+        className="mx-auto mt-5 flex w-full max-w-3xl flex-col rounded-lg border border-line bg-panel p-6 md:p-8"
       >
         <Link
-          className="ml-auto rounded-sm border border-line px-3 py-1 font-Mono text-xs uppercase tracking-widest text-steel hover:text-red-400"
+          className="ml-auto rounded-lg border border-line px-3 py-1 font-Roboto text-xs uppercase tracking-widest text-steel hover:text-red-700"
           href="/dakiyboard"
         >
           Cancel
@@ -196,7 +196,7 @@ const AddJobForm = () => {
 
         {/* File Upload */}
         <section className="mt-2">
-          <p className="font-Plex text-sm text-steel">
+          <p className="font-Roboto text-sm text-steel">
             Upload a site picture, if available.{' '}
             <span className="text-safety">
               (1MB maximum) wait for the &apos;uploaded successfully&apos; alert before leaving the page.
@@ -216,7 +216,7 @@ const AddJobForm = () => {
           </div>
         </section>
 
-        <h3 className="mb-1 mt-6 border-t border-line pt-4 font-Mono text-xs uppercase tracking-widest text-chalk">
+        <h3 className="mb-1 mt-6 border-t border-line pt-4 font-Roboto text-xs uppercase tracking-widest text-chalk">
           Required
         </h3>
 
@@ -231,7 +231,7 @@ const AddJobForm = () => {
           onChange={handleInputChange}
         />
         {errors.jobName && (
-          <p className="mt-1 font-Plex text-sm text-red-400">{errors.jobName}</p>
+          <p className="mt-1 font-Roboto text-sm text-red-700">{errors.jobName}</p>
         )}
 
         <label htmlFor="jobType" className={fieldLabel}>Project Type</label>
@@ -253,7 +253,7 @@ const AddJobForm = () => {
           ))}
         </select>
         {errors.jobType && (
-          <p className="mt-1 font-Plex text-sm text-red-400">{errors.jobType}</p>
+          <p className="mt-1 font-Roboto text-sm text-red-700">{errors.jobType}</p>
         )}
 
         <label htmlFor="jobLocation" className={fieldLabel}>Location</label>
@@ -268,7 +268,7 @@ const AddJobForm = () => {
           onChange={handleInputChange}
         />
         {errors.jobLocation && (
-          <p className="mt-1 font-Plex text-sm text-red-400">{errors.jobLocation}</p>
+          <p className="mt-1 font-Roboto text-sm text-red-700">{errors.jobLocation}</p>
         )}
 
         <div className="flex w-full items-start gap-3">
@@ -303,7 +303,7 @@ const AddJobForm = () => {
           </div>
         </div>
         {errors.contractSum && (
-          <p className="mt-1 font-Plex text-sm text-red-400">{errors.contractSum}</p>
+          <p className="mt-1 font-Roboto text-sm text-red-700">{errors.contractSum}</p>
         )}
 
         <div className="flex w-full items-start gap-3">
@@ -319,7 +319,7 @@ const AddJobForm = () => {
               onChange={handleInputChange}
             />
             {errors.agreedStartDate && (
-              <p className="mt-1 font-Plex text-sm text-red-400">
+              <p className="mt-1 font-Roboto text-sm text-red-700">
                 {errors.agreedStartDate}
               </p>
             )}
@@ -336,14 +336,14 @@ const AddJobForm = () => {
               onChange={handleInputChange}
             />
             {errors.estimatedFinishDate && (
-              <p className="mt-1 font-Plex text-sm text-red-400">
+              <p className="mt-1 font-Roboto text-sm text-red-700">
                 {errors.estimatedFinishDate}
               </p>
             )}
           </div>
         </div>
 
-        <h3 className="mb-1 mt-6 border-t border-line pt-4 font-Mono text-xs uppercase tracking-widest text-chalk">
+        <h3 className="mb-1 mt-6 border-t border-line pt-4 font-Roboto text-xs uppercase tracking-widest text-chalk">
           Optional
         </h3>
 
@@ -378,7 +378,7 @@ const AddJobForm = () => {
           onChange={handleInputChange}
         />
         {errors.clientEmail && (
-          <p className="mt-1 font-Plex text-sm text-red-400">{errors.clientEmail}</p>
+          <p className="mt-1 font-Roboto text-sm text-red-700">{errors.clientEmail}</p>
         )}
 
         <label htmlFor="projectDescription" className={fieldLabel}>Project Description</label>
@@ -393,7 +393,7 @@ const AddJobForm = () => {
         ></textarea>
 
         <button
-          className="mt-6 rounded-sm bg-safety px-5 py-3 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
+          className="mt-6 rounded-lg bg-safety px-5 py-3 font-Roboto text-xs uppercase tracking-widest text-white disabled:opacity-40"
           disabled={isLoading}
         >
           {isLoading ? (

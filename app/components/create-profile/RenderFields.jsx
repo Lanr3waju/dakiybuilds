@@ -9,7 +9,7 @@ export const renderInputField = (
 ) => {
   return (
     <div className="mb-4">
-      <label htmlFor={name} className="block font-Mono text-xs uppercase tracking-widest text-steel">
+      <label htmlFor={name} className="block font-Roboto text-xs uppercase tracking-widest text-steel">
         {label}
       </label>
       <input
@@ -20,11 +20,11 @@ export const renderInputField = (
         onChange={handleChange}
         ref={inputRef}
         className={`input mt-1 w-full ${
-          type === 'tel' || type === 'number' ? 'font-Mono tabular-nums' : ''
+          type === 'tel' || type === 'number' ? 'font-Roboto tabular-nums' : ''
         } ${error ? 'input-error' : 'input-bordered'}`}
       />
       {error && (
-        <p className="mt-1 font-Plex text-sm text-red-400">
+        <p className="mt-1 font-Roboto text-sm text-red-700">
           {error}
         </p>
       )}

@@ -20,7 +20,7 @@ import {
   CalendarMonthSharp,
 } from '@mui/icons-material'
 
-const rowLabel = 'block font-Mono text-xs uppercase tracking-widest text-steel'
+const rowLabel = 'block font-Roboto text-xs uppercase tracking-widest text-steel'
 
 // A single, clear timeline status instead of three overlapping
 // date-math fields (total duration, remaining time, and lapse time,
@@ -133,14 +133,14 @@ function JobDetailsComponent() {
   return (
     <>
       <LoadJobModal currentProject={currentProject} />
-      <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+      <div className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
         <header>
-          <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+          <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
             {currentProject.type || 'Project'}
           </p>
-          <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+          <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
             {currentProject.name}{' '}
-            <span className="font-Plex text-lg font-normal normal-case text-steel">
+            <span className="font-Roboto text-lg font-normal normal-case text-steel">
               ({currentProject.location})
             </span>
           </h1>
@@ -149,8 +149,8 @@ function JobDetailsComponent() {
         {update && <UpdateNotification projectID={currentProject.id} />}
 
         {/* Progress + quick nav */}
-        <section className="mt-4 rounded-sm border border-line bg-panel p-4">
-          <div className="flex items-center justify-between font-Mono text-xs uppercase tracking-widest text-steel">
+        <section className="mt-4 rounded-lg border border-line bg-panel p-4">
+          <div className="flex items-center justify-between font-Roboto text-xs uppercase tracking-widest text-steel">
             <span>Progress</span>
             <span className="tabular-nums text-concrete">{currentProject.progress || 0}%</span>
           </div>
@@ -165,21 +165,21 @@ function JobDetailsComponent() {
             <Link
               href="/project-team"
               onClick={goToSection}
-              className="flex items-center gap-1.5 rounded-sm border border-line px-3 py-1.5 font-Mono text-xs uppercase tracking-widest text-steel hover:border-chalk hover:text-chalk"
+              className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 font-Roboto text-xs uppercase tracking-widest text-steel hover:border-chalk hover:text-chalk"
             >
               <GroupsSharp fontSize="small" /> Team
             </Link>
             <Link
               href="/project-documents"
               onClick={goToSection}
-              className="flex items-center gap-1.5 rounded-sm border border-line px-3 py-1.5 font-Mono text-xs uppercase tracking-widest text-steel hover:border-chalk hover:text-chalk"
+              className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 font-Roboto text-xs uppercase tracking-widest text-steel hover:border-chalk hover:text-chalk"
             >
               <FolderSharp fontSize="small" /> Documents
             </Link>
             <Link
               href="/project-schedule"
               onClick={goToSection}
-              className="flex items-center gap-1.5 rounded-sm border border-line px-3 py-1.5 font-Mono text-xs uppercase tracking-widest text-steel hover:border-chalk hover:text-chalk"
+              className="flex items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 font-Roboto text-xs uppercase tracking-widest text-steel hover:border-chalk hover:text-chalk"
             >
               <CalendarMonthSharp fontSize="small" /> Schedule
             </Link>
@@ -188,10 +188,10 @@ function JobDetailsComponent() {
 
         <section className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
           {/* Left: site picture + financial summary */}
-          <section className="rounded-sm border border-line bg-panel p-4">
+          <section className="rounded-lg border border-line bg-panel p-4">
             {pictureSrc ? (
               <Image
-                className="h-auto w-full rounded-sm object-contain"
+                className="h-auto w-full rounded-lg object-contain"
                 priority
                 quality={100}
                 width={800}
@@ -200,43 +200,43 @@ function JobDetailsComponent() {
                 alt="Picture of site"
               />
             ) : (
-              <BlueprintPlaceholder className="h-72 rounded-sm" />
+              <BlueprintPlaceholder className="h-72 rounded-lg" />
             )}
 
             <div className="mt-4 flex flex-col gap-3">
               <p>
                 <span className={rowLabel}>Project Contract Sum</span>
-                <span className="font-Mono text-lg tabular-nums text-concrete">
+                <span className="font-Roboto text-lg tabular-nums text-concrete">
                   {currency} {addCommasToMoney(projectSumAndDate.projectContractSum)}
                 </span>
               </p>
               <p>
                 <span className={rowLabel}>Balance Due to Contractor</span>
-                <span className="font-Mono text-lg tabular-nums text-concrete">
+                <span className="font-Roboto text-lg tabular-nums text-concrete">
                   {currency} {addCommasToMoney(projectSumAndDate.projectContractSum - contractPayments)}
                 </span>
               </p>
               <p>
                 <span className={rowLabel}>Initial Advance Payment</span>
-                <span className="font-Mono text-sm tabular-nums text-steel">
+                <span className="font-Roboto text-sm tabular-nums text-steel">
                   {currency} {addCommasToMoney(currentProject.initial_advance_payment)}
                 </span>
               </p>
               <p>
                 <span className={rowLabel}>Total Contract Payments</span>
-                <span className="font-Mono text-sm tabular-nums text-steel">
+                <span className="font-Roboto text-sm tabular-nums text-steel">
                   {currency} {addCommasToMoney(contractPayments)}
                 </span>
               </p>
               <p>
                 <span className={rowLabel}>Budget</span>
-                <span className="font-Mono text-sm tabular-nums text-steel">
+                <span className="font-Roboto text-sm tabular-nums text-steel">
                   {currency} {addCommasToMoney(totalBudget)}
                 </span>
               </p>
               <p>
                 <span className={rowLabel}>Expenditure</span>
-                <span className="font-Mono text-sm tabular-nums text-steel">
+                <span className="font-Roboto text-sm tabular-nums text-steel">
                   {currency} {addCommasToMoney(totalExpenditure)}
                 </span>
               </p>
@@ -244,24 +244,24 @@ function JobDetailsComponent() {
           </section>
 
           {/* Right: project + client details, actions */}
-          <section className="rounded-sm border border-line bg-panel p-4">
+          <section className="rounded-lg border border-line bg-panel p-4">
             <p>
               <span className={rowLabel}>Project start date</span>
-              <span className="font-Plex text-sm text-concrete">{currentProject.start_date}</span>
+              <span className="font-Roboto text-sm text-concrete">{currentProject.start_date}</span>
             </p>
             <p className="mt-3">
               <span className={rowLabel}>Estimated finish date</span>
-              <span className="font-Plex text-sm text-concrete">{projectSumAndDate.projectFinishDate}</span>
+              <span className="font-Roboto text-sm text-concrete">{projectSumAndDate.projectFinishDate}</span>
             </p>
             <p className="mt-3">
               <span className={rowLabel}>Total planned duration</span>
-              <span className="font-Plex text-sm text-concrete">
+              <span className="font-Roboto text-sm text-concrete">
                 {getWeeksBetween(currentProject.start_date, projectSumAndDate.projectFinishDate)}
               </span>
             </p>
             <p className="mt-3">
               <span className={rowLabel}>Timeline status</span>
-              <span className={`font-Plex text-sm ${timeline.tone === 'warning' ? 'text-safety' : 'text-concrete'}`}>
+              <span className={`font-Roboto text-sm ${timeline.tone === 'warning' ? 'text-safety' : 'text-concrete'}`}>
                 {timeline.label}
               </span>
             </p>
@@ -270,23 +270,23 @@ function JobDetailsComponent() {
 
             <p className="capitalize">
               <span className={rowLabel}>Client name</span>
-              <span className="font-Plex text-sm text-concrete">{currentProject.client_name || '—'}</span>
+              <span className="font-Roboto text-sm text-concrete">{currentProject.client_name || '—'}</span>
             </p>
             <p className="mt-3">
               <span className={rowLabel}>Client email</span>
-              <span className="font-Plex text-sm text-concrete">{currentProject.client_email || '—'}</span>
+              <span className="font-Roboto text-sm text-concrete">{currentProject.client_email || '—'}</span>
             </p>
             {currentProject.client_phone && (
               <p className="mt-3">
                 <span className={rowLabel}>Client tel</span>
-                <span className="font-Plex text-sm text-concrete">{currentProject.client_phone}</span>
+                <span className="font-Roboto text-sm text-concrete">{currentProject.client_phone}</span>
               </p>
             )}
 
             {currentProject.project_description && (
-              <div className="mt-4 rounded-sm border border-line bg-ink p-3">
+              <div className="mt-4 rounded-lg border border-line bg-canvas p-3">
                 <p className={rowLabel}>Project description</p>
-                <p className="mt-1 font-Plex text-sm text-steel">
+                <p className="mt-1 font-Roboto text-sm text-steel">
                   {addNewLineBeforeHyphen(currentProject.project_description)}
                 </p>
               </div>
@@ -295,13 +295,13 @@ function JobDetailsComponent() {
             <div className="mt-5 flex flex-col gap-2">
               <button
                 onClick={() => window.load_job_modal.showModal()}
-                className="w-full rounded-sm bg-safety px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink"
+                className="w-full rounded-lg bg-safety px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white"
               >
                 Load this project onto the app
               </button>
               <Link
                 href="/project-settings"
-                className="block w-full rounded-sm border border-chalk px-4 py-2.5 text-center font-Mono text-xs uppercase tracking-widest text-chalk"
+                className="block w-full rounded-lg border border-chalk px-4 py-2.5 text-center font-Roboto text-xs uppercase tracking-widest text-chalk"
               >
                 Update project / record a variation
               </Link>
@@ -313,7 +313,7 @@ function JobDetailsComponent() {
               ) : (
                 <button
                   onClick={() => setDeleteState(true)}
-                  className="w-full rounded-sm border border-red-500 px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-red-400"
+                  className="w-full rounded-lg border border-red-500 px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-red-700"
                 >
                   Delete project
                 </button>

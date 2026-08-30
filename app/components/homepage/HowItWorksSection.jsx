@@ -28,11 +28,11 @@ const steps = [
 
 function HowItWorksSection() {
   return (
-    <section id="how-it-works" className="bg-concrete px-4 py-16 md:px-12 md:py-24">
-      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-steel">
+    <section id="how-it-works" className="bg-canvas px-4 py-16 md:px-12 md:py-24">
+      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-steel">
         Sheet 03 — How it works
       </p>
-      <h2 className="mt-2 max-w-2xl font-Shoulders text-3xl font-black uppercase leading-tight text-ink md:text-4xl">
+      <h2 className="mt-2 max-w-2xl font-Jakarta text-3xl font-black uppercase leading-tight text-ink md:text-4xl">
         Three steps from spreadsheet to site-wide visibility
       </h2>
 
@@ -41,22 +41,22 @@ function HowItWorksSection() {
             dimension lines from the hero's LiveBlueprint visual. */}
         <div
           aria-hidden="true"
-          className="absolute left-0 right-0 top-8 hidden h-px bg-ink/10 md:block"
+          className="absolute left-0 right-0 top-8 hidden h-px bg-canvas/10 md:block"
         />
 
         {steps.map(({ number, icon: Icon, title, body }, i) => (
           <ScrollRevealComponent key={number} delay={i * 120}>
             <div className="relative pl-0 text-left">
               <div className="relative z-10 flex items-center gap-3">
-                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-ink/15 bg-concrete font-Mono text-lg text-steel">
+                <span className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-ink/15 bg-canvas font-Roboto text-lg text-steel">
                   {number}
                 </span>
                 <Icon className="text-safety" fontSize="large" />
               </div>
-              <h3 className="mt-4 font-Plex text-lg font-semibold text-ink">
+              <h3 className="mt-4 font-Roboto text-lg font-semibold text-ink">
                 {title}
               </h3>
-              <p className="mt-2 max-w-sm font-Plex text-sm leading-relaxed text-steel">
+              <p className="mt-2 max-w-sm font-Roboto text-sm leading-relaxed text-steel">
                 {body}
               </p>
             </div>

@@ -28,36 +28,36 @@ function AIInsightsSummary({ projectId }) {
   if (permissionsLoading || !ai_view) return null
 
   return (
-    <section className="rounded-sm border border-line bg-panel p-4">
+    <section className="rounded-lg border border-line bg-panel p-4">
       <div className="flex items-center justify-between">
-        <p className="flex items-center gap-2 font-Mono text-xs uppercase tracking-widest text-chalk">
+        <p className="flex items-center gap-2 font-Roboto text-xs uppercase tracking-widest text-chalk">
           <AutoAwesome fontSize="small" /> AI Insights
         </p>
         <Link
           href="/ai-insights"
-          className="font-Mono text-xs uppercase tracking-widest text-safety hover:underline"
+          className="font-Roboto text-xs uppercase tracking-widest text-safety hover:underline"
         >
           View all
         </Link>
       </div>
 
       {loading ? (
-        <p className="mt-3 font-Plex text-sm text-steel">Loading…</p>
+        <p className="mt-3 font-Roboto text-sm text-steel">Loading…</p>
       ) : (
         <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-2">
           <div>
-            <p className="font-Mono text-xs uppercase tracking-widest text-steel">
+            <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
               Today
             </p>
-            <p className="mt-1 font-Plex text-sm text-concrete">
+            <p className="mt-1 font-Roboto text-sm text-concrete">
               {daily?.content || 'No summary yet - one is generated automatically each day.'}
             </p>
           </div>
           <div>
-            <p className="font-Mono text-xs uppercase tracking-widest text-steel">
+            <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
               This Week
             </p>
-            <p className="mt-1 font-Plex text-sm text-concrete">
+            <p className="mt-1 font-Roboto text-sm text-concrete">
               {weekly?.content || 'No weekly summary yet - these are generated every Monday.'}
             </p>
           </div>

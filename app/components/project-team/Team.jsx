@@ -96,8 +96,8 @@ function Team() {
 
   if (!team_view && !team_manage) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-ink p-4">
-        <h1 className="max-w-md rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+      <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+        <h1 className="max-w-md rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
           You don&apos;t have access to view this project&apos;s team.
         </h1>
       </div>
@@ -105,17 +105,17 @@ function Team() {
   }
 
   return Object.keys(project).length > 0 ? (
-    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
-      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+    <div className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
+      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
         Who&apos;s on this job
       </p>
-      <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+      <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
         Team
       </h1>
 
       {team_manage && (
-        <section className="mt-5 rounded-sm border border-line bg-panel p-4">
-          <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+        <section className="mt-5 rounded-lg border border-line bg-panel p-4">
+          <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
             Invite a team member
           </p>
           <form onSubmit={handleSubmission} className="mt-3 flex flex-col gap-3 md:flex-row">
@@ -147,7 +147,7 @@ function Team() {
           <button
             disabled={!email || emailError || !role || isSubmitting}
             onClick={handleSubmission}
-            className="mt-4 w-full rounded-sm bg-safety px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40 md:w-fit"
+            className="mt-4 w-full rounded-lg bg-safety px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:cursor-not-allowed disabled:opacity-40 md:w-fit"
           >
             {isSubmitting ? 'Sending invite...' : 'Send Invite'}
           </button>
@@ -163,8 +163,8 @@ function Team() {
       />
     </div>
   ) : (
-    <div className="flex min-h-screen items-center justify-center bg-ink p-4">
-      <h1 className="max-w-md rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+      <h1 className="max-w-md rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
         Add and Select a Project{' '}
         <Link className="underline" href="/all-jobs">
           Here

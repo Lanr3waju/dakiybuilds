@@ -96,7 +96,7 @@ function SetPasswordForm() {
   }
 
   return (
-    <div className="bg-blueprint-grid flex min-h-screen items-center justify-center bg-ink p-4">
+    <div className="bg-blueprint-grid flex min-h-screen items-center justify-center bg-canvas p-4">
       <div className="w-full max-w-sm">
         <div className="flex justify-center">
           <Logo tone="light" />
@@ -105,31 +105,31 @@ function SetPasswordForm() {
         {status === 'checking' && (
           <div className="mt-8 flex flex-col items-center gap-3">
             <span className="loading loading-dots loading-md text-chalk"></span>
-            <p className="font-Plex text-sm text-steel">Verifying your link...</p>
+            <p className="font-Roboto text-sm text-steel">Verifying your link...</p>
           </div>
         )}
 
         {status === 'invalid' && (
-          <div className="mt-8 rounded-sm border-2 border-safety bg-safety/10 p-5 text-center">
-            <p className="font-Plex text-sm font-bold text-safety">
+          <div className="mt-8 rounded-lg border-2 border-safety bg-safety/10 p-5 text-center">
+            <p className="font-Roboto text-sm font-bold text-safety">
               This link is invalid or has expired.
             </p>
-            <p className="mt-2 font-Plex text-sm text-steel">
+            <p className="mt-2 font-Roboto text-sm text-steel">
               Ask whoever invited you to send a fresh invite from the project&apos;s Team page.
             </p>
           </div>
         )}
 
         {status === 'ready' && (
-          <form onSubmit={handleSubmit} className="mt-8 rounded-sm border border-line bg-panel p-6">
-            <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+          <form onSubmit={handleSubmit} className="mt-8 rounded-lg border border-line bg-panel p-6">
+            <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
               Set your password
             </p>
-            <p className="mt-2 font-Plex text-sm text-steel">
+            <p className="mt-2 font-Roboto text-sm text-steel">
               Choose a password to finish setting up your account.
             </p>
 
-            <label className="mt-4 block font-Mono text-xs uppercase tracking-widest text-steel">
+            <label className="mt-4 block font-Roboto text-xs uppercase tracking-widest text-steel">
               Password
             </label>
             <input
@@ -140,7 +140,7 @@ function SetPasswordForm() {
               autoFocus
             />
 
-            <label className="mt-4 block font-Mono text-xs uppercase tracking-widest text-steel">
+            <label className="mt-4 block font-Roboto text-xs uppercase tracking-widest text-steel">
               Confirm password
             </label>
             <input
@@ -150,12 +150,12 @@ function SetPasswordForm() {
               className="input input-bordered mt-1 w-full"
             />
 
-            {error && <p className="mt-3 font-Plex text-sm text-red-400">{error}</p>}
+            {error && <p className="mt-3 font-Roboto text-sm text-red-700">{error}</p>}
 
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-5 w-full rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
+              className="mt-5 w-full rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:opacity-40"
             >
               {isSubmitting ? 'Saving...' : 'Set password & continue'}
             </button>

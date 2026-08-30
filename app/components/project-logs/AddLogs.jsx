@@ -39,7 +39,7 @@ const AddLogs = ({ setAddLog, setLog, log }) => {
 
   return (
     <form className="w-full" onSubmit={handleSubmit}>
-      <label className="font-Mono text-xs uppercase tracking-widest text-steel">
+      <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
         Log title
       </label>
       <input
@@ -51,7 +51,7 @@ const AddLogs = ({ setAddLog, setLog, log }) => {
         aria-label="Enter log title"
         onChange={handleTextAreaChange}
       />
-      <label className="mt-4 block font-Mono text-xs uppercase tracking-widest text-steel">
+      <label className="mt-4 block font-Roboto text-xs uppercase tracking-widest text-steel">
         Notes
       </label>
       <textarea
@@ -65,7 +65,7 @@ const AddLogs = ({ setAddLog, setLog, log }) => {
       />
       <button
         disabled={isLoading || !validateForm()}
-        className="mt-3 rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40"
+        className="mt-3 rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:cursor-not-allowed disabled:opacity-40"
       >
         {isLoading ? (
           <span className="loading loading-dots loading-sm"></span>

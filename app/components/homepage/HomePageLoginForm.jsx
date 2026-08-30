@@ -104,9 +104,9 @@ function HomePageLoginForm() {
 
   return (
     <section
-      className="mx-auto max-w-xl rounded-sm border border-line bg-ink p-6 text-left leading-relaxed md:mx-0"
+      className="mx-auto max-w-xl rounded-lg border border-line bg-canvas p-6 text-left leading-relaxed md:mx-0"
     >
-      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+      <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
         {createAccount ? 'Create account' : 'Log in'}
       </p>
       <HorizontalLine />
@@ -148,7 +148,7 @@ function HomePageLoginForm() {
             errorMessage={retypePassword}
           />
         )}
-        <label className="mt-2 flex cursor-pointer items-center gap-2 font-Mono text-xs uppercase tracking-widest text-steel">
+        <label className="mt-2 flex cursor-pointer items-center gap-2 font-Roboto text-xs uppercase tracking-widest text-steel">
           <input
             onClick={togglePasswordVisibility}
             type="checkbox"
@@ -160,7 +160,7 @@ function HomePageLoginForm() {
         {!createAccount ? (
           <button
             disabled={email !== '' || password !== '' || isLoading}
-            className="mt-6 rounded-sm bg-safety px-6 py-3 font-Mono text-sm uppercase tracking-widest text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-6 rounded-lg bg-safety px-6 py-3 font-Roboto text-sm uppercase tracking-widest text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isLoading ? 'Logging in…' : 'Log in'}
           </button>
@@ -172,7 +172,7 @@ function HomePageLoginForm() {
               retypePassword !== '' ||
               isLoading
             }
-            className="mt-6 rounded-sm bg-safety px-6 py-3 font-Mono text-sm uppercase tracking-widest text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-6 rounded-lg bg-safety px-6 py-3 font-Roboto text-sm uppercase tracking-widest text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
           >
             {isLoading ? 'Creating account…' : 'Create account'}
           </button>
@@ -180,8 +180,8 @@ function HomePageLoginForm() {
         <div className="my-2 h-fit">
           {loginResponse && (
             <span
-              className={`font-Mono text-sm ${
-                formData.status === 301 ? 'text-chalk' : 'text-red-400'
+              className={`font-Roboto text-sm ${
+                formData.status === 301 ? 'text-chalk' : 'text-red-700'
               }`}
             >
               {loginResponse}

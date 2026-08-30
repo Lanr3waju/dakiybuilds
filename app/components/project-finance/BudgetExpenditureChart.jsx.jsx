@@ -35,16 +35,16 @@ export default function BudgetExpenditureChart() {
   }
 
   return (
-    <section className="rounded-sm border border-line bg-panel p-4">
-      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+    <section className="rounded-lg border border-line bg-panel p-4">
+      <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
         Budget Burn by Category
       </p>
       <div className="mt-4 flex flex-col gap-4">
         {rows.map(({ name, budget, spent, percent }) => (
           <div key={name}>
-            <div className="flex items-baseline justify-between font-Plex text-sm">
+            <div className="flex items-baseline justify-between font-Roboto text-sm">
               <span className="text-concrete">{name}</span>
-              <span className="font-Mono text-xs tabular-nums text-steel">
+              <span className="font-Roboto text-xs tabular-nums text-steel">
                 {currency} {addCommasToMoney(spent)} / {addCommasToMoney(budget)}
               </span>
             </div>
@@ -55,7 +55,7 @@ export default function BudgetExpenditureChart() {
               />
             </div>
             {percent > 100 && (
-              <p className="mt-1 font-Mono text-xs uppercase tracking-widest text-red-400">
+              <p className="mt-1 font-Roboto text-xs uppercase tracking-widest text-red-700">
                 {Math.round(percent - 100)}% over budget
               </p>
             )}

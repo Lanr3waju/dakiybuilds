@@ -37,10 +37,10 @@ export function AddDocs({ projectId, onUploaded }) {
     <div className="mt-4 border-t border-line pt-4">
       {status && (
         <div
-          className={`mb-3 w-full rounded-sm px-3 py-2 font-Plex text-sm ${
+          className={`mb-3 w-full rounded-lg px-3 py-2 font-Roboto text-sm ${
             status.type === 'success'
               ? 'bg-chalk/10 text-chalk'
-              : 'bg-red-500/10 text-red-400'
+              : 'bg-red-500/10 text-red-700'
           }`}
         >
           {status.message}
@@ -51,7 +51,7 @@ export function AddDocs({ projectId, onUploaded }) {
         onSubmit={onSubmit}
       >
         <label className="flex-1">
-          <span className="font-Mono text-xs uppercase tracking-widest text-steel">
+          <span className="font-Roboto text-xs uppercase tracking-widest text-steel">
             Add document
           </span>
           <input
@@ -77,7 +77,7 @@ export function AddDocs({ projectId, onUploaded }) {
           <option>Payment Requests & Receipts</option>
         </select>
         <button
-          className="rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40"
+          className="rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:cursor-not-allowed disabled:opacity-40"
           type="submit"
           disabled={!file || isUploading}
         >

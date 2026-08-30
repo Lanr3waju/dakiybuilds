@@ -33,12 +33,12 @@ export default function DeleteJobModal({ currentProject, setDeleteState }) {
     <>
       <dialog id="project_delete_successful" className="modal">
         <div className="modal-box w-11/12 max-w-5xl border border-line bg-panel">
-          <h3 className="font-Shoulders text-lg font-bold uppercase text-chalk">
+          <h3 className="font-Jakarta text-lg font-bold uppercase text-chalk">
             Project Deleted Successfully
           </h3>
           <div className="modal-action">
             <form method="dialog">
-              <button className="rounded-sm border border-line px-4 py-2 font-Mono text-xs uppercase tracking-widest text-steel">
+              <button className="rounded-lg border border-line px-4 py-2 font-Roboto text-xs uppercase tracking-widest text-steel">
                 Close
               </button>
             </form>
@@ -51,18 +51,18 @@ export default function DeleteJobModal({ currentProject, setDeleteState }) {
         className="modal modal-bottom sm:modal-middle"
       >
         <form method="dialog" className="modal-box border border-line bg-panel">
-          <h3 className="font-Shoulders text-lg font-bold uppercase text-red-400">
+          <h3 className="font-Jakarta text-lg font-bold uppercase text-red-700">
             Are you sure you want to delete this project?
           </h3>
           <div className="mt-4 flex w-full items-center justify-center gap-3">
             <button
               onClick={handleDeleteProject}
-              className="rounded-sm border border-red-500 px-6 py-2 font-Mono text-xs uppercase tracking-widest text-red-400 hover:bg-red-500 hover:text-ink"
+              className="rounded-lg border border-red-500 px-6 py-2 font-Roboto text-xs uppercase tracking-widest text-red-700 hover:bg-red-500 hover:text-white"
             >
               Yes
             </button>
             <button
-              className="rounded-sm border border-line px-6 py-2 font-Mono text-xs uppercase tracking-widest text-steel"
+              className="rounded-lg border border-line px-6 py-2 font-Roboto text-xs uppercase tracking-widest text-steel"
               onClick={() => setDeleteState(false)}
             >
               No

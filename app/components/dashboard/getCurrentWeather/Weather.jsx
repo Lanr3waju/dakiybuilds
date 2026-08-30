@@ -32,10 +32,10 @@ const Weather = () => {
         />
       </div>
       <div>
-        <p className="font-Mono text-sm tabular-nums text-chalk">
+        <p className="font-Roboto text-sm tabular-nums text-chalk">
           {Math.round(weather.main.temp)}°C
         </p>
-        <p className="font-Plex text-xs capitalize text-steel">
+        <p className="font-Roboto text-xs capitalize text-steel">
           {weather.weather[0].description}
         </p>
       </div>

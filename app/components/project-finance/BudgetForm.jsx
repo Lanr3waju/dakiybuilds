@@ -4,7 +4,7 @@ import { setBudget } from './supabaseTables'
 import { useToast } from '../utils/Toast'
 
 const categories = ['Labor', 'Material', 'Equipment', 'Subcontractor', 'Others']
-const fieldLabel = 'mb-1 block font-Mono text-xs uppercase tracking-widest text-steel'
+const fieldLabel = 'mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel'
 
 function BudgetForm() {
     const { setBudgets, project, budgets } = useContext(DakiyStore)
@@ -86,15 +86,15 @@ function BudgetForm() {
                         type="number"
                         value={modifiedBudgets[category] ?? ''}
                         placeholder="Budget amount"
-                        className="input input-bordered w-full font-Mono tabular-nums"
+                        className="input input-bordered w-full font-Roboto tabular-nums"
                         onChange={(e) => handleBudgetChange(category, parseFloat(e.target.value))}
                     />
-                    {errors[category] && <div className="mt-1 font-Plex text-xs text-red-400">{errors[category]}</div>}
+                    {errors[category] && <div className="mt-1 font-Roboto text-xs text-red-700">{errors[category]}</div>}
                 </div>
             ))}
             <button
                 type="submit"
-                className="mt-4 w-full rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
+                className="mt-4 w-full rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:opacity-40"
                 disabled={!isSubmitEnabled() || isLoading}
             >
                 {isLoading ? <span className="loading loading-dots loading-lg"></span> : 'Save Budget'}

@@ -48,8 +48,8 @@ function ActivityFeed() {
   }, [project?.id])
 
   return (
-    <section className="rounded-sm border border-line bg-panel p-4">
-      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+    <section className="rounded-lg border border-line bg-panel p-4">
+      <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
         Latest Updates
       </p>
       <div className="mt-3 flex flex-col">
@@ -58,7 +58,7 @@ function ActivityFeed() {
             <span className="loading loading-dots loading-md text-chalk"></span>
           </div>
         ) : activity.length === 0 ? (
-          <p className="py-6 text-center font-Plex text-sm text-steel">
+          <p className="py-6 text-center font-Roboto text-sm text-steel">
             No activity yet — add a log, resource, or document to see it here.
           </p>
         ) : (
@@ -71,20 +71,20 @@ function ActivityFeed() {
                   index !== activity.length - 1 ? 'border-b border-line' : ''
                 }`}
               >
-                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-line text-chalk">
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-line text-chalk">
                   <Icon fontSize="small" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-Plex text-sm text-concrete">
+                  <p className="truncate font-Roboto text-sm text-concrete">
                     {item.title}
                   </p>
                   {item.subtitle && (
-                    <p className="truncate font-Plex text-xs text-steel">
+                    <p className="truncate font-Roboto text-xs text-steel">
                       {item.subtitle}
                     </p>
                   )}
                 </div>
-                <span className="shrink-0 font-Mono text-xs uppercase tracking-widest text-steel">
+                <span className="shrink-0 font-Roboto text-xs uppercase tracking-widest text-steel">
                   {timeAgo(item.timestamp)}
                 </span>
               </div>

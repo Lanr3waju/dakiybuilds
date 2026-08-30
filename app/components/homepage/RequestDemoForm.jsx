@@ -40,7 +40,7 @@ function RequestDemoForm() {
 
   if (status === 'success') {
     return (
-      <p className="font-Plex text-concrete">
+      <p className="font-Roboto text-concrete">
         Thanks, we&apos;ve got your request. We personally read every one of these
         and reply within one business day.
       </p>
@@ -49,19 +49,19 @@ function RequestDemoForm() {
 
   return (
     <>
-      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+      <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
         Early access
       </p>
-      <h3 className="mt-2 font-Shoulders text-xl font-bold uppercase text-concrete">
+      <h3 className="mt-2 font-Jakarta text-xl font-bold uppercase text-concrete">
         Request a demo
       </h3>
-      <p className="mt-1 font-Plex text-sm text-steel">
+      <p className="mt-1 font-Roboto text-sm text-steel">
         Leave your details and we&apos;ll set up a short call on your schedule.
         No card, no sales team.
       </p>
       <form className="mt-4 flex flex-col" onSubmit={handleSubmit}>
         <input
-          className="mb-3 w-full rounded-sm border border-line bg-ink px-4 py-3 font-Plex text-concrete placeholder:text-steel focus:border-chalk focus:outline-none"
+          className="mb-3 w-full rounded-lg border border-line bg-canvas px-4 py-3 font-Roboto text-concrete placeholder:text-steel focus:border-chalk focus:outline-none"
           id="name"
           type="text"
           name="name"
@@ -69,7 +69,7 @@ function RequestDemoForm() {
           required
         />
         <input
-          className="mb-3 w-full rounded-sm border border-line bg-ink px-4 py-3 font-Plex text-concrete placeholder:text-steel focus:border-chalk focus:outline-none"
+          className="mb-3 w-full rounded-lg border border-line bg-canvas px-4 py-3 font-Roboto text-concrete placeholder:text-steel focus:border-chalk focus:outline-none"
           id="email"
           type="email"
           name="email"
@@ -77,7 +77,7 @@ function RequestDemoForm() {
           required
         />
         <input
-          className="mb-4 w-full rounded-sm border border-line bg-ink px-4 py-3 font-Plex text-concrete placeholder:text-steel focus:border-chalk focus:outline-none"
+          className="mb-4 w-full rounded-lg border border-line bg-canvas px-4 py-3 font-Roboto text-concrete placeholder:text-steel focus:border-chalk focus:outline-none"
           id="phone"
           type="tel"
           name="phone"
@@ -85,18 +85,18 @@ function RequestDemoForm() {
         />
 
         {status === 'error' && (
-          <p className="mb-3 font-Mono text-xs text-red-400">{errorMsg}</p>
+          <p className="mb-3 font-Roboto text-xs text-red-700">{errorMsg}</p>
         )}
 
         <button
-          className="mt-1 rounded-sm bg-safety px-4 py-3 font-Mono text-sm uppercase tracking-widest text-ink transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
+          className="mt-1 rounded-lg bg-safety px-4 py-3 font-Roboto text-sm uppercase tracking-widest text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
           type="submit"
           disabled={status === 'submitting'}
         >
           {status === 'submitting' ? 'Sending…' : 'Request a demo'}
         </button>
 
-        <p className="mt-3 font-Mono text-[11px] uppercase tracking-widest text-steel">
+        <p className="mt-3 font-Roboto text-[11px] uppercase tracking-widest text-steel">
           No card required · No sales calls · Reply within 1 business day
         </p>
       </form>

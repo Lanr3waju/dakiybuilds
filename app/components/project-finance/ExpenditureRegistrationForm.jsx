@@ -3,7 +3,7 @@ import { useContext, useState } from 'react'
 import { registerExpenditure } from './supabaseTables'
 import { useToast } from '../utils/Toast'
 
-const fieldLabel = 'mb-1 block font-Mono text-xs uppercase tracking-widest text-steel'
+const fieldLabel = 'mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel'
 
 const ExpenditureRegistrationForm = () => {
     const { project, expenditures, setExpenditures, setTotalExpenditure } = useContext(DakiyStore)
@@ -80,7 +80,7 @@ const ExpenditureRegistrationForm = () => {
     };
 
     return (
-        <form className='font-Plex' onSubmit={handleSubmit}>
+        <form className='font-Roboto' onSubmit={handleSubmit}>
             <div className='mt-5'>
                 <label htmlFor="amount" className={fieldLabel}>Amount ({project?.currency || 'USD'})</label>
                 <input
@@ -89,9 +89,9 @@ const ExpenditureRegistrationForm = () => {
                     name="amount"
                     value={formData.amount}
                     onChange={handleChange}
-                    className="input input-bordered w-full font-Mono tabular-nums"
+                    className="input input-bordered w-full font-Roboto tabular-nums"
                 />
-                {errors.amount && <span className="mt-1 block text-sm text-red-400">{errors.amount}</span>}
+                {errors.amount && <span className="mt-1 block text-sm text-red-700">{errors.amount}</span>}
             </div>
 
             <div className='mt-5'>
@@ -110,7 +110,7 @@ const ExpenditureRegistrationForm = () => {
                     <option value="Subcontractor">Subcontractor</option>
                     <option value="Others">Others</option>
                 </select>
-                {errors.category && <span className="mt-1 block text-sm text-red-400">{errors.category}</span>}
+                {errors.category && <span className="mt-1 block text-sm text-red-700">{errors.category}</span>}
             </div>
 
             <div className='mt-5'>
@@ -123,7 +123,7 @@ const ExpenditureRegistrationForm = () => {
                     onChange={handleChange}
                     className="input input-bordered w-full"
                 />
-                {errors.description && <span className="mt-1 block text-sm text-red-400">{errors.description}</span>}
+                {errors.description && <span className="mt-1 block text-sm text-red-700">{errors.description}</span>}
             </div>
 
             <div className='mt-5'>
@@ -136,7 +136,7 @@ const ExpenditureRegistrationForm = () => {
                     onChange={handleChange}
                     className="input input-bordered w-full"
                 />
-                {errors.beneficiary && <span className="mt-1 block text-sm text-red-400">{errors.beneficiary}</span>}
+                {errors.beneficiary && <span className="mt-1 block text-sm text-red-700">{errors.beneficiary}</span>}
             </div>
 
             <div className='mt-5'>
@@ -148,10 +148,10 @@ const ExpenditureRegistrationForm = () => {
                     onChange={handleFileChange}
                     className="file-input file-input-bordered w-full"
                 />
-                {errors.evidence && <span className="mt-1 block text-sm text-red-400">{errors.evidence}</span>}
+                {errors.evidence && <span className="mt-1 block text-sm text-red-700">{errors.evidence}</span>}
             </div>
 
-            <button className="mt-5 block w-full rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40" disabled={isLoading} type="submit">
+            <button className="mt-5 block w-full rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:opacity-40" disabled={isLoading} type="submit">
                 {isLoading ? <span className="loading loading-dots loading-lg"></span> : 'Submit Expenditure'}
             </button>
         </form>

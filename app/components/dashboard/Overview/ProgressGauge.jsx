@@ -4,18 +4,18 @@ function ProgressGauge({ progress = 0 }) {
   const offset = circumference - (clamped / 100) * circumference
 
   return (
-    <section className="flex flex-col items-center justify-center rounded-sm border border-line bg-panel p-4">
-      <p className="self-start font-Mono text-xs uppercase tracking-widest text-chalk">
+    <section className="flex flex-col items-center justify-center rounded-lg border border-line bg-panel p-5 shadow-sm">
+      <p className="self-start font-Roboto text-xs font-bold uppercase tracking-widest text-chalk">
         Project Progress
       </p>
       <svg viewBox="0 0 100 100" className="mt-4 h-36 w-36">
-        <circle cx="50" cy="50" r="40" fill="none" stroke="#2A3648" strokeWidth="8" />
+        <circle cx="50" cy="50" r="40" fill="none" stroke="#D7DEE7" strokeWidth="8" />
         <circle
           cx="50"
           cy="50"
           r="40"
           fill="none"
-          stroke="#FF6A13"
+          stroke="#C7510C"
           strokeWidth="8"
           strokeLinecap="round"
           strokeDasharray={circumference}
@@ -28,9 +28,10 @@ function ProgressGauge({ progress = 0 }) {
           y="50"
           textAnchor="middle"
           dy="8"
-          className="font-Mono tabular-nums"
-          fontSize="20"
-          fill="#EDEAE3"
+          className="font-Roboto tabular-nums"
+          fontSize="22"
+          fontWeight="700"
+          fill="#112B49"
         >
           {clamped}%
         </text>

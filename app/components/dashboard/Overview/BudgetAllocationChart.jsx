@@ -3,7 +3,7 @@ import { useContext, useMemo } from 'react'
 import { DakiyStore } from '@/context/context'
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts'
 
-const COLORS = ['#FF6A13', '#4FC3E0', '#5B6B7F', '#EDEAE3', '#161E2E']
+const COLORS = ['#C7510C', '#0E5A87', '#526176', '#16704A', '#112B49']
 
 export default function BudgetAllocationChart() {
   const { budgets } = useContext(DakiyStore)
@@ -16,12 +16,12 @@ export default function BudgetAllocationChart() {
   }, [budgets])
 
   return (
-    <section className="rounded-sm border border-line bg-panel p-4">
-      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+    <section className="rounded-lg border border-line bg-panel p-4">
+      <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
         Budget Allocation
       </p>
       {chartData.length === 0 ? (
-        <p className="flex h-[240px] items-center justify-center font-Plex text-sm text-steel">
+        <p className="flex h-[240px] items-center justify-center font-Roboto text-sm text-steel">
           Set up your project budget to see the breakdown here.
         </p>
       ) : (
@@ -41,16 +41,17 @@ export default function BudgetAllocationChart() {
             </Pie>
             <Tooltip
               contentStyle={{
-                background: '#161E2E',
-                border: '1px solid #2A3648',
-                fontFamily: 'var(--font-plex)',
+                background: '#FFFFFF',
+                border: '1px solid #D7DEE7',
+                borderRadius: 8,
+                fontFamily: 'var(--font-roboto)',
                 fontSize: 12,
               }}
-              labelStyle={{ color: '#EDEAE3' }}
-              itemStyle={{ color: '#EDEAE3' }}
+              labelStyle={{ color: '#162944' }}
+              itemStyle={{ color: '#162944' }}
             />
             <Legend
-              wrapperStyle={{ fontFamily: 'var(--font-mono-plex)', fontSize: 11, color: '#5B6B7F' }}
+              wrapperStyle={{ fontFamily: 'var(--font-roboto)', fontSize: 11, color: '#526176' }}
             />
           </PieChart>
         </ResponsiveContainer>

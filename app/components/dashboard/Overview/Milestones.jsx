@@ -8,7 +8,7 @@ import { FlagSharp } from '@mui/icons-material'
 function statusFor(endDate, progress) {
   if (progress >= 100) return { label: 'Complete', tone: 'text-chalk' }
   const daysLeft = (new Date(endDate).getTime() - Date.now()) / (1000 * 60 * 60 * 24)
-  if (daysLeft < 0) return { label: 'Overdue', tone: 'text-red-400' }
+  if (daysLeft < 0) return { label: 'Overdue', tone: 'text-red-700' }
   if (daysLeft <= 7) return { label: 'Due soon', tone: 'text-safety' }
   return { label: 'Upcoming', tone: 'text-steel' }
 }
@@ -31,8 +31,8 @@ function Milestones() {
   }, [project?.id])
 
   return (
-    <section className="rounded-sm border border-line bg-panel p-4">
-      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+    <section className="rounded-lg border border-line bg-panel p-4">
+      <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
         Milestones
       </p>
       <div className="mt-3 flex flex-col">
@@ -41,7 +41,7 @@ function Milestones() {
             <span className="loading loading-dots loading-md text-chalk"></span>
           </div>
         ) : milestones.length === 0 ? (
-          <p className="py-6 text-center font-Plex text-sm text-steel">
+          <p className="py-6 text-center font-Roboto text-sm text-steel">
             No milestones set yet.{' '}
             <Link href="/project-schedule/gantt-chart" className="text-chalk underline">
               Mark a task as a milestone
@@ -59,16 +59,16 @@ function Milestones() {
                   index !== milestones.length - 1 ? 'border-b border-line' : ''
                 }`}
               >
-                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-line text-safety">
+                <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-line text-safety">
                   <FlagSharp fontSize="small" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-Plex text-sm text-concrete">{name}</p>
-                  <p className="font-Mono text-xs uppercase tracking-widest text-steel">
+                  <p className="truncate font-Roboto text-sm text-concrete">{name}</p>
+                  <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
                     {end_date ? new Date(end_date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : 'No date set'}
                   </p>
                 </div>
-                <span className={`shrink-0 font-Mono text-xs uppercase tracking-widest ${status.tone}`}>
+                <span className={`shrink-0 font-Roboto text-xs uppercase tracking-widest ${status.tone}`}>
                   {status.label}
                 </span>
               </Link>

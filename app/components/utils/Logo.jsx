@@ -10,8 +10,8 @@
 //   <Logo className="h-8" />         resize via height utility
 
 function LogoMark({ tone = 'dark', className = '' }) {
-  const bracket = tone === 'light' ? '#4FC3E0' : '#161E2E'
-  const pulse = '#FF6A13'
+  const bracket = tone === 'light' ? '#FFFFFF' : '#112B49'
+  const pulse = '#C7510C'
 
   return (
     <svg
@@ -41,7 +41,7 @@ function Logo({ variant = 'full', tone = 'dark', className = '' }) {
   return (
     <div className={`flex items-center gap-2 ${className}`}>
       <LogoMark tone={tone} className="h-8 w-8 shrink-0 md:h-9 md:w-9" />
-      <span className={`font-Shoulders text-xl font-black leading-none tracking-tight md:text-2xl ${textColor}`}>
+      <span className={`font-Jakarta text-xl font-black leading-none tracking-tight md:text-2xl ${textColor}`}>
         dakiy<span className="font-normal">Builds</span>
       </span>
     </div>

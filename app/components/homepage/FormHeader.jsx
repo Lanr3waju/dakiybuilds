@@ -10,10 +10,10 @@ export default function FormHeader({ createAccount, setCreateAccount, setFormDat
     setFormData(initialformData)
   }
   return (
-    <h2 className="font-Plex text-sm text-steel">
+    <h2 className="font-Roboto text-sm text-steel">
       {createAccount ? 'Already have an account? ' : 'New here? '}
       <button
-        className="font-Mono text-chalk underline underline-offset-4"
+        className="font-Roboto text-chalk underline underline-offset-4"
         onClick={handleLoginOrSignupForm}
       >
         {createAccount ? 'Log in instead' : 'Create an account'}

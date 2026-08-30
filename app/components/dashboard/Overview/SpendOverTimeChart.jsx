@@ -35,12 +35,12 @@ export default function SpendOverTimeChart() {
   }, [expenditures])
 
   return (
-    <section className="rounded-sm border border-line bg-panel p-4">
-      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+    <section className="rounded-lg border border-line bg-panel p-4">
+      <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
         Cumulative Spend Over Time
       </p>
       {chartData.length === 0 ? (
-        <p className="flex h-[240px] items-center justify-center font-Plex text-sm text-steel">
+        <p className="flex h-[240px] items-center justify-center font-Roboto text-sm text-steel">
           Log an expenditure to see your spend trend here.
         </p>
       ) : (
@@ -48,36 +48,37 @@ export default function SpendOverTimeChart() {
           <AreaChart data={chartData} margin={{ top: 16, right: 16, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="spendFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FF6A13" stopOpacity={0.4} />
-                <stop offset="100%" stopColor="#FF6A13" stopOpacity={0} />
+                <stop offset="0%" stopColor="#C7510C" stopOpacity={0.32} />
+                <stop offset="100%" stopColor="#C7510C" stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid strokeDasharray="3 3" stroke="#2A3648" />
+            <CartesianGrid strokeDasharray="3 3" stroke="#D7DEE7" />
             <XAxis
               dataKey="date"
-              tick={{ fill: '#5B6B7F', fontSize: 11, fontFamily: 'var(--font-mono-plex)' }}
-              axisLine={{ stroke: '#2A3648' }}
+              tick={{ fill: '#526176', fontSize: 11, fontFamily: 'var(--font-roboto)' }}
+              axisLine={{ stroke: '#D7DEE7' }}
               tickLine={false}
             />
             <YAxis
-              tick={{ fill: '#5B6B7F', fontSize: 11, fontFamily: 'var(--font-mono-plex)' }}
-              axisLine={{ stroke: '#2A3648' }}
+              tick={{ fill: '#526176', fontSize: 11, fontFamily: 'var(--font-roboto)' }}
+              axisLine={{ stroke: '#D7DEE7' }}
               tickLine={false}
             />
             <Tooltip
               contentStyle={{
-                background: '#161E2E',
-                border: '1px solid #2A3648',
-                fontFamily: 'var(--font-plex)',
+                background: '#FFFFFF',
+                border: '1px solid #D7DEE7',
+                borderRadius: 8,
+                fontFamily: 'var(--font-roboto)',
                 fontSize: 12,
               }}
-              labelStyle={{ color: '#EDEAE3' }}
-              itemStyle={{ color: '#EDEAE3' }}
+              labelStyle={{ color: '#162944' }}
+              itemStyle={{ color: '#162944' }}
             />
             <Area
               type="monotone"
               dataKey="total"
-              stroke="#FF6A13"
+              stroke="#C7510C"
               strokeWidth={2}
               fill="url(#spendFill)"
             />

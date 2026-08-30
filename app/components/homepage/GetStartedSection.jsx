@@ -25,13 +25,13 @@ function GetStartedSection() {
     >
       <section className="w-full text-left md:w-2/5">
         <ScrollRevealComponent>
-          <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+          <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
             Get started
           </p>
-          <h2 className="mt-2 font-Shoulders text-3xl font-black uppercase leading-tight text-concrete md:text-4xl">
+          <h2 className="mt-2 font-Jakarta text-3xl font-black uppercase leading-tight text-concrete md:text-4xl">
             Let&apos;s get you on site
           </h2>
-          <p className="mt-4 max-w-md font-Plex text-base leading-relaxed text-steel">
+          <p className="mt-4 max-w-md font-Roboto text-base leading-relaxed text-steel">
             We&apos;re bringing on early access partners a few at a time. Tell us a
             bit about your work and we&apos;ll set up a short demo on your
             schedule.
@@ -41,7 +41,7 @@ function GetStartedSection() {
         <ScrollRevealComponent delay={90}>
           <ul className="mt-7 flex flex-col gap-3">
             {included.map((item) => (
-              <li key={item} className="flex items-start gap-2.5 font-Plex text-sm text-steel">
+              <li key={item} className="flex items-start gap-2.5 font-Roboto text-sm text-steel">
                 <CheckCircleRounded fontSize="small" className="mt-0.5 shrink-0 text-chalk" />
                 {item}
               </li>
@@ -50,7 +50,7 @@ function GetStartedSection() {
         </ScrollRevealComponent>
 
         <ScrollRevealComponent delay={120}>
-          <p className="mt-7 max-w-md border-l-2 border-safety/60 pl-4 font-Plex text-sm italic leading-relaxed text-steel">
+          <p className="mt-7 max-w-md border-l-2 border-safety/60 pl-4 font-Roboto text-sm italic leading-relaxed text-steel">
             We&apos;re a small team, not a call center. When you request a demo,
             one of us calls or emails you directly - there&apos;s no sales team
             in between.
@@ -61,7 +61,7 @@ function GetStartedSection() {
           <button
             id="login-signup"
             onClick={() => setShowLogin(!showLogin)}
-            className="mt-8 flex items-center gap-2 rounded-sm border border-line px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-concrete transition-colors hover:border-chalk hover:text-chalk"
+            className="mt-8 flex items-center gap-2 rounded-lg border border-line px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-concrete transition-colors hover:border-chalk hover:text-chalk"
           >
             <LoginRounded fontSize="small" />
             Already testing dakiyBuilds? Log in
@@ -84,7 +84,7 @@ function GetStartedSection() {
 
       <div className="mt-10 md:mt-0 md:w-3/5 md:max-w-lg">
         <ScrollRevealComponent delay={60}>
-          <div className="rounded-sm border border-line bg-ink p-6">
+          <div className="rounded-lg border border-line bg-canvas p-6">
             <RequestDemoForm />
           </div>
         </ScrollRevealComponent>

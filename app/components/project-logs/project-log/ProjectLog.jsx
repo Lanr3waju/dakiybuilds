@@ -38,16 +38,16 @@ function ProjectLog() {
   }, [projects, project])
 
   return (
-    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
-      <section className="mx-auto max-w-2xl rounded-sm border border-line bg-panel p-5">
+    <div className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
+      <section className="mx-auto max-w-2xl rounded-lg border border-line bg-panel p-5">
         <header className="flex items-start justify-between gap-3">
-          <h2 className="font-Shoulders text-xl font-bold uppercase text-concrete">
+          <h2 className="font-Jakarta text-xl font-bold uppercase text-concrete">
             {log?.title}
           </h2>
           <button
             disabled={updateLog}
             onClick={editLog}
-            className="rounded-sm border border-line p-1.5 text-steel transition-colors hover:text-chalk disabled:cursor-not-allowed disabled:opacity-40"
+            className="rounded-lg border border-line p-1.5 text-steel transition-colors hover:text-chalk disabled:cursor-not-allowed disabled:opacity-40"
           >
             <EditIcon fontSize="small" />
           </button>
@@ -63,12 +63,12 @@ function ProjectLog() {
             setLog={setLog}
           />
         ) : (
-          <p className="mt-4 font-Plex leading-relaxed text-steel">
+          <p className="mt-4 font-Roboto leading-relaxed text-steel">
             {log?.note}
           </p>
         )}
 
-        <div className="mt-6 flex items-center justify-between border-t border-line pt-3 font-Mono text-xs uppercase tracking-widest text-steel">
+        <div className="mt-6 flex items-center justify-between border-t border-line pt-3 font-Roboto text-xs uppercase tracking-widest text-steel">
           <span>{extractDate(log?.created_at)}</span>
           <span>
             Logged by <span className="text-chalk">{loggerName}</span>

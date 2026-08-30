@@ -54,15 +54,15 @@ function DocumentsPage() {
   }
 
   return Object.keys(project).length > 0 ? (
-    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
-      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+    <div className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
+      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
         Drawings, contracts, receipts
       </p>
-      <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+      <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
         Documents
       </h1>
 
-      <div className="mt-5 rounded-sm border border-line bg-panel p-4">
+      <div className="mt-5 rounded-lg border border-line bg-panel p-4">
         <SearchDocs
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
@@ -81,8 +81,8 @@ function DocumentsPage() {
       />
     </div>
   ) : (
-    <div className="flex min-h-screen items-center justify-center bg-ink p-4">
-      <h1 className="max-w-md rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+      <h1 className="max-w-md rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
         Add and Select a Project{' '}
         <Link className="underline" href="/all-jobs">
           Here

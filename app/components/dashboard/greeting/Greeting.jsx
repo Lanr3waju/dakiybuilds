@@ -17,10 +17,10 @@ function Greeting() {
 
   return (
     <div>
-      <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+      <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
         {getGreeting()}
       </p>
-      <h1 className="font-Shoulders text-xl font-bold uppercase text-concrete md:text-2xl">
+      <h1 className="font-Jakarta text-xl font-bold uppercase text-concrete md:text-2xl">
         {userName || '—'}
       </h1>
     </div>

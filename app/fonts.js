@@ -1,9 +1,6 @@
 import {
-  Raleway,
   Roboto,
-  Poppins,
-  IBM_Plex_Sans,
-  IBM_Plex_Mono,
+  Plus_Jakarta_Sans,
 } from 'next/font/google'
 
 // Self-hosted via next/font instead of a CSS @import to Google Fonts.
@@ -15,13 +12,6 @@ import {
 // time, so there's no runtime network dependency and no silent
 // fallback.
 
-export const raleway = Raleway({
-  subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  variable: '--font-raleway',
-  display: 'swap',
-})
-
 export const roboto = Roboto({
   subsets: ['latin'],
   weight: ['300', '400', '500', '700'],
@@ -29,10 +19,10 @@ export const roboto = Roboto({
   display: 'swap',
 })
 
-export const poppins = Poppins({
+export const plusJakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-poppins',
+  weight: ['500', '600', '700', '800'],
+  variable: '--font-jakarta',
   display: 'swap',
 })
 
@@ -50,26 +40,9 @@ export const poppins = Poppins({
 //   display: 'swap',
 // })
 
-export const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-plex',
-  display: 'swap',
-})
-
-export const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-mono-plex',
-  display: 'swap',
-})
-
 export const fontVariables = [
-  raleway.variable,
   roboto.variable,
-  poppins.variable,
+  plusJakarta.variable,
   // fascinate.variable,
   // bigShouldersDisplay.variable,
-  ibmPlexSans.variable,
-  ibmPlexMono.variable,
 ].join(' ')

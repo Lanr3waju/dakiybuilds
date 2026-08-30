@@ -92,16 +92,16 @@ function OrganizationForm({ setActivateUserForm, activateUserForm }) {
   return (
     <section className={`${activateUserForm ? 'hidden' : 'block'}`}>
       <div className="flex flex-col items-start justify-between gap-2 md:flex-row md:items-end">
-        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+        <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
           Organization Details
         </p>
-        <ul className="steps steps-vertical md:steps-horizontal font-Mono text-xs uppercase tracking-widest">
+        <ul className="steps steps-vertical md:steps-horizontal font-Roboto text-xs uppercase tracking-widest">
           <li className="step step-primary">Organization</li>
           <li className="step">Your profile</li>
         </ul>
       </div>
       <form
-        className="mx-auto mt-4 flex w-full flex-col rounded-sm border border-line bg-panel p-6 md:p-8"
+        className="mx-auto mt-4 flex w-full flex-col rounded-lg border border-line bg-panel p-6 md:p-8"
         noValidate
         onSubmit={handleSubmission}
       >
@@ -146,7 +146,7 @@ function OrganizationForm({ setActivateUserForm, activateUserForm }) {
         )}
 
         <button
-          className="mt-2 rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
+          className="mt-2 rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:opacity-40"
           disabled={isLoading}
           type="submit"
         >

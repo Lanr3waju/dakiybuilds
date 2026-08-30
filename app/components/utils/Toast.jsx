@@ -12,7 +12,7 @@ const icons = {
 
 const toneClasses = {
   success: 'border-chalk/40 bg-chalk/10 text-chalk',
-  error: 'border-red-500/40 bg-red-500/10 text-red-400',
+  error: 'border-red-500/40 bg-red-500/10 text-red-700',
   info: 'border-steel/40 bg-panel text-concrete',
 }
 
@@ -41,10 +41,10 @@ export function ToastProvider({ children }) {
             <div
               key={id}
               onClick={() => dismissToast(id)}
-              className={`pointer-events-auto flex w-full max-w-sm cursor-pointer items-start gap-2 rounded-sm border px-4 py-3 shadow-lg backdrop-blur ${toneClasses[type] || toneClasses.info}`}
+              className={`pointer-events-auto flex w-full max-w-sm cursor-pointer items-start gap-2 rounded-lg border px-4 py-3 shadow-lg backdrop-blur ${toneClasses[type] || toneClasses.info}`}
             >
               <Icon fontSize="small" className="mt-0.5 shrink-0" />
-              <p className="font-Plex text-sm">{message}</p>
+              <p className="font-Roboto text-sm">{message}</p>
             </div>
           )
         })}

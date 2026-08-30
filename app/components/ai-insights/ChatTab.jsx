@@ -63,14 +63,14 @@ function ChatTab({ projectId }) {
   }
 
   if (loading) {
-    return <p className="font-Plex text-sm text-steel">Loading chat…</p>
+    return <p className="font-Roboto text-sm text-steel">Loading chat…</p>
   }
 
   return (
     <div className="flex h-[60vh] flex-col">
-      <div className="flex-1 overflow-y-auto rounded-sm border border-line bg-ink p-4">
+      <div className="flex-1 overflow-y-auto rounded-lg border border-line bg-canvas p-4">
         {messages.length === 0 && (
-          <p className="font-Plex text-sm text-steel">
+          <p className="font-Roboto text-sm text-steel">
             Ask about the schedule, logs, milestones, budget, or anything else about this
             project.
           </p>
@@ -79,7 +79,7 @@ function ChatTab({ projectId }) {
           {messages.map((m, i) => (
             <div
               key={m.id || i}
-              className={`max-w-[85%] rounded-sm px-3 py-2 font-Plex text-sm ${
+              className={`max-w-[85%] rounded-lg px-3 py-2 font-Roboto text-sm ${
                 m.role === 'user'
                   ? 'ml-auto bg-safety/10 text-concrete'
                   : 'bg-panel text-concrete'
@@ -89,7 +89,7 @@ function ChatTab({ projectId }) {
             </div>
           ))}
           {sending && (
-            <div className="max-w-[85%] rounded-sm bg-panel px-3 py-2 font-Plex text-sm text-steel">
+            <div className="max-w-[85%] rounded-lg bg-panel px-3 py-2 font-Roboto text-sm text-steel">
               Thinking…
             </div>
           )}
@@ -107,7 +107,7 @@ function ChatTab({ projectId }) {
         <button
           type="submit"
           disabled={sending || !input.trim()}
-          className="shrink-0 rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
+          className="shrink-0 rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:opacity-40"
         >
           Send
         </button>

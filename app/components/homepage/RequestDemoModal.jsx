@@ -5,13 +5,13 @@ function RequestDemoModal() {
   return (
     <dialog
       id="request_demo_modal"
-      className="modal modal-bottom rounded-lg bg-ink/40 sm:modal-middle"
+      className="modal modal-bottom rounded-lg bg-canvas/40 sm:modal-middle"
     >
       <div className="modal-box border border-line bg-panel">
         <RequestDemoForm />
         <div className="modal-action">
           <form method="dialog">
-            <button className="rounded-sm border border-line px-4 py-2 font-Mono text-xs uppercase tracking-widest text-steel">
+            <button className="rounded-lg border border-line px-4 py-2 font-Roboto text-xs uppercase tracking-widest text-steel">
               Close
             </button>
           </form>

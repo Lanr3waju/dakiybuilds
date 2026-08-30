@@ -7,7 +7,7 @@ import { updateProjectTable } from '../all-jobs-page/jobDetails/supabaseTables'
 import { insertProjectPlusTable } from '@/context/supabaseTables'
 import { useToast } from '../utils/Toast'
 
-const fieldLabel = 'mb-1 block font-Mono text-xs uppercase tracking-widest text-steel'
+const fieldLabel = 'mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel'
 const initialFormData = {
   newFinishDate: '',
   newContractSum: '',
@@ -94,19 +94,19 @@ function RecordVariationForm() {
   }
 
   return (
-    <section className="mt-5 rounded-sm border border-line bg-panel p-4">
+    <section className="mt-5 rounded-lg border border-line bg-panel p-4">
       <div className="flex items-center justify-between">
-        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+        <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
           Record a Variation
         </p>
         <Link
           href={`/all-jobs/${project?.id}/update-sheet`}
-          className="font-Mono text-xs uppercase tracking-widest text-steel underline hover:text-chalk"
+          className="font-Roboto text-xs uppercase tracking-widest text-steel underline hover:text-chalk"
         >
           View history
         </Link>
       </div>
-      <p className="mt-2 font-Plex text-sm text-steel">
+      <p className="mt-2 font-Roboto text-sm text-steel">
         Use this to log a change to the contract sum, the finish date, or a
         payment received from the client — not to edit the project&apos;s
         basic info above.
@@ -132,7 +132,7 @@ function RecordVariationForm() {
               value={formData.newContractSum}
               onChange={handleChange}
               placeholder="Leave blank if unchanged"
-              className="input input-bordered w-full font-Mono tabular-nums"
+              className="input input-bordered w-full font-Roboto tabular-nums"
             />
           </div>
           <div className="flex-1">
@@ -143,7 +143,7 @@ function RecordVariationForm() {
               value={formData.subsequentPayments}
               onChange={handleChange}
               placeholder="Leave blank if none"
-              className="input input-bordered w-full font-Mono tabular-nums"
+              className="input input-bordered w-full font-Roboto tabular-nums"
             />
           </div>
         </div>
@@ -158,12 +158,12 @@ function RecordVariationForm() {
           className="textarea textarea-bordered w-full"
         />
 
-        {error && <p className="mt-2 font-Plex text-sm text-red-400">{error}</p>}
+        {error && <p className="mt-2 font-Roboto text-sm text-red-700">{error}</p>}
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="mt-3 w-full rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40 md:w-fit"
+          className="mt-3 w-full rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:cursor-not-allowed disabled:opacity-40 md:w-fit"
         >
           {isSubmitting ? 'Recording...' : 'Record variation'}
         </button>

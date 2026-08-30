@@ -71,7 +71,7 @@ export default function DashboardComponent() {
   }
 
   return Object.keys(project).length > 0 ? (
-    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+    <div className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
       {totalBudget > workingProjectSumAndDate?.workingProjectContractSum && (
         <Alert
           message={`Your budget exceeds the contract sum by ${currency} ${addCommasToMoney(totalBudget - workingProjectSumAndDate?.workingProjectContractSum)}.`}
@@ -119,8 +119,8 @@ export default function DashboardComponent() {
       </div>
     </div>
   ) : (
-    <div className="flex min-h-screen items-center justify-center bg-ink p-4">
-      <h1 className="max-w-md rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+      <h1 className="max-w-md rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
         Add and Select a Project{' '}
         <Link className="underline" href="/all-jobs">
           Here

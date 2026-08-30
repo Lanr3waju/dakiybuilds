@@ -28,7 +28,7 @@ function ProjectFinancePage() {
   }
 
   return Object.keys(project).length > 0 ? (
-    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+    <div className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
       {budget_view && totalBudget > contractSum && (
         <Alert
           message={`Your budget exceeds the contract sum by ${currency} ${addCommasToMoney(totalBudget - contractSum)}.`}
@@ -40,10 +40,10 @@ function ProjectFinancePage() {
         />
       )}
 
-      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
         Cost tracking
       </p>
-      <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+      <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
         Finances
       </h1>
 
@@ -53,8 +53,8 @@ function ProjectFinancePage() {
       {/* Overall spend summary - expenditure-focused, so gated by
           expenditure_view rather than budget_view */}
       {expenditure_view && (
-        <section className="mt-5 rounded-sm border border-line bg-panel p-4">
-          <div className="flex items-baseline justify-between font-Mono text-xs uppercase tracking-widest text-steel">
+        <section className="mt-5 rounded-lg border border-line bg-panel p-4">
+          <div className="flex items-baseline justify-between font-Roboto text-xs uppercase tracking-widest text-steel">
             <span>Overall spend</span>
             <span className="tabular-nums text-concrete">{spendPercent}%</span>
           </div>
@@ -66,7 +66,7 @@ function ProjectFinancePage() {
               style={{ width: `${Math.min(spendPercent, 100)}%` }}
             />
           </div>
-          <div className="mt-3 flex justify-between font-Mono text-sm tabular-nums text-concrete">
+          <div className="mt-3 flex justify-between font-Roboto text-sm tabular-nums text-concrete">
             <span>{currency} {addCommasToMoney(totalExpenditure)} spent</span>
             <span className="text-steel">{currency} {addCommasToMoney(contractSum)} contract</span>
           </div>
@@ -74,7 +74,7 @@ function ProjectFinancePage() {
           <div className="mt-4 flex gap-3">
             {expenditure_add && (
               <button
-                className="flex-1 rounded-sm bg-safety px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink"
+                className="flex-1 rounded-lg bg-safety px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white"
                 onClick={() => document.getElementById('payment_form').showModal()}
               >
                 Register Expenditure
@@ -82,7 +82,7 @@ function ProjectFinancePage() {
             )}
             {budget_edit && (
               <button
-                className="flex-1 rounded-sm border border-chalk px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-chalk"
+                className="flex-1 rounded-lg border border-chalk px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-chalk"
                 onClick={() => document.getElementById('budget_form').showModal()}
               >
                 {totalBudget > 1 ? 'Edit Budget' : 'Set Budget'}
@@ -102,7 +102,7 @@ function ProjectFinancePage() {
 
       {expenditure_view && (
         <section className="mt-5">
-          <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+          <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
             Expenditure Sheet
           </p>
           <Payments />
@@ -110,14 +110,14 @@ function ProjectFinancePage() {
       )}
 
       {!expenditure_view && !budget_view && (
-        <p className="mt-6 rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+        <p className="mt-6 rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
           You don&apos;t have access to this project&apos;s finances.
         </p>
       )}
     </div>
   ) : (
-    <div className="flex min-h-screen items-center justify-center bg-ink p-4">
-      <h1 className="max-w-md rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
+      <h1 className="max-w-md rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
         Add and Select a Project{' '}
         <Link className="underline" href="/all-jobs">
           Here

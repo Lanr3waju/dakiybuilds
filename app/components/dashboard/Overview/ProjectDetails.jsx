@@ -30,7 +30,7 @@ function ProjectDetails() {
   }, [project.site_picture_path])
 
   return (
-    <section className="overflow-hidden rounded-sm border border-line bg-panel">
+    <section className="overflow-hidden rounded-lg border border-line bg-panel">
       {isImageLoading ? (
         <div className="flex h-64 items-center justify-center bg-line/30">
           <span className="loading loading-dots loading-md text-chalk"></span>
@@ -49,27 +49,27 @@ function ProjectDetails() {
         <BlueprintPlaceholder />
       )}
       <div className="p-4">
-        <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+        <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
           {project.type || 'Project'}
         </p>
-        <h2 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete">
+        <h2 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete">
           {project.name}
         </h2>
 
         <div className="mt-4 grid grid-cols-2 gap-4">
           <div>
-            <p className="font-Mono text-xs uppercase tracking-widest text-steel">
+            <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
               Location
             </p>
-            <p className="mt-1 font-Plex text-sm text-concrete">
+            <p className="mt-1 font-Roboto text-sm text-concrete">
               {project.location || '—'}
             </p>
           </div>
           <div>
-            <p className="font-Mono text-xs uppercase tracking-widest text-steel">
+            <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
               Client
             </p>
-            <p className="mt-1 font-Plex text-sm text-concrete">
+            <p className="mt-1 font-Roboto text-sm text-concrete">
               {project.client_name || '—'}
             </p>
           </div>
@@ -77,10 +77,10 @@ function ProjectDetails() {
 
         {project.project_description && (
           <div className="mt-4">
-            <p className="font-Mono text-xs uppercase tracking-widest text-steel">
+            <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
               Description
             </p>
-            <p className="mt-1 font-Plex text-sm leading-relaxed text-steel">
+            <p className="mt-1 font-Roboto text-sm leading-relaxed text-steel">
               {project.project_description}
             </p>
           </div>

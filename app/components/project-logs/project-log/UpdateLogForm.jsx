@@ -38,7 +38,7 @@ function UpdateLogForm({
       ></textarea>
       <button
         disabled={isLoading}
-        className="mt-2 rounded-sm bg-safety px-4 py-2 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
+        className="mt-2 rounded-lg bg-safety px-4 py-2 font-Roboto text-xs uppercase tracking-widest text-white disabled:opacity-40"
       >
         {isLoading ? (
           <span className="loading loading-dots loading-sm"></span>

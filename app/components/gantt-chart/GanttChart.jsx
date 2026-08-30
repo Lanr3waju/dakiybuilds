@@ -227,7 +227,7 @@ function GanttChart() {
   }
 
   return (
-    <main className="min-h-screen bg-ink p-4">
+    <main className="min-h-screen bg-canvas p-4">
       <Link href="/project-schedule" className="btn btn-secondary mb-4 w-fit">
         Back to schedules Page!
       </Link>
@@ -235,14 +235,14 @@ function GanttChart() {
       {/* Add / edit task form */}
       <form
         onSubmit={handleFormSubmit}
-        className="mb-4 rounded-sm border border-line bg-panel p-4"
+        className="mb-4 rounded-lg border border-line bg-panel p-4"
       >
-        <p className="mb-3 font-Mono text-xs uppercase tracking-widest text-chalk">
+        <p className="mb-3 font-Roboto text-xs uppercase tracking-widest text-chalk">
           {isEditing ? `Editing: ${selectedTask?.name}` : 'Add a task'}
         </p>
         <div className="flex flex-wrap items-end gap-3">
           <div className="flex flex-1 flex-col gap-1">
-            <label className="font-Mono text-xs uppercase tracking-widest text-steel">
+            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
               Task name
             </label>
             <input
@@ -253,7 +253,7 @@ function GanttChart() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="font-Mono text-xs uppercase tracking-widest text-steel">
+            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
               Start date
             </label>
             <input
@@ -264,7 +264,7 @@ function GanttChart() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="font-Mono text-xs uppercase tracking-widest text-steel">
+            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
               End date
             </label>
             <input
@@ -275,7 +275,7 @@ function GanttChart() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="font-Mono text-xs uppercase tracking-widest text-steel">
+            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
               % done
             </label>
             <input
@@ -289,7 +289,7 @@ function GanttChart() {
             />
           </div>
           <div className="flex flex-col gap-1">
-            <label className="font-Mono text-xs uppercase tracking-widest text-steel">
+            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
               Parent task
             </label>
             <select
@@ -308,7 +308,7 @@ function GanttChart() {
             </select>
           </div>
           <div className="flex flex-col justify-end gap-1 pb-1.5">
-            <label className="flex items-center gap-2 font-Plex text-sm text-concrete">
+            <label className="flex items-center gap-2 font-Roboto text-sm text-concrete">
               <input
                 type="checkbox"
                 className="checkbox checkbox-sm"
@@ -320,7 +320,7 @@ function GanttChart() {
           </div>
         </div>
         <div className="mt-3">
-          <label className="mb-1 block font-Mono text-xs uppercase tracking-widest text-steel">
+          <label className="mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel">
             Depends on (starts after these finish)
           </label>
           <select
@@ -383,12 +383,12 @@ function GanttChart() {
         </button>
       </div>
       {showCriticalPath && criticalNames.length > 0 && (
-        <div className="mb-3 rounded-sm border border-red-400/40 bg-red-400/10 p-3">
-          <p className="mb-1 font-Mono text-xs uppercase tracking-widest text-red-400">
+        <div className="mb-3 rounded-lg border border-red-400/40 bg-red-400/10 p-3">
+          <p className="mb-1 font-Roboto text-xs uppercase tracking-widest text-red-700">
             {criticalNames.length} task{criticalNames.length === 1 ? '' : 's'} on the critical
             path - a delay to any of these delays the whole project:
           </p>
-          <ul className="list-disc pl-5 font-Plex text-sm text-concrete">
+          <ul className="list-disc pl-5 font-Roboto text-sm text-concrete">
             {criticalNames.map((n) => (
               <li key={n}>{n}</li>
             ))}
@@ -401,15 +401,15 @@ function GanttChart() {
           <span className="loading loading-dots loading-lg"></span>
         </div>
       ) : tasks.length === 0 ? (
-        <p className="rounded-sm border border-line bg-panel p-8 text-center font-Plex text-sm text-steel">
+        <p className="rounded-lg border border-line bg-panel p-8 text-center font-Roboto text-sm text-steel">
           No tasks yet. Add your first task above to start building the schedule.
         </p>
       ) : (
         <>
-          <p className="mb-2 font-Mono text-xs uppercase tracking-widest text-steel md:hidden">
+          <p className="mb-2 font-Roboto text-xs uppercase tracking-widest text-steel md:hidden">
             Swipe sideways to view the timeline. Tap a task to edit it.
           </p>
-          <div className="gantt-chart w-full rounded-sm border border-line bg-white">
+          <div className="gantt-chart w-full rounded-lg border border-line bg-white">
             <Gantt
               tasks={tasks}
               viewMode={viewMode}

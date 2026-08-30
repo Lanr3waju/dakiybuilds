@@ -4,7 +4,7 @@ import { DakiyStore } from '@/context/context'
 import { updateProject } from './supabaseTables'
 import { handleFileUpload } from '../add-job/FileUploader'
 
-const fieldLabel = 'mt-3 block font-Mono text-xs uppercase tracking-widest text-steel'
+const fieldLabel = 'mt-3 block font-Roboto text-xs uppercase tracking-widest text-steel'
 
 const EditableProjectForm = () => {
   const { project, setProject } = useContext(DakiyStore)
@@ -69,7 +69,7 @@ const EditableProjectForm = () => {
   return (
     <form className="flex w-full flex-col" onSubmit={handleSubmit}>
       {status && (
-        <p className={`mb-2 font-Plex text-sm ${status.type === 'success' ? 'text-chalk' : 'text-red-400'}`}>
+        <p className={`mb-2 font-Roboto text-sm ${status.type === 'success' ? 'text-chalk' : 'text-red-700'}`}>
           {status.message}
         </p>
       )}
@@ -155,7 +155,7 @@ const EditableProjectForm = () => {
         onChange={handleInputChange}
       />
 
-      <p className="mt-4 rounded-sm border border-line bg-ink p-3 font-Plex text-sm text-steel">
+      <p className="mt-4 rounded-lg border border-line bg-canvas p-3 font-Roboto text-sm text-steel">
         Project progress ({project?.progress ?? 0}%) is calculated automatically
         from task completion on the{' '}
         <a href="/project-schedule" className="text-chalk underline">
@@ -165,7 +165,7 @@ const EditableProjectForm = () => {
       </p>
 
       <button
-        className="mt-4 rounded-sm bg-safety px-5 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:opacity-40"
+        className="mt-4 rounded-lg bg-safety px-5 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:opacity-40"
         type="submit"
         disabled={isSubmitting}
       >

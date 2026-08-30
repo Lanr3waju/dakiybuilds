@@ -6,14 +6,14 @@ import { MailSharp, PhoneAndroidSharp } from '@mui/icons-material'
 // Footer styled as an architectural drawing's title block: a bordered
 // grid of labeled fields rather than a loose stack of links.
 const HomePageFooter = () => (
-  <footer className="border-t border-line bg-ink px-4 py-10 md:px-12">
+  <footer className="border-t border-line bg-canvas px-4 py-10 md:px-12">
     <div className="grid grid-cols-1 divide-y divide-line border border-line md:grid-cols-3 md:divide-x md:divide-y-0">
       <div className="p-5">
         <Logo tone="light" />
-        <p className="mt-4 font-Mono text-xs uppercase tracking-widest text-steel">
+        <p className="mt-4 font-Roboto text-xs uppercase tracking-widest text-steel">
           Product
         </p>
-        <p className="mt-1 font-Plex text-sm leading-relaxed text-steel">
+        <p className="mt-1 font-Roboto text-sm leading-relaxed text-steel">
           Built for every trade running a job site: track budgets, crews,
           schedules, and daily logs in one place, with AI keeping you
           briefed each evening.
@@ -21,13 +21,13 @@ const HomePageFooter = () => (
       </div>
 
       <div className="p-5">
-        <p className="font-Mono text-xs uppercase tracking-widest text-steel">
+        <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
           Contact
         </p>
         <Link
           href="tel:+23407041444880"
           target="_blank"
-          className="mt-3 flex items-center gap-2 font-Plex text-sm text-concrete hover:text-chalk"
+          className="mt-3 flex items-center gap-2 font-Roboto text-sm text-concrete hover:text-chalk"
         >
           <PhoneAndroidSharp fontSize="small" className="text-steel" />
           +234 070 - DakiyBuilds
@@ -35,21 +35,21 @@ const HomePageFooter = () => (
         <Link
           href="mailto:dakiybuilds@gmail.com"
           target="_blank"
-          className="mt-2 flex items-center gap-2 font-Plex text-sm text-concrete hover:text-chalk"
+          className="mt-2 flex items-center gap-2 font-Roboto text-sm text-concrete hover:text-chalk"
         >
           <MailSharp fontSize="small" className="text-steel" />
           dakiybuilds@gmail.com
         </Link>
-        <p className="mt-3 font-Mono text-xs uppercase tracking-widest text-steel">
+        <p className="mt-3 font-Roboto text-xs uppercase tracking-widest text-steel">
           Mon – Fri, 9am – 5pm WAT
         </p>
       </div>
 
       <div className="p-5">
-        <p className="font-Mono text-xs uppercase tracking-widest text-steel">
+        <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
           Navigate
         </p>
-        <nav className="mt-3 flex flex-col gap-2 font-Plex text-sm text-concrete">
+        <nav className="mt-3 flex flex-col gap-2 font-Roboto text-sm text-concrete">
           <ScrollLink
             to="how-it-works"
             spy={true}
@@ -92,7 +92,7 @@ const HomePageFooter = () => (
       </div>
     </div>
 
-    <p className="mt-4 font-Mono text-xs uppercase tracking-widest text-steel">
+    <p className="mt-4 font-Roboto text-xs uppercase tracking-widest text-steel">
       dakiyBuilds — Rev. {new Date().getFullYear()}
     </p>
   </footer>

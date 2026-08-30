@@ -95,14 +95,14 @@ const NewResourceForm = ({ projectId, onAdded }) => {
 
   return (
     <div>
-      <div className="flex w-fit gap-1 rounded-sm border border-line p-1">
+      <div className="flex w-fit gap-1 rounded-lg border border-line p-1">
         {TABS.map((tab) => (
           <button
             key={tab}
             type="button"
             onClick={() => handleTabChange(tab)}
-            className={`rounded-sm px-3 py-1.5 font-Mono text-xs uppercase tracking-widest transition-colors ${
-              activeTab === tab ? 'bg-safety text-ink' : 'text-steel hover:text-concrete'
+            className={`rounded-lg px-3 py-1.5 font-Roboto text-xs uppercase tracking-widest transition-colors ${
+              activeTab === tab ? 'bg-safety text-white' : 'text-steel hover:text-concrete'
             }`}
           >
             {tab}
@@ -138,7 +138,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
         </select>
 
         <input
-          className="input input-bordered flex-1 font-Mono tabular-nums"
+          className="input input-bordered flex-1 font-Roboto tabular-nums"
           placeholder="Enter quantity"
           aria-label="Quantity"
           type="number"
@@ -149,7 +149,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
 
         {activeTab !== 'Materials' && (
           <input
-            className="input input-bordered flex-1 font-Mono tabular-nums"
+            className="input input-bordered flex-1 font-Roboto tabular-nums"
             placeholder={formData.isRental ? 'Rate per period' : 'Rate (optional)'}
             aria-label="Rate"
             type="number"
@@ -161,8 +161,8 @@ const NewResourceForm = ({ projectId, onAdded }) => {
       </form>
 
       {activeTab !== 'Materials' && (
-        <div className="mt-3 rounded-sm border border-line bg-ink p-3">
-          <label className="flex items-center gap-2 font-Plex text-sm text-concrete">
+        <div className="mt-3 rounded-lg border border-line bg-canvas p-3">
+          <label className="flex items-center gap-2 font-Roboto text-sm text-concrete">
             <input
               type="checkbox"
               name="isRental"
@@ -176,7 +176,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
           {formData.isRental && (
             <div className="mt-3 flex flex-col gap-3 md:flex-row">
               <div className="flex-1">
-                <label className="mb-1 block font-Mono text-xs uppercase tracking-widest text-steel">
+                <label className="mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel">
                   Bill every
                 </label>
                 <select
@@ -196,7 +196,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
                 </select>
               </div>
               <div className="flex-1">
-                <label className="mb-1 block font-Mono text-xs uppercase tracking-widest text-steel">
+                <label className="mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel">
                   Rental start date
                 </label>
                 <input
@@ -208,7 +208,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
                 />
               </div>
               <div className="flex-1">
-                <label className="mb-1 block font-Mono text-xs uppercase tracking-widest text-steel">
+                <label className="mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel">
                   Rental end date (optional)
                 </label>
                 <input
@@ -221,7 +221,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
               </div>
             </div>
           )}
-          <p className="mt-2 font-Plex text-xs text-steel">
+          <p className="mt-2 font-Roboto text-xs text-steel">
             Each period, an Equipment expenditure and a site log are created
             automatically for this item until it&apos;s ended or its end date passes.
           </p>
@@ -231,7 +231,7 @@ const NewResourceForm = ({ projectId, onAdded }) => {
       {error && <p className="mt-2 text-sm text-error">{error}</p>}
       <button
         onClick={handleSubmit}
-        className="mt-3 w-full rounded-sm bg-safety px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40"
+        className="mt-3 w-full rounded-lg bg-safety px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:cursor-not-allowed disabled:opacity-40"
         type="submit"
         disabled={!formData.name || isSubmitting}
       >

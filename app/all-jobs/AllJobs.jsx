@@ -15,13 +15,13 @@ function AllJobs() {
   }, [projects])
 
   return (
-    <div className="bg-blueprint-grid min-h-screen bg-ink p-4 md:p-6">
+    <div className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
       {allProjects ? (
         <section>
-          <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+          <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
             Every project, one place
           </p>
-          <h1 className="mt-1 font-Shoulders text-2xl font-black uppercase text-concrete md:text-3xl">
+          <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
             Jobs
           </h1>
 
@@ -30,7 +30,7 @@ function AllJobs() {
           </div>
 
           {projects.length === 0 ? (
-            <p className="mt-6 rounded-sm border border-line bg-panel p-6 text-center font-Plex text-sm text-steel">
+            <p className="mt-6 rounded-lg border border-line bg-panel p-6 text-center font-Roboto text-sm text-steel">
               No projects yet. Add your first job to get started.
             </p>
           ) : (
@@ -38,17 +38,17 @@ function AllJobs() {
               {projects.map(({ id, name, type, progress, start_date, client_name, location }) => (
                 <li
                   key={id}
-                  className="flex flex-col justify-between rounded-sm border border-line bg-panel p-4"
+                  className="flex flex-col justify-between rounded-lg border border-line bg-panel p-4"
                 >
                   <div>
-                    <p className="font-Mono text-[10px] uppercase tracking-widest text-chalk">
+                    <p className="font-Roboto text-[10px] uppercase tracking-widest text-chalk">
                       {type || 'Project'}
                     </p>
-                    <h2 className="mt-1 font-Shoulders text-lg font-bold uppercase text-concrete">
+                    <h2 className="mt-1 font-Jakarta text-lg font-bold uppercase text-concrete">
                       {name}
                     </h2>
 
-                    <div className="mt-3 flex flex-col gap-1.5 font-Plex text-sm text-steel">
+                    <div className="mt-3 flex flex-col gap-1.5 font-Roboto text-sm text-steel">
                       {location && (
                         <span className="flex items-center gap-1.5">
                           <LocationOnSharp fontSize="inherit" /> {location}
@@ -71,7 +71,7 @@ function AllJobs() {
 
                   <Link
                     href={`/all-jobs/${id}`}
-                    className="mt-4 block rounded-sm border border-chalk px-4 py-2 text-center font-Mono text-xs uppercase tracking-widest text-chalk transition-colors hover:bg-chalk hover:text-ink"
+                    className="mt-4 block rounded-lg border border-chalk px-4 py-2 text-center font-Roboto text-xs uppercase tracking-widest text-chalk transition-colors hover:bg-chalk hover:text-white"
                   >
                     Open project
                   </Link>
@@ -81,7 +81,7 @@ function AllJobs() {
           )}
         </section>
       ) : (
-        <h1 className="rounded-sm border-2 border-safety bg-safety/10 p-6 text-center font-Plex text-lg font-bold text-safety">
+        <h1 className="rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
           Add or Select a Project to Access the Project&apos;s Logs
         </h1>
       )}

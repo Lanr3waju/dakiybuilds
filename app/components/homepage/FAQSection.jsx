@@ -30,11 +30,11 @@ const faqs = [
 
 function FAQSection() {
   return (
-    <section id="faq" className="bg-ink px-4 py-16 md:px-12 md:py-24">
-      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-chalk">
+    <section id="faq" className="bg-canvas px-4 py-16 md:px-12 md:py-24">
+      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
         Sheet 04 — Questions worth asking
       </p>
-      <h2 className="mt-2 max-w-2xl font-Shoulders text-3xl font-black uppercase leading-tight text-concrete md:text-4xl">
+      <h2 className="mt-2 max-w-2xl font-Jakarta text-3xl font-black uppercase leading-tight text-concrete md:text-4xl">
         Before you ask, we figured we would
       </h2>
 
@@ -42,14 +42,14 @@ function FAQSection() {
         {faqs.map(({ q, a }, i) => (
           <ScrollRevealComponent key={q} delay={i * 60}>
             <details className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-Plex text-base font-semibold text-concrete marker:content-none">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-Roboto text-base font-semibold text-concrete marker:content-none">
                 {q}
                 <AddRounded
                   fontSize="small"
                   className="shrink-0 text-steel transition-transform duration-300 group-open:rotate-45 group-open:text-safety"
                 />
               </summary>
-              <p className="mt-3 max-w-2xl font-Plex text-sm leading-relaxed text-steel">
+              <p className="mt-3 max-w-2xl font-Roboto text-sm leading-relaxed text-steel">
                 {a}
               </p>
             </details>

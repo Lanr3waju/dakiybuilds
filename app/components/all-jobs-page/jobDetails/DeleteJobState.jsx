@@ -27,14 +27,14 @@ const DeleteJobState = ({ currentProject, setDeleteState }) => {
         currentProject={currentProject}
         setDeleteState={setDeleteState}
       />
-      <div className="mt-4 rounded-sm border border-red-500/40 bg-red-500/5 p-4">
-        <p className="font-Plex text-sm text-red-400">
-          <span className="font-Mono uppercase tracking-widest">Warning: </span>
+      <div className="mt-4 rounded-lg border border-red-500/40 bg-red-500/5 p-4">
+        <p className="font-Roboto text-sm text-red-700">
+          <span className="font-Roboto uppercase tracking-widest">Warning: </span>
           If you proceed to delete this project, you&apos;ll lose all associated data!
         </p>
-        <p className="mt-2 font-Plex text-sm text-steel">
+        <p className="mt-2 font-Roboto text-sm text-steel">
           Please enter the job title{' '}
-          <span className="font-Mono font-semibold uppercase text-red-400">
+          <span className="font-Roboto font-semibold uppercase text-red-700">
             &apos;{currentProject.name}&apos;
           </span>{' '}
           in the box below to verify your delete action.
@@ -49,13 +49,13 @@ const DeleteJobState = ({ currentProject, setDeleteState }) => {
           disabled={
             userInput?.toLowerCase() !== currentProject?.name.toLowerCase()
           }
-          className="mt-3 w-full rounded-sm bg-red-500 px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink disabled:cursor-not-allowed disabled:opacity-40"
+          className="mt-3 w-full rounded-lg bg-red-500 px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white disabled:cursor-not-allowed disabled:opacity-40"
           onClick={handleSubmit}
         >
           Submit
         </button>
         <button
-          className="mt-2 w-full rounded-sm border border-line px-4 py-2.5 font-Mono text-xs uppercase tracking-widest text-steel"
+          className="mt-2 w-full rounded-lg border border-line px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-steel"
           onClick={() => setDeleteState(false)}
         >
           Cancel

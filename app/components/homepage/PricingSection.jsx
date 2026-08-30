@@ -52,11 +52,11 @@ const tiers = [
 
 function PricingSection() {
   return (
-    <section id="pricing" className="bg-concrete px-4 py-16 md:px-12 md:py-24">
-      <p className="font-Mono text-xs uppercase tracking-[0.2em] text-steel">
+    <section id="pricing" className="bg-canvas px-4 py-16 md:px-12 md:py-24">
+      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-steel">
         Sheet 03 — Pricing
       </p>
-      <h2 className="mt-2 max-w-2xl font-Shoulders text-3xl font-black uppercase leading-tight text-ink md:text-4xl">
+      <h2 className="mt-2 max-w-2xl font-Jakarta text-3xl font-black uppercase leading-tight text-ink md:text-4xl">
         A plan for every size of operation
       </h2>
 
@@ -72,24 +72,24 @@ function PricingSection() {
               }`}
             >
               {tier.highlight && (
-                <span className="mb-3 w-fit rounded-sm bg-safety px-2 py-1 font-Mono text-xs uppercase tracking-widest text-ink">
+                <span className="mb-3 w-fit rounded-lg bg-safety px-2 py-1 font-Roboto text-xs uppercase tracking-widest text-white">
                   Most popular
                 </span>
               )}
-              <h3 className="font-Mono text-xs uppercase tracking-widest text-steel">
+              <h3 className="font-Roboto text-xs uppercase tracking-widest text-steel">
                 {tier.name}
               </h3>
               <div className="mt-2 flex items-baseline gap-2">
-                <span className="font-Mono text-4xl font-semibold tabular-nums text-ink">
+                <span className="font-Roboto text-4xl font-semibold tabular-nums text-ink">
                   ${tier.price}
                 </span>
-                <span className="font-Mono text-sm text-steel">/ month</span>
+                <span className="font-Roboto text-sm text-steel">/ month</span>
               </div>
-              <p className="mt-2 font-Plex text-sm text-steel">{tier.tagline}</p>
+              <p className="mt-2 font-Roboto text-sm text-steel">{tier.tagline}</p>
 
               <ul className="mt-6 flex flex-1 flex-col gap-3">
                 {tier.features.map((item) => (
-                  <li key={item} className="flex items-start gap-2 font-Plex text-sm text-ink">
+                  <li key={item} className="flex items-start gap-2 font-Roboto text-sm text-ink">
                     <CheckSharp fontSize="small" className="mt-0.5 shrink-0 text-safety" />
                     {item}
                   </li>
@@ -102,9 +102,9 @@ function PricingSection() {
                 smooth={true}
                 offset={0}
                 duration={1000}
-                className={`mt-7 block cursor-pointer rounded-sm px-6 py-3 text-center font-Mono text-sm uppercase tracking-widest transition-transform hover:-translate-y-0.5 ${
+                className={`mt-7 block cursor-pointer rounded-lg px-6 py-3 text-center font-Roboto text-sm uppercase tracking-widest transition-transform hover:-translate-y-0.5 ${
                   tier.highlight
-                    ? 'bg-safety text-ink'
+                    ? 'bg-safety text-white'
                     : 'border border-ink text-ink'
                 }`}
               >

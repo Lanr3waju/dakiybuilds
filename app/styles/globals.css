@@ -2,11 +2,61 @@
 @tailwind components;
 @tailwind utilities;
 
+html[data-theme='dakiy'] {
+  --color-canvas: 250 248 242;
+  --color-ink: 17 43 73;
+  --color-panel: 255 255 255;
+  --color-line: 215 222 231;
+  --color-concrete: 22 41 68;
+  --color-steel: 82 97 118;
+  --color-safety: 199 81 12;
+  --color-chalk: 14 90 135;
+  --blueprint-line: 18 59 98;
+}
+
+html[data-theme='dakiy-dark'] {
+  --color-canvas: 14 20 32;
+  --color-ink: 237 234 227;
+  --color-panel: 22 30 46;
+  --color-line: 42 54 72;
+  --color-concrete: 237 234 227;
+  --color-steel: 151 166 184;
+  --color-safety: 255 106 19;
+  --color-chalk: 79 195 224;
+  --blueprint-line: 79 195 224;
+}
+
+@layer base {
+  html {
+    background: rgb(var(--color-canvas));
+  }
+
+  html[data-theme='dakiy'] {
+    color-scheme: light;
+  }
+
+  html[data-theme='dakiy-dark'] {
+    color-scheme: dark;
+  }
+
+  body {
+    min-height: 100vh;
+    background: rgb(var(--color-canvas));
+    color: rgb(var(--color-concrete));
+    font-size: 16px;
+  }
+
+  :focus-visible {
+    outline: 3px solid rgb(var(--color-chalk));
+    outline-offset: 3px;
+  }
+}
+
 @layer utilities {
   .bg-blueprint-grid {
     background-image:
-      linear-gradient(rgba(79, 195, 224, 0.08) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(79, 195, 224, 0.08) 1px, transparent 1px);
+      linear-gradient(rgb(var(--blueprint-line) / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(var(--blueprint-line) / 0.08) 1px, transparent 1px);
     background-size: 32px 32px;
   }
 
@@ -43,6 +93,21 @@
   }
   .card-lift:hover {
     transform: translateY(-4px);
+  }
+}
+
+@layer components {
+  .btn,
+  .input,
+  .select,
+  .textarea,
+  .modal-box {
+    border-radius: 0.625rem;
+  }
+
+  .btn {
+    font-family: var(--font-roboto), Arial, sans-serif;
+    font-weight: 600;
   }
 }
 

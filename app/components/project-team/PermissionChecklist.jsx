@@ -18,7 +18,7 @@ function PermissionChecklist({ role, setRole, permissions, setPermissions }) {
 
   return (
     <div>
-      <label className="mb-1 block font-Mono text-xs uppercase tracking-widest text-steel">
+      <label className="mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel">
         Role
       </label>
       <select
@@ -36,28 +36,28 @@ function PermissionChecklist({ role, setRole, permissions, setPermissions }) {
         ))}
       </select>
       {role && (
-        <p className="mt-1 font-Plex text-xs text-steel">{ROLE_DESCRIPTIONS[role]}</p>
+        <p className="mt-1 font-Roboto text-xs text-steel">{ROLE_DESCRIPTIONS[role]}</p>
       )}
 
       {role && (
-        <div className="mt-4 rounded-sm border border-line bg-ink p-3">
-          <p className="font-Mono text-xs uppercase tracking-widest text-chalk">
+        <div className="mt-4 rounded-lg border border-line bg-canvas p-3">
+          <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
             Permissions
           </p>
-          <p className="mt-1 font-Plex text-xs text-steel">
+          <p className="mt-1 font-Roboto text-xs text-steel">
             Starts from the role above — toggle anything to customize it for this person.
           </p>
           <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
             {PERMISSION_GROUPS.map((group) => (
               <div key={group.key}>
-                <p className="font-Plex text-sm font-semibold text-concrete">
+                <p className="font-Roboto text-sm font-semibold text-concrete">
                   {group.label}
                 </p>
                 <div className="mt-1 flex flex-col gap-1.5">
                   {group.permissions.map((p) => (
                     <label
                       key={p.key}
-                      className="flex items-center gap-2 font-Plex text-sm text-steel"
+                      className="flex items-center gap-2 font-Roboto text-sm text-steel"
                     >
                       <input
                         type="checkbox"
