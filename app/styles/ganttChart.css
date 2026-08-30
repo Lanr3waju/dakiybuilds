@@ -1,16 +1,9 @@
-/* @svar-ui/react-gantt's own stylesheet. Unlike the frappe-gantt
-   deep-path import that broke the build, this exact bare import is
-   directly confirmed working in Next.js by SVAR's own official
-   Next.js integration tutorial - not just assumed. */
-@import '@svar-ui/react-gantt/all.css';
+@import 'gantt-task-react/dist/index.css';
 
+/* Manual touch-pan support (see GanttChart.jsx) - this is plain CSS
+   for the wrapper we control ourselves, not dependent on the chart
+   library's internals in any way. */
 .gantt-scroll-wrapper {
+  overflow: auto;
   -webkit-overflow-scrolling: touch;
-  touch-action: pan-x pan-y;
-}
-
-@media (max-width: 640px) {
-  .wx-gantt-container {
-    font-size: 12px;
-  }
 }

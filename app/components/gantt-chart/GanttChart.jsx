@@ -1,40 +1,27 @@
 'use client'
 import '../../styles/ganttChart.css'
-// Third library swap for this chart - see git history for the
-// previous two attempts and why they were abandoned:
-//   1. gantt-task-react (original): unmaintained since 2023, has an
-//      open, unfixed bug where touch scrolling straightforwardly
-//      doesn't work (github.com/MaTeMaTuK/gantt-task-react/issues/51).
-//   2. frappe-gantt: actively maintained but rewritten with a very
-//      different internal structure than what was assumed when
-//      integrating it, which is what caused the broken/misaligned UI.
-//   3. @svar-ui/react-gantt (this one): actively maintained (v2.7.1),
-//      MIT licensed (relicensed from GPLv3 in v2.4, Dec 2025 - this
-//      package name and license were verified directly against its
-//      GitHub license file and official Next.js integration guide
-//      before writing this, not assumed from memory).
+// Reverted back to gantt-task-react after two failed attempts at
+// replacing it (frappe-gantt: broke the build, then broke the UI;
+// @svar-ui/react-gantt: hard client-side crash in production). This
+// is the original, stable library this app used before any of that -
+// restoring it now to get a working schedule page back immediately.
 //
-// Native features this library provides out of the box (no custom
-// workaround needed, unlike the frappe-gantt version of this file):
-//   - milestones (type: 'milestone') and parent/summary rows
-//     (type: 'summary', auto progress rollup) with real diamond/bar
-//     shapes, not CSS hacks
-//   - dependency links, drag-and-drop rescheduling, pinch-zoom
-//   - advertised mobile-friendly UI as a built-in design goal
-//
-// One real trade-off from switching libraries again: critical-path
-// highlighting is NOT rendered as a colored bar this time. This
-// library's per-type bar colors are set via global CSS theme
-// variables (one color for all "task" bars, one for all "summary"
-// bars), not a documented per-individual-task color override - so
-// highlighting just the tasks on the critical path would mean
-// guessing at undocumented internals again, which is exactly what
-// broke the previous version. The critical path is instead shown as
-// a clear text list above the chart, using the same CPM math as
-// before (criticalPath.js is unchanged and library-independent).
-import { Gantt, Willow } from '@svar-ui/react-gantt'
+// gantt-task-react's one real limitation - the reason this whole
+// chain of attempts started - is an open, unfixed bug where touch
+// scrolling doesn't work at all
+// (github.com/MaTeMaTuK/gantt-task-react/issues/51). Rather than
+// trust another unfamiliar library's internals again, the fix below
+// is a manual touch-pan handler built from plain DOM touch events and
+// `scrollLeft`/`scrollTop` - standard, well-understood browser APIs,
+// not dependent on gantt-task-react's (or any Gantt library's)
+// internal behavior. It's registered in the capture phase specifically
+// because the library's own internal handlers likely call
+// preventDefault() during pointer interactions in a way that blocks
+// native touch-scroll as a side effect - capturing first means our
+// handler runs before that happens.
+import { Gantt, ViewMode } from 'gantt-task-react'
 import Link from 'next/link'
-import { useState, useEffect, useContext, useMemo } from 'react'
+import { useState, useEffect, useContext, useMemo, useRef } from 'react'
 import { DakiyStore } from '@/context/context'
 import {
   getTasks,
@@ -45,57 +32,59 @@ import {
 } from '../project-schedule/supabaseTables'
 import { computeCriticalPath } from '../project-schedule/criticalPath'
 
-const SCALES = [
-  { unit: 'month', step: 1, format: 'MMMM yyy' },
-  { unit: 'day', step: 1, format: 'd' },
-]
+const emptyForm = { name: '', startDate: '', endDate: '', progress: 0, parent: '', dependsOn: [], isMilestone: false }
 
 function toDate(value, fallback) {
   return value ? new Date(value) : fallback
 }
 
-// Converts our Supabase `tasks` rows into this library's task/link
-// shape. Tasks and dependencies are two separate arrays here (unlike
-// our single `predecessor` column per row), so predecessor CSVs get
-// expanded into individual link objects.
-function buildGanttData(rows) {
-  const parentIds = new Set(
-    rows.filter((r) => r.parent_gantt_id).map((r) => r.parent_gantt_id)
-  )
-
-  const tasks = rows.map((row) => {
-    const start = toDate(row.start_date, new Date())
-    const end = toDate(row.end_date, new Date(Date.now() + 86400000))
-    const duration = Math.max(1, Math.round((end - start) / 86400000) + 1)
-
-    return {
-      id: row.gantt_id,
-      text: row.name,
-      start,
-      end,
-      duration,
-      progress: row.progress || 0,
-      parent: row.parent_gantt_id || 0,
-      type: row.is_milestone ? 'milestone' : parentIds.has(row.gantt_id) ? 'summary' : 'task',
-      open: true,
-    }
-  })
-
-  let linkId = 1
-  const links = []
+// Converts our Supabase `tasks` rows into gantt-task-react's Task
+// shape. Parent rows (referenced by others via parent_gantt_id) get
+// type 'project' with progress computed as the average of their
+// children - not relying on the library to auto-calculate this,
+// since that specific behavior isn't something worth assuming
+// without testing.
+function buildTasks(rows, collapsedIds) {
+  const childrenByParent = new Map()
   for (const row of rows) {
-    if (!row.predecessor) continue
-    for (const predRaw of row.predecessor.split(',')) {
-      const predId = parseInt(predRaw.trim(), 10)
-      if (!predId) continue
-      links.push({ id: linkId++, source: predId, target: row.gantt_id, type: 'e2s' })
-    }
+    if (!row.parent_gantt_id) continue
+    if (!childrenByParent.has(row.parent_gantt_id)) childrenByParent.set(row.parent_gantt_id, [])
+    childrenByParent.get(row.parent_gantt_id).push(row)
   }
 
-  return { tasks, links }
-}
+  const visible = rows.filter(
+    (r) => !r.parent_gantt_id || !collapsedIds.has(r.parent_gantt_id)
+  )
 
-const emptyForm = { name: '', startDate: '', endDate: '', progress: 0, parent: '', dependsOn: [], isMilestone: false }
+  return visible.map((row) => {
+    const isParent = childrenByParent.has(row.gantt_id)
+    const start = toDate(row.start_date, new Date())
+    const end = row.is_milestone ? start : toDate(row.end_date, new Date(Date.now() + 86400000))
+
+    let progress = row.progress || 0
+    if (isParent) {
+      const children = childrenByParent.get(row.gantt_id)
+      progress = Math.round(
+        children.reduce((sum, c) => sum + (c.progress || 0), 0) / children.length
+      )
+    }
+
+    return {
+      id: String(row.gantt_id),
+      name: row.name,
+      start,
+      end,
+      progress,
+      type: row.is_milestone ? 'milestone' : isParent ? 'project' : 'task',
+      project: row.parent_gantt_id ? String(row.parent_gantt_id) : undefined,
+      dependencies: row.predecessor
+        ? row.predecessor.split(',').map((s) => s.trim()).filter(Boolean)
+        : undefined,
+      hideChildren: isParent ? collapsedIds.has(row.gantt_id) : undefined,
+      isDisabled: false,
+    }
+  })
+}
 
 function GanttChart() {
   const { project, setProject } = useContext(DakiyStore)
@@ -103,11 +92,14 @@ function GanttChart() {
 
   const [rows, setRows] = useState([])
   const [isLoading, setIsLoading] = useState(true)
+  const [viewMode, setViewMode] = useState(ViewMode.Week)
   const [selectedTask, setSelectedTask] = useState(null)
   const [form, setForm] = useState(emptyForm)
   const [isEditing, setIsEditing] = useState(false)
+  const [collapsedIds, setCollapsedIds] = useState(new Set())
   const [showCriticalPath, setShowCriticalPath] = useState(false)
-  const [api, setApi] = useState(null)
+
+  const scrollWrapperRef = useRef(null)
 
   const reload = async () => {
     if (!projectId) return
@@ -127,7 +119,7 @@ function GanttChart() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
-  const { tasks, links } = useMemo(() => buildGanttData(rows), [rows])
+  const tasks = useMemo(() => buildTasks(rows, collapsedIds), [rows, collapsedIds])
 
   const criticalIds = useMemo(
     () => (showCriticalPath ? computeCriticalPath(rows) : new Set()),
@@ -138,7 +130,54 @@ function GanttChart() {
     [rows, criticalIds]
   )
 
-  const rowByGanttId = (id) => rows.find((r) => r.gantt_id === id)
+  const rowByGanttId = (id) => rows.find((r) => String(r.gantt_id) === String(id))
+
+  // Manual touch-pan: converts single-finger drag on the chart area
+  // into scrollLeft/scrollTop changes on our own wrapper div. This
+  // has no dependency on gantt-task-react's internals at all - it
+  // works purely on the wrapper element we control.
+  useEffect(() => {
+    const wrapper = scrollWrapperRef.current
+    if (!wrapper) return
+
+    let isPanning = false
+    let startX = 0
+    let startY = 0
+    let scrollLeftStart = 0
+    let scrollTopStart = 0
+
+    const onTouchStart = (e) => {
+      if (e.touches.length !== 1) return
+      isPanning = true
+      startX = e.touches[0].clientX
+      startY = e.touches[0].clientY
+      scrollLeftStart = wrapper.scrollLeft
+      scrollTopStart = wrapper.scrollTop
+    }
+
+    const onTouchMove = (e) => {
+      if (!isPanning || e.touches.length !== 1) return
+      const dx = e.touches[0].clientX - startX
+      const dy = e.touches[0].clientY - startY
+      wrapper.scrollLeft = scrollLeftStart - dx
+      wrapper.scrollTop = scrollTopStart - dy
+      e.preventDefault()
+    }
+
+    const onTouchEnd = () => {
+      isPanning = false
+    }
+
+    wrapper.addEventListener('touchstart', onTouchStart, { passive: true, capture: true })
+    wrapper.addEventListener('touchmove', onTouchMove, { passive: false, capture: true })
+    wrapper.addEventListener('touchend', onTouchEnd, { passive: true, capture: true })
+
+    return () => {
+      wrapper.removeEventListener('touchstart', onTouchStart, { capture: true })
+      wrapper.removeEventListener('touchmove', onTouchMove, { capture: true })
+      wrapper.removeEventListener('touchend', onTouchEnd, { capture: true })
+    }
+  }, [tasks])
 
   const openEditForm = (row) => {
     setSelectedTask({ id: row.gantt_id, name: row.name })
@@ -156,35 +195,52 @@ function GanttChart() {
     setIsEditing(true)
   }
 
-  // Wire the Gantt's own drag interactions (reschedule, progress
-  // drag) back to Supabase via the library's documented action
-  // events - "update-task" and "move-task" are explicitly listed as
-  // real, confirmed action names in their "Working with server"
-  // guide, unlike a couple of things I guessed at and then had to
-  // walk back while building this integration.
-  useEffect(() => {
-    if (!api || !projectId) return
+  const handleTaskClick = (task) => {
+    const row = rowByGanttId(task.id)
+    if (!row) return
+    openEditForm(row)
+  }
 
-    const handleUpdate = async ({ id, task }) => {
-      const row = rowByGanttId(id)
-      if (!row) return
-      await updateTask(projectId, id, {
-        name: task.text ?? row.name,
-        startDate: task.start ? new Date(task.start).toISOString().slice(0, 10) : row.start_date,
-        endDate: task.end ? new Date(task.end).toISOString().slice(0, 10) : row.end_date,
-        progress: task.progress ?? row.progress,
-        parentGanttId: row.parent_gantt_id,
-        predecessor: row.predecessor,
-        isMilestone: row.is_milestone,
-      })
-      await reload()
-    }
+  const handleExpanderClick = (task) => {
+    const row = rowByGanttId(task.id)
+    if (!row) return
+    setCollapsedIds((prev) => {
+      const next = new Set(prev)
+      if (next.has(row.gantt_id)) next.delete(row.gantt_id)
+      else next.add(row.gantt_id)
+      return next
+    })
+  }
 
-    api.on('update-task', handleUpdate)
-    api.on('move-task', handleUpdate)
+  const handleDateChange = async (task) => {
+    const row = rowByGanttId(task.id)
+    if (!row || !projectId) return
+    await updateTask(projectId, row.gantt_id, {
+      name: row.name,
+      startDate: new Date(task.start).toISOString().slice(0, 10),
+      endDate: new Date(task.end).toISOString().slice(0, 10),
+      progress: row.progress,
+      parentGanttId: row.parent_gantt_id,
+      predecessor: row.predecessor,
+      isMilestone: row.is_milestone,
+    })
+    await reload()
+  }
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, projectId, rows])
+  const handleProgressChange = async (task) => {
+    const row = rowByGanttId(task.id)
+    if (!row || !projectId) return
+    await updateTask(projectId, row.gantt_id, {
+      name: row.name,
+      startDate: row.start_date,
+      endDate: row.end_date,
+      progress: task.progress,
+      parentGanttId: row.parent_gantt_id,
+      predecessor: row.predecessor,
+      isMilestone: row.is_milestone,
+    })
+    await reload()
+  }
 
   const resetForm = () => {
     setForm(emptyForm)
@@ -207,7 +263,7 @@ function GanttChart() {
     }
 
     if (isEditing && selectedTask) {
-      await updateTask(projectId, selectedTask.id, payload)
+      await updateTask(projectId, parseInt(selectedTask.id, 10), payload)
     } else {
       await addTask(projectId, payload)
     }
@@ -218,7 +274,7 @@ function GanttChart() {
   const handleDelete = async () => {
     if (!selectedTask || !projectId) return
     if (!confirm(`Delete "${selectedTask.name}"?`)) return
-    await deleteTask(projectId, selectedTask.id)
+    await deleteTask(projectId, parseInt(selectedTask.id, 10))
     resetForm()
     await reload()
   }
@@ -306,7 +362,7 @@ function GanttChart() {
             >
               <option value="">No parent task</option>
               {rows
-                .filter((r) => !selectedTask || r.gantt_id !== selectedTask.id)
+                .filter((r) => !selectedTask || String(r.gantt_id) !== selectedTask.id)
                 .map((r) => (
                   <option key={r.gantt_id} value={r.gantt_id}>
                     Under: {r.name}
@@ -342,7 +398,7 @@ function GanttChart() {
             }
           >
             {rows
-              .filter((r) => !selectedTask || r.gantt_id !== selectedTask.id)
+              .filter((r) => !selectedTask || String(r.gantt_id) !== selectedTask.id)
               .map((r) => (
                 <option key={r.gantt_id} value={r.gantt_id}>
                   {r.name}
@@ -367,9 +423,21 @@ function GanttChart() {
         </div>
       </form>
 
-      {/* Critical path toggle - shown as a text list rather than
-          highlighted bars; see the top-of-file comment for why. */}
+      {/* View mode + critical path toggle */}
       <div className="mb-3 flex flex-wrap items-center gap-2">
+        {[
+          { label: 'Day', mode: ViewMode.Day },
+          { label: 'Week', mode: ViewMode.Week },
+          { label: 'Month', mode: ViewMode.Month },
+        ].map(({ label, mode }) => (
+          <button
+            key={label}
+            onClick={() => setViewMode(mode)}
+            className={`btn btn-xs ${viewMode === mode ? 'btn-primary' : 'btn-ghost'}`}
+          >
+            {label}
+          </button>
+        ))}
         <button
           onClick={() => setShowCriticalPath((v) => !v)}
           className={`btn btn-xs ${showCriticalPath ? 'btn-error' : 'btn-ghost'}`}
@@ -402,54 +470,19 @@ function GanttChart() {
       ) : (
         <>
           <p className="mb-2 font-Mono text-xs uppercase tracking-widest text-steel md:hidden">
-            ← Pinch to zoom, swipe to pan →
+            ← Swipe sideways to see the full chart →
           </p>
-          <div className="gantt-scroll-wrapper w-full overflow-hidden rounded-sm border border-line bg-white">
-            <Willow>
-              <Gantt init={setApi} tasks={tasks} links={links} scales={SCALES} />
-            </Willow>
-          </div>
-
-          {/* Plain task list with Edit buttons - deliberately not
-              relying on clicking bars inside the chart to open our
-              form, since that would mean guessing at another
-              unconfirmed click-event API. This works regardless of
-              whatever the chart library does internally, on any
-              device. */}
-          <div className="mt-3 overflow-x-auto rounded-sm border border-line">
-            <table className="w-full text-left font-Plex text-sm">
-              <thead>
-                <tr className="border-b border-line text-xs uppercase tracking-widest text-steel">
-                  <th className="p-2">Task</th>
-                  <th className="p-2">Start</th>
-                  <th className="p-2">End</th>
-                  <th className="p-2">% done</th>
-                  <th className="p-2"></th>
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr key={row.gantt_id} className="border-b border-line/50 text-concrete">
-                    <td className="p-2">
-                      {row.parent_gantt_id ? '↳ ' : ''}
-                      {row.name}
-                      {row.is_milestone ? ' 🔶' : ''}
-                    </td>
-                    <td className="p-2">{row.start_date}</td>
-                    <td className="p-2">{row.end_date}</td>
-                    <td className="p-2">{row.progress || 0}%</td>
-                    <td className="p-2">
-                      <button
-                        onClick={() => openEditForm(row)}
-                        className="btn btn-ghost btn-xs"
-                      >
-                        Edit
-                      </button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+          <div ref={scrollWrapperRef} className="gantt-scroll-wrapper w-full rounded-sm border border-line bg-white">
+            <Gantt
+              tasks={tasks}
+              viewMode={viewMode}
+              onClick={handleTaskClick}
+              onDateChange={handleDateChange}
+              onProgressChange={handleProgressChange}
+              onExpanderClick={handleExpanderClick}
+              listCellWidth="155px"
+              columnWidth={viewMode === ViewMode.Month ? 60 : viewMode === ViewMode.Week ? 40 : 30}
+            />
           </div>
         </>
       )}
