@@ -1,27 +1,8 @@
 'use client'
 import '../../styles/ganttChart.css'
-// Reverted back to gantt-task-react after two failed attempts at
-// replacing it (frappe-gantt: broke the build, then broke the UI;
-// @svar-ui/react-gantt: hard client-side crash in production). This
-// is the original, stable library this app used before any of that -
-// restoring it now to get a working schedule page back immediately.
-//
-// gantt-task-react's one real limitation - the reason this whole
-// chain of attempts started - is an open, unfixed bug where touch
-// scrolling doesn't work at all
-// (github.com/MaTeMaTuK/gantt-task-react/issues/51). Rather than
-// trust another unfamiliar library's internals again, the fix below
-// is a manual touch-pan handler built from plain DOM touch events and
-// `scrollLeft`/`scrollTop` - standard, well-understood browser APIs,
-// not dependent on gantt-task-react's (or any Gantt library's)
-// internal behavior. It's registered in the capture phase specifically
-// because the library's own internal handlers likely call
-// preventDefault() during pointer interactions in a way that blocks
-// native touch-scroll as a side effect - capturing first means our
-// handler runs before that happens.
 import { Gantt, ViewMode } from 'gantt-task-react'
 import Link from 'next/link'
-import { useState, useEffect, useContext, useMemo, useRef } from 'react'
+import { useState, useEffect, useContext, useMemo } from 'react'
 import { DakiyStore } from '@/context/context'
 import {
   getTasks,
@@ -38,43 +19,24 @@ function toDate(value, fallback) {
   return value ? new Date(value) : fallback
 }
 
-// Converts our Supabase `tasks` rows into gantt-task-react's Task
-// shape. Parent rows (referenced by others via parent_gantt_id) get
-// type 'project' with progress computed as the average of their
-// children - not relying on the library to auto-calculate this,
-// since that specific behavior isn't something worth assuming
-// without testing.
-function buildTasks(rows, collapsedIds) {
-  const childrenByParent = new Map()
-  for (const row of rows) {
-    if (!row.parent_gantt_id) continue
-    if (!childrenByParent.has(row.parent_gantt_id)) childrenByParent.set(row.parent_gantt_id, [])
-    childrenByParent.get(row.parent_gantt_id).push(row)
-  }
-
-  const visible = rows.filter(
-    (r) => !r.parent_gantt_id || !collapsedIds.has(r.parent_gantt_id)
+function buildTasks(rows, collapsedIds, criticalIds) {
+  const parentIds = new Set(
+    rows.filter((row) => row.parent_gantt_id).map((row) => row.parent_gantt_id)
   )
 
-  return visible.map((row) => {
-    const isParent = childrenByParent.has(row.gantt_id)
+  return rows.map((row) => {
+    const isParent = parentIds.has(row.gantt_id)
     const start = toDate(row.start_date, new Date())
     const end = row.is_milestone ? start : toDate(row.end_date, new Date(Date.now() + 86400000))
 
-    let progress = row.progress || 0
-    if (isParent) {
-      const children = childrenByParent.get(row.gantt_id)
-      progress = Math.round(
-        children.reduce((sum, c) => sum + (c.progress || 0), 0) / children.length
-      )
-    }
+    const isCritical = criticalIds.has(row.gantt_id)
 
     return {
       id: String(row.gantt_id),
       name: row.name,
       start,
       end,
-      progress,
+      progress: row.progress || 0,
       type: row.is_milestone ? 'milestone' : isParent ? 'project' : 'task',
       project: row.parent_gantt_id ? String(row.parent_gantt_id) : undefined,
       dependencies: row.predecessor
@@ -82,6 +44,28 @@ function buildTasks(rows, collapsedIds) {
         : undefined,
       hideChildren: isParent ? collapsedIds.has(row.gantt_id) : undefined,
       isDisabled: false,
+      styles: isCritical
+        ? {
+            backgroundColor: '#dc2626',
+            backgroundSelectedColor: '#b91c1c',
+            progressColor: '#991b1b',
+            progressSelectedColor: '#7f1d1d',
+          }
+        : row.is_milestone
+          ? { backgroundColor: '#FF6A13', backgroundSelectedColor: '#e65f0f' }
+          : isParent
+            ? {
+                backgroundColor: '#161E2E',
+                backgroundSelectedColor: '#2A3648',
+                progressColor: '#4FC3E0',
+                progressSelectedColor: '#4FC3E0',
+              }
+            : {
+                backgroundColor: '#4FC3E0',
+                backgroundSelectedColor: '#3aa8c2',
+                progressColor: '#FF6A13',
+                progressSelectedColor: '#e65f0f',
+              },
     }
   })
 }
@@ -98,8 +82,6 @@ function GanttChart() {
   const [isEditing, setIsEditing] = useState(false)
   const [collapsedIds, setCollapsedIds] = useState(new Set())
   const [showCriticalPath, setShowCriticalPath] = useState(false)
-
-  const scrollWrapperRef = useRef(null)
 
   const reload = async () => {
     if (!projectId) return
@@ -119,11 +101,13 @@ function GanttChart() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [projectId])
 
-  const tasks = useMemo(() => buildTasks(rows, collapsedIds), [rows, collapsedIds])
-
   const criticalIds = useMemo(
     () => (showCriticalPath ? computeCriticalPath(rows) : new Set()),
     [rows, showCriticalPath]
+  )
+  const tasks = useMemo(
+    () => buildTasks(rows, collapsedIds, criticalIds),
+    [rows, collapsedIds, criticalIds]
   )
   const criticalNames = useMemo(
     () => rows.filter((r) => criticalIds.has(r.gantt_id)).map((r) => r.name),
@@ -131,53 +115,6 @@ function GanttChart() {
   )
 
   const rowByGanttId = (id) => rows.find((r) => String(r.gantt_id) === String(id))
-
-  // Manual touch-pan: converts single-finger drag on the chart area
-  // into scrollLeft/scrollTop changes on our own wrapper div. This
-  // has no dependency on gantt-task-react's internals at all - it
-  // works purely on the wrapper element we control.
-  useEffect(() => {
-    const wrapper = scrollWrapperRef.current
-    if (!wrapper) return
-
-    let isPanning = false
-    let startX = 0
-    let startY = 0
-    let scrollLeftStart = 0
-    let scrollTopStart = 0
-
-    const onTouchStart = (e) => {
-      if (e.touches.length !== 1) return
-      isPanning = true
-      startX = e.touches[0].clientX
-      startY = e.touches[0].clientY
-      scrollLeftStart = wrapper.scrollLeft
-      scrollTopStart = wrapper.scrollTop
-    }
-
-    const onTouchMove = (e) => {
-      if (!isPanning || e.touches.length !== 1) return
-      const dx = e.touches[0].clientX - startX
-      const dy = e.touches[0].clientY - startY
-      wrapper.scrollLeft = scrollLeftStart - dx
-      wrapper.scrollTop = scrollTopStart - dy
-      e.preventDefault()
-    }
-
-    const onTouchEnd = () => {
-      isPanning = false
-    }
-
-    wrapper.addEventListener('touchstart', onTouchStart, { passive: true, capture: true })
-    wrapper.addEventListener('touchmove', onTouchMove, { passive: false, capture: true })
-    wrapper.addEventListener('touchend', onTouchEnd, { passive: true, capture: true })
-
-    return () => {
-      wrapper.removeEventListener('touchstart', onTouchStart, { capture: true })
-      wrapper.removeEventListener('touchmove', onTouchMove, { capture: true })
-      wrapper.removeEventListener('touchend', onTouchEnd, { capture: true })
-    }
-  }, [tasks])
 
   const openEditForm = (row) => {
     setSelectedTask({ id: row.gantt_id, name: row.name })
@@ -470,9 +407,9 @@ function GanttChart() {
       ) : (
         <>
           <p className="mb-2 font-Mono text-xs uppercase tracking-widest text-steel md:hidden">
-            ← Swipe sideways to see the full chart →
+            Swipe sideways to view the timeline. Tap a task to edit it.
           </p>
-          <div ref={scrollWrapperRef} className="gantt-scroll-wrapper w-full rounded-sm border border-line bg-white">
+          <div className="gantt-chart w-full rounded-sm border border-line bg-white">
             <Gantt
               tasks={tasks}
               viewMode={viewMode}
@@ -481,7 +418,13 @@ function GanttChart() {
               onProgressChange={handleProgressChange}
               onExpanderClick={handleExpanderClick}
               listCellWidth="155px"
-              columnWidth={viewMode === ViewMode.Month ? 60 : viewMode === ViewMode.Week ? 40 : 30}
+              barBackgroundColor="#4FC3E0"
+              barProgressColor="#FF6A13"
+              barBackgroundSelectedColor="#3aa8c2"
+              barProgressSelectedColor="#e65f0f"
+              projectBackgroundColor="#161E2E"
+              projectProgressColor="#4FC3E0"
+              todayColor="rgba(255, 106, 19, 0.1)"
             />
           </div>
         </>

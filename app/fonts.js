@@ -2,8 +2,6 @@ import {
   Raleway,
   Roboto,
   Poppins,
-  Fascinate,
-  Big_Shoulders_Display,
   IBM_Plex_Sans,
   IBM_Plex_Mono,
 } from 'next/font/google'
@@ -38,19 +36,19 @@ export const poppins = Poppins({
   display: 'swap',
 })
 
-export const fascinate = Fascinate({
-  subsets: ['latin'],
-  weight: ['400'],
-  variable: '--font-fascinate',
-  display: 'swap',
-})
+// export const fascinate = Fascinate({
+//   subsets: ['latin'],
+//   weight: ['400'],
+//   variable: '--font-fascinate',
+//   display: 'swap',
+// })
 
-export const bigShouldersDisplay = Big_Shoulders_Display({
-  subsets: ['latin'],
-  weight: ['500', '700', '800', '900'],
-  variable: '--font-shoulders',
-  display: 'swap',
-})
+// export const bigShouldersDisplay = Big_Shoulders_Display({
+//   subsets: ['latin'],
+//   weight: ['500', '700', '800', '900'],
+//   variable: '--font-shoulders',
+//   display: 'swap',
+// })
 
 export const ibmPlexSans = IBM_Plex_Sans({
   subsets: ['latin'],
@@ -70,8 +68,8 @@ export const fontVariables = [
   raleway.variable,
   roboto.variable,
   poppins.variable,
-  fascinate.variable,
-  bigShouldersDisplay.variable,
+  // fascinate.variable,
+  // bigShouldersDisplay.variable,
   ibmPlexSans.variable,
   ibmPlexMono.variable,
 ].join(' ')

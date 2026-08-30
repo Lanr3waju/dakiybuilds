@@ -1,9 +1,15 @@
 @import 'gantt-task-react/dist/index.css';
 
-/* Manual touch-pan support (see GanttChart.jsx) - this is plain CSS
-   for the wrapper we control ourselves, not dependent on the chart
-   library's internals in any way. */
-.gantt-scroll-wrapper {
-  overflow: auto;
+/* Keep the library chart horizontally reachable on small touch screens. */
+.gantt-chart {
+  max-width: 100%;
+  overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+
+@media (max-width: 767px) {
+  .gantt-chart ._2k9Ys {
+    height: 1.5rem;
+  }
 }
