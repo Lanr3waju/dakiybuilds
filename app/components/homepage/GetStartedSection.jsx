@@ -56,7 +56,7 @@ function GetStartedSection() {
         <section className="text-left lg:col-span-4">
           <ScrollRevealComponent>
             <div className="flex items-center gap-2 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
-              <span>[ HANDOVER & ACCESS ]</span>
+              <span>[ HANDOVER &amp; ACCESS ]</span>
               <span className="text-line">/</span>
               <span className="text-steel">PROJECT INITIATION</span>
             </div>
@@ -117,7 +117,7 @@ function GetStartedSection() {
         {/* =========================================================
             COLUMN 2: WHAT HAPPENS NEXT PROTOCOL (4 COLS)
             ========================================================= */}
-        <div className="lg:col-span-4 text-left">
+        <div className="text-left lg:col-span-4">
           <ScrollRevealComponent delay={40}>
             <div className="rounded-xl border border-line/80 bg-panel/90 p-6 shadow-sm backdrop-blur-sm">
               <div className="flex items-center justify-between border-b border-line/60 pb-3">
@@ -169,7 +169,7 @@ function GetStartedSection() {
         {/* =========================================================
             COLUMN 3: REQUEST DEMO FORM (4 COLS)
             ========================================================= */}
-        <div className="lg:col-span-4 text-left">
+        <div className="text-left lg:col-span-4">
           <ScrollRevealComponent delay={80}>
             <div className="rounded-xl border border-line/80 bg-panel p-6 shadow-sm backdrop-blur-sm">
               <RequestDemoForm />
