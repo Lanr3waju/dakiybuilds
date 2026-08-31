@@ -51,6 +51,10 @@ See [BUSINESS.md](./BUSINESS.md) for target users, feature scope, known limitati
 - **Server-only code:** anything touching Supabase directly lives in `'use server'` files (Server Actions) rather than API routes, except for the two Edge Functions (which need the service-role key and admin-only Auth API access) and the AI cron route (`app/api/cron/ai-summaries`, which also needs the service-role key since a scheduled job has no logged-in user for RLS to check against).
 - **Migrations:** `supabase/migrations/` has the history, but it has real gaps (schema changes applied live without a matching file) - `schema-v3-reconstructed.sql` documents what was found missing as of mid-2026. New migration files are written for major schema changes; small/incidental ones may not have a dedicated file.
 
+## Known Issues
+
+- **Gantt chart on mobile:** touch panning/scrolling on the Gantt chart (`app/components/gantt-chart/GanttChart.jsx`, built on `gantt-task-react`) does not work correctly on mobile devices as of this writing. Desktop works as expected. This is a known, deliberate deferral - not yet scheduled - see the file's top-of-file comments for the history of what's already been tried (frappe-gantt and @svar-ui/react-gantt were both evaluated and reverted; gantt-task-react was kept as the stable baseline).
+
 ### Development (Running locally)
 
 - Clone the project

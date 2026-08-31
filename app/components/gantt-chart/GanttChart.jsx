@@ -10,10 +10,22 @@ import {
   updateTask,
   deleteTask,
   getProjectProgress,
+  getResources,
 } from '../project-schedule/supabaseTables'
+import { getTeamMembers } from '../project-team/supabaseTables'
 import { computeCriticalPath } from '../project-schedule/criticalPath'
 
-const emptyForm = { name: '', startDate: '', endDate: '', progress: 0, parent: '', dependsOn: [], isMilestone: false }
+const emptyForm = {
+  name: '',
+  startDate: '',
+  endDate: '',
+  progress: 0,
+  parent: '',
+  dependsOn: [],
+  isMilestone: false,
+  assignedTo: '',
+  resourceIds: [],
+}
 
 function toDate(value, fallback) {
   return value ? new Date(value) : fallback
@@ -82,15 +94,21 @@ function GanttChart() {
   const [isEditing, setIsEditing] = useState(false)
   const [collapsedIds, setCollapsedIds] = useState(new Set())
   const [showCriticalPath, setShowCriticalPath] = useState(false)
+  const [teamMembers, setTeamMembers] = useState([])
+  const [resources, setResources] = useState([])
 
   const reload = async () => {
     if (!projectId) return
-    const [data, progress] = await Promise.all([
+    const [data, progress, members, resourceList] = await Promise.all([
       getTasks(projectId),
       getProjectProgress(projectId),
+      getTeamMembers(projectId),
+      getResources(projectId),
     ])
     setRows(data)
     setIsLoading(false)
+    setTeamMembers(members)
+    setResources(resourceList)
     if (progress !== null) {
       setProject((prev) => ({ ...prev, progress }))
     }
@@ -128,6 +146,8 @@ function GanttChart() {
         ? row.predecessor.split(',').map((s) => s.trim()).filter(Boolean)
         : [],
       isMilestone: row.is_milestone || false,
+      assignedTo: row.assigned_to || '',
+      resourceIds: (row.resource_ids || []).map(String),
     })
     setIsEditing(true)
   }
@@ -160,7 +180,9 @@ function GanttChart() {
       parentGanttId: row.parent_gantt_id,
       predecessor: row.predecessor,
       isMilestone: row.is_milestone,
-    })
+      assignedTo: row.assigned_to,
+      resourceIds: row.resource_ids,
+    }, project?.name)
     await reload()
   }
 
@@ -175,7 +197,9 @@ function GanttChart() {
       parentGanttId: row.parent_gantt_id,
       predecessor: row.predecessor,
       isMilestone: row.is_milestone,
-    })
+      assignedTo: row.assigned_to,
+      resourceIds: row.resource_ids,
+    }, project?.name)
     await reload()
   }
 
@@ -197,12 +221,14 @@ function GanttChart() {
       parentGanttId: form.parent ? parseInt(form.parent, 10) : null,
       predecessor: form.dependsOn.join(','),
       isMilestone: form.isMilestone,
+      assignedTo: form.assignedTo || null,
+      resourceIds: form.resourceIds.map((id) => parseInt(id, 10)),
     }
 
     if (isEditing && selectedTask) {
-      await updateTask(projectId, parseInt(selectedTask.id, 10), payload)
+      await updateTask(projectId, parseInt(selectedTask.id, 10), payload, project?.name)
     } else {
-      await addTask(projectId, payload)
+      await addTask(projectId, payload, project?.name)
     }
     resetForm()
     await reload()
@@ -318,6 +344,50 @@ function GanttChart() {
               Mark as milestone
             </label>
           </div>
+          <div className="flex flex-col gap-1">
+            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
+              Assign to
+            </label>
+            <select
+              className="select select-bordered select-sm"
+              value={form.assignedTo}
+              onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}
+            >
+              <option value="">Unassigned</option>
+              {teamMembers.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name || m.email}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+        <div className="mt-3">
+          <label className="mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel">
+            Resources used on this task
+          </label>
+          <select
+            multiple
+            className="select select-bordered select-sm h-20 w-full max-w-md"
+            value={form.resourceIds}
+            onChange={(e) =>
+              setForm({
+                ...form,
+                resourceIds: Array.from(e.target.selectedOptions, (o) => o.value),
+              })
+            }
+          >
+            {resources.map((r) => (
+              <option key={r.resource_id} value={r.resource_id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+          {resources.length === 0 && (
+            <p className="mt-1 font-Roboto text-xs text-steel">
+              No resources added to this project yet.
+            </p>
+          )}
         </div>
         <div className="mt-3">
           <label className="mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel">

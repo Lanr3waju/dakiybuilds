@@ -5,6 +5,10 @@ import {
   GroupsSharp,
   ShieldSharp,
   SupportAgentSharp,
+  FileUploadSharp,
+  AssignmentIndSharp,
+  TimelineSharp,
+  ListAltSharp,
 } from '@mui/icons-material'
 
 const items = [
@@ -17,6 +21,26 @@ const items = [
     icon: AutoAwesomeSharp,
     title: 'AI daily summaries & forecasting',
     body: 'Automatically generates end-of-day project summaries and provides intelligent forecasts to help you anticipate upcoming progress, budgets, and milestones before they become issues.',
+  },
+  {
+    icon: ListAltSharp,
+    title: 'Never start a schedule from a blank page',
+    body: 'Create a new project and a phase-by-phase schedule is already sitting there, tailored to the trade and scale of the job. Fine-tune it in a few clicks instead of building one from nothing every time.',
+  },
+  {
+    icon: FileUploadSharp,
+    title: 'Already planning in Microsoft Project? Bring it with you.',
+    body: 'Upload an existing schedule and every phase, date, and resource lands straight on your Gantt chart. Switching to dakiyBuilds doesn\u2019t mean redoing months of planning from zero.',
+  },
+  {
+    icon: AssignmentIndSharp,
+    title: 'Nobody wonders who\u2019s supposed to be doing what',
+    body: 'Assign any task on the schedule to someone on your team and they\u2019re notified straight away by email, with the task and who assigned it. No more relying on a phone call that only reaches one person.',
+  },
+  {
+    icon: TimelineSharp,
+    title: 'Know which delay actually threatens your finish date',
+    body: 'One tap highlights the tasks where a delay pushes back the whole project, versus the ones with room to breathe, so you know exactly where to focus on a tight week.',
   },
   {
     icon: GroupsSharp,

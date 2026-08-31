@@ -119,7 +119,49 @@ export const getTasks = async (projectId) => {
   return data
 }
 
-export const addTask = async (projectId, task) => {
+// Looks up the assignee's email/name and fires the notification edge
+// function. Never throws - a failed notification shouldn't block or
+// undo a task assignment that already saved successfully; it just
+// means the person finds out by opening the app instead of by email.
+const notifyAssignment = async ({ teamMemberId, taskName, assignedByName, projectId, projectName }) => {
+  if (!teamMemberId) return
+  const { error } = await supabase.functions.invoke('notify-task-assignment', {
+    body: { teamMemberId, taskName, assignedByName, projectId, projectName },
+  })
+  if (error) {
+    console.error('notify-task-assignment failed:', error.message)
+  }
+}
+
+// Resolves the current user's display name the same way addResource
+// does, so "assigned by" reads a real name instead of an email
+// wherever a profile is on file.
+const getCurrentUserNameAndId = async () => {
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  let name = user?.email || null
+  if (user?.id) {
+    const { data: profile } = await supabase
+      .from('profiles')
+      .select('full_name')
+      .eq('id', user.id)
+      .single()
+    if (profile?.full_name) name = profile.full_name
+  }
+  return { id: user?.id || null, name }
+}
+
+export const addTask = async (projectId, task, projectName) => {
+  let assignedBy = null
+  let assignedByName = null
+  if (task.assignedTo) {
+    const current = await getCurrentUserNameAndId()
+    assignedBy = current.id
+    assignedByName = current.name
+  }
+
   const { data, error } = await supabase
     .from('tasks')
     .insert({
@@ -134,15 +176,51 @@ export const addTask = async (projectId, task) => {
       notes: task.notes || null,
       resource_ids: task.resourceIds || [],
       is_milestone: task.isMilestone || false,
+      assigned_to: task.assignedTo || null,
+      assigned_by: assignedBy,
+      assigned_by_name: assignedByName,
     })
     .select()
     .single()
 
   if (error) return { error: error.message }
+
+  if (task.assignedTo) {
+    await notifyAssignment({
+      teamMemberId: task.assignedTo,
+      taskName: task.name,
+      assignedByName,
+      projectId,
+      projectName,
+    })
+  }
+
   return { data }
 }
 
-export const updateTask = async (projectId, ganttId, task) => {
+export const updateTask = async (projectId, ganttId, task, projectName) => {
+  // Fetch the current assignee first - only send a fresh notification
+  // if the assignee actually changed to someone new. Otherwise saving
+  // an unrelated field (progress, dates) on an already-assigned task
+  // would re-notify the same person every time.
+  const { data: existing } = await supabase
+    .from('tasks')
+    .select('assigned_to')
+    .eq('project_id', projectId)
+    .eq('gantt_id', ganttId)
+    .single()
+
+  const assigneeChanged =
+    task.assignedTo && task.assignedTo !== existing?.assigned_to
+
+  let assignedBy = existing?.assigned_by || null
+  let assignedByName = existing?.assigned_by_name || null
+  if (assigneeChanged) {
+    const current = await getCurrentUserNameAndId()
+    assignedBy = current.id
+    assignedByName = current.name
+  }
+
   const { data, error } = await supabase
     .from('tasks')
     .update({
@@ -156,6 +234,9 @@ export const updateTask = async (projectId, ganttId, task) => {
       notes: task.notes || null,
       resource_ids: task.resourceIds || [],
       is_milestone: task.isMilestone || false,
+      assigned_to: task.assignedTo || null,
+      assigned_by: assignedBy,
+      assigned_by_name: assignedByName,
     })
     .eq('project_id', projectId)
     .eq('gantt_id', ganttId)
@@ -163,6 +244,17 @@ export const updateTask = async (projectId, ganttId, task) => {
     .single()
 
   if (error) return { error: error.message }
+
+  if (assigneeChanged) {
+    await notifyAssignment({
+      teamMemberId: task.assignedTo,
+      taskName: task.name,
+      assignedByName,
+      projectId,
+      projectName,
+    })
+  }
+
   return { data }
 }
 
