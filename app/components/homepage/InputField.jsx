@@ -19,7 +19,7 @@ export default function InputField({
         onChange={onChange}
         placeholder={placeholder}
       />
-      <p className="mb-1 mt-1 font-Roboto text-xs text-red-700">
+      <p className="my-1 font-Roboto text-xs text-red-700">
         {isError ? errorMessage : ' '}
       </p>
     </>

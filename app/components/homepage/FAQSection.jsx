@@ -1,3 +1,5 @@
+'use client'
+
 import ScrollRevealComponent from './ScrollRevealComponent'
 import { AddRounded } from '@mui/icons-material'
 
@@ -30,31 +32,46 @@ const faqs = [
 
 function FAQSection() {
   return (
-    <section id="faq" className="bg-canvas px-4 py-16 md:px-12 md:py-24">
-      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
-        Sheet 04 — Questions worth asking
-      </p>
-      <h2 className="mt-2 max-w-2xl font-Jakarta text-3xl font-black uppercase leading-tight text-concrete md:text-4xl">
-        Before you ask, we figured we would
-      </h2>
+    <section id="faq" className="relative px-4 py-16 md:px-12 md:py-24">
+      {/* Title Block Header */}
+      <div className="flex flex-wrap items-center justify-between border-b border-line/60 pb-3 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
+        <div className="flex items-center gap-2">
+          <span>[ SHEET 04 / 04 ]</span>
+          <span className="text-line">/</span>
+          <span className="text-steel">SPECIFICATION INQUIRIES</span>
+        </div>
+        <span className="text-[11px] text-steel/60">REV. 03 // SECTION D</span>
+      </div>
 
-      <div className="mt-10 flex max-w-3xl flex-col divide-y divide-line border-y border-line">
-        {faqs.map(({ q, a }, i) => (
-          <ScrollRevealComponent key={q} delay={i * 60}>
-            <details className="group py-5">
-              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-Roboto text-base font-semibold text-concrete marker:content-none">
-                {q}
-                <AddRounded
-                  fontSize="small"
-                  className="shrink-0 text-steel transition-transform duration-300 group-open:rotate-45 group-open:text-safety"
-                />
-              </summary>
-              <p className="mt-3 max-w-2xl font-Roboto text-sm leading-relaxed text-steel">
-                {a}
-              </p>
-            </details>
-          </ScrollRevealComponent>
-        ))}
+      <div className="mt-8 max-w-2xl text-left">
+        <h2 className="font-Jakarta text-3xl font-black uppercase leading-tight text-concrete md:text-4xl">
+          Before you ask, <br className="hidden md:inline" />
+          <span className="text-safety">we figured we would</span>
+        </h2>
+        <p className="mt-4 font-Roboto text-base leading-relaxed text-steel">
+          Direct answers to common questions about beta testing, security, and team access.
+        </p>
+      </div>
+
+      <div className="mt-10 max-w-3xl rounded-xl border border-line/70 bg-panel/90 p-6 shadow-sm backdrop-blur-sm md:p-8">
+        <div className="flex flex-col divide-y divide-line/60">
+          {faqs.map(({ q, a }, i) => (
+            <ScrollRevealComponent key={q} delay={i * 50}>
+              <details className="group py-5 text-left first:pt-0 last:pb-0">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-Roboto text-base font-bold text-concrete marker:content-none hover:text-chalk">
+                  {q}
+                  <AddRounded
+                    fontSize="small"
+                    className="shrink-0 text-steel transition-transform duration-300 group-open:rotate-45 group-open:text-safety"
+                  />
+                </summary>
+                <p className="mt-3 max-w-2xl font-Roboto text-sm leading-relaxed text-steel">
+                  {a}
+                </p>
+              </details>
+            </ScrollRevealComponent>
+          ))}
+        </div>
       </div>
     </section>
   )

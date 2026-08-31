@@ -55,7 +55,7 @@ export default function DashboardComponent({ children }) {
             onClick={() => setMobileOpen(false)}
           />
           <div className="relative flex h-full w-72 max-w-[85vw] flex-col bg-canvas">
-            <div className="flex items-center justify-between border-b border-line px-4 py-4">
+            <div className="flex items-center justify-between border-b border-line p-4">
               <Logo />
               <button
                 onClick={() => setMobileOpen(false)}
@@ -79,7 +79,7 @@ export default function DashboardComponent({ children }) {
           collapsed ? 'w-[76px]' : 'w-64'
         }`}
       >
-        <div className="flex items-center justify-between border-b border-line px-4 py-4">
+        <div className="flex items-center justify-between border-b border-line p-4">
           {!collapsed && <Logo />}
           <button
             onClick={() => setCollapsed(!collapsed)}

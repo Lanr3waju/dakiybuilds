@@ -1,3 +1,5 @@
+'use client'
+
 import ScrollRevealComponent from './ScrollRevealComponent'
 import {
   Diversity1Sharp,
@@ -43,20 +45,36 @@ const items = [
 
 function WPMSPromoSection() {
   return (
-    <section className="bg-canvas px-4 py-16 md:px-12 md:py-24">
-      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-steel">
-        Sheet 01 — The case for going digital
-      </p>
-      <h2 className="mt-2 max-w-2xl font-Jakarta text-3xl font-black uppercase leading-tight text-ink md:text-4xl">
-        Your site already moved online. Your paperwork hasn&apos;t.
-      </h2>
+    <section id="sheet-01" className="relative px-4 py-16 md:px-12 md:py-24">
+      {/* Title Block Header */}
+      <div className="flex flex-wrap items-center justify-between border-b border-line/60 pb-3 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
+        <div className="flex items-center gap-2">
+          <span>[ SHEET 01 / 04 ]</span>
+          <span className="text-line">/</span>
+          <span className="text-steel">FIELD SYNCHRONIZATION</span>
+        </div>
+        <span className="text-[11px] text-steel/60">REV. 03 // SECTION A</span>
+      </div>
+
+      <div className="mt-8 max-w-2xl text-left">
+        <h2 className="font-Jakarta text-3xl font-black uppercase leading-tight text-concrete md:text-4xl">
+          Your site already moved online. <br className="hidden md:inline" />
+          <span className="text-safety">Your paperwork hasn&apos;t.</span>
+        </h2>
+        <p className="mt-4 font-Roboto text-base leading-relaxed text-steel">
+          Replace disjointed binders and fragmented messages with a single,
+          continuously synchronized field workspace.
+        </p>
+      </div>
 
       <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {items.map(({ icon: Icon, title, body }, i) => (
-          <ScrollRevealComponent key={title} delay={i * 90}>
-            <li className="card-lift h-full rounded-lg border border-line bg-panel p-6 text-left hover:border-safety/50">
-              <Icon className="text-safety" fontSize="large" />
-              <h3 className="mt-3 font-Roboto text-lg font-semibold text-ink">
+          <ScrollRevealComponent key={title} delay={i * 70}>
+            <li className="card-lift group h-full rounded-xl border border-line/70 bg-panel/90 p-6 text-left shadow-sm backdrop-blur-sm hover:border-safety/60 hover:shadow-md">
+              <div className="flex h-10 w-10 items-center justify-center rounded-lg border border-line/60 bg-canvas text-safety transition-colors group-hover:border-safety/50">
+                <Icon fontSize="medium" />
+              </div>
+              <h3 className="mt-4 font-Roboto text-lg font-bold text-concrete">
                 {title}
               </h3>
               <p className="mt-2 font-Roboto text-sm leading-relaxed text-steel">

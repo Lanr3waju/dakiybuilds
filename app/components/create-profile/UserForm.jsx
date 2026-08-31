@@ -94,7 +94,7 @@ function UserForm({ activateUserForm, inviteContext }) {
           Your Profile
         </p>
         {!inviteContext && (
-          <ul className="steps steps-vertical md:steps-horizontal font-Roboto text-xs uppercase tracking-widest">
+          <ul className="steps steps-vertical font-Roboto text-xs uppercase tracking-widest md:steps-horizontal">
             <li className="step step-primary">Organization</li>
             <li className="step step-primary">Your profile</li>
           </ul>

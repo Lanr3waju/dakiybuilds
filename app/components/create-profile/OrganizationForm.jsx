@@ -95,7 +95,7 @@ function OrganizationForm({ setActivateUserForm, activateUserForm }) {
         <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
           Organization Details
         </p>
-        <ul className="steps steps-vertical md:steps-horizontal font-Roboto text-xs uppercase tracking-widest">
+        <ul className="steps steps-vertical font-Roboto text-xs uppercase tracking-widest md:steps-horizontal">
           <li className="step step-primary">Organization</li>
           <li className="step">Your profile</li>
         </ul>
