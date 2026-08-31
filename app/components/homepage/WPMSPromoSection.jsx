@@ -54,7 +54,7 @@ function WPMSPromoSection() {
       <ul className="mt-10 grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
         {items.map(({ icon: Icon, title, body }, i) => (
           <ScrollRevealComponent key={title} delay={i * 90}>
-            <li className="card-lift h-full rounded-lg border border-ink/10 bg-white/60 p-6 text-left hover:border-safety/50">
+            <li className="card-lift h-full rounded-lg border border-line bg-panel p-6 text-left hover:border-safety/50">
               <Icon className="text-safety" fontSize="large" />
               <h3 className="mt-3 font-Roboto text-lg font-semibold text-ink">
                 {title}
