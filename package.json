@@ -14,7 +14,6 @@
     "format:check": "prettier --check .  --ignore-path .gitignore"
   },
   "dependencies": {
-    "@byteink/mppjs": "^0.1.6",
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
     "@formspree/react": "^2.5.1",

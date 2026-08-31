@@ -48,7 +48,6 @@ const AddJobForm = () => {
     clientEmail: '',
     projectDescription: '',
   }
-
   const containerRef = useRef(null)
   const refs = {
     jobName: useRef(null),
@@ -68,6 +67,50 @@ const AddJobForm = () => {
   const { showToast } = useToast()
   const [picture, setPicture] = useState(false)
   const [picturePath, setPicturePath] = useState(null)
+
+  // Schedule setup: either a tailored template gets generated
+  // automatically, or the user brings their own MS Project schedule -
+  // never both, since generating a template over an imported schedule
+  // would just overwrite what they uploaded.
+  const [generateSchedule, setGenerateSchedule] = useState(true)
+  const [scheduleFile, setScheduleFile] = useState(null) // { name, xmlText }
+  const [scheduleFileError, setScheduleFileError] = useState('')
+  const [isReadingScheduleFile, setIsReadingScheduleFile] = useState(false)
+
+  const handleScheduleFileChange = async (event) => {
+    const file = event.target.files?.[0]
+    setScheduleFileError('')
+    if (!file) {
+      setScheduleFile(null)
+      return
+    }
+
+    if (!file.name.toLowerCase().endsWith('.xml')) {
+      setScheduleFileError(
+        'That needs to be an XML export - in MS Project, use File > Save As and choose XML as the file type.'
+      )
+      event.target.value = ''
+      setScheduleFile(null)
+      return
+    }
+
+    setIsReadingScheduleFile(true)
+    try {
+      const xmlText = await file.text()
+      setScheduleFile({ name: file.name, xmlText })
+      setGenerateSchedule(false) // uploading a real schedule takes priority over a generated template
+    } catch {
+      setScheduleFileError('Could not read that file. Please try again.')
+      setScheduleFile(null)
+    } finally {
+      setIsReadingScheduleFile(false)
+    }
+  }
+
+  const clearScheduleFile = () => {
+    setScheduleFile(null)
+    setScheduleFileError('')
+  }
 
   useEffect(() => {
     // Guards against the crash this used to have: with an empty
@@ -124,7 +167,10 @@ const AddJobForm = () => {
     const newErrors = validateForm(jobData)
     if (Object.keys(newErrors).length === 0) {
       setIsLoading(true)
-      const { data, error } = await projectsTable(jobData, picturePath)
+      const { data, error } = await projectsTable(jobData, picturePath, {
+        generateSchedule,
+        scheduleXml: scheduleFile?.xmlText || null,
+      })
       setIsLoading(false)
 
       if (error) {
@@ -142,6 +188,8 @@ const AddJobForm = () => {
       setPicture(false)
       setPicturePath(null)
       setJobData(initialJobData)
+      setGenerateSchedule(true)
+      setScheduleFile(null)
     } else {
       for (const field in newErrors) {
         if (newErrors[field] && refs[field]) {
@@ -215,6 +263,68 @@ const AddJobForm = () => {
             {picture && <DoneOutline className="ml-4 text-chalk" />}
           </div>
         </section>
+
+        <h3 className="mb-1 mt-6 border-t border-line pt-4 font-Roboto text-xs uppercase tracking-widest text-chalk">
+          Schedule setup
+        </h3>
+        <p className="font-Roboto text-sm text-steel">
+          Start with a tailored phase template, bring in an existing schedule
+          from Microsoft Project, or skip both and build the Gantt chart
+          manually later.
+        </p>
+
+        <label className="mt-3 flex items-center gap-2 font-Roboto text-sm text-concrete">
+          <input
+            type="checkbox"
+            className="checkbox checkbox-sm"
+            checked={generateSchedule}
+            disabled={!!scheduleFile}
+            onChange={(e) => setGenerateSchedule(e.target.checked)}
+          />
+          Generate a tailored schedule template for this project
+        </label>
+        {scheduleFile && (
+          <p className="mt-1 font-Roboto text-xs text-steel">
+            Disabled while a Microsoft Project file is attached below - remove it to generate a template instead.
+          </p>
+        )}
+
+        <div className="mt-3">
+          <p className="font-Roboto text-sm text-steel">
+            Or attach an existing schedule / program of works from Microsoft
+            Project.{' '}
+            <span className="text-safety">
+              Export it first: in MS Project, File &gt; Save As, choose XML as
+              the file type. Native .mpp files aren&apos;t supported yet.
+            </span>
+          </p>
+          <div className="mt-2 flex items-center">
+            <input
+              className="file-input file-input-bordered w-full max-w-md"
+              type="file"
+              accept=".xml,text/xml,application/xml"
+              onChange={handleScheduleFileChange}
+            />
+            {isReadingScheduleFile && (
+              <span className="loading loading-spinner loading-md ml-4 text-chalk"></span>
+            )}
+            {scheduleFile && (
+              <button
+                type="button"
+                onClick={clearScheduleFile}
+                className="ml-4 font-Roboto text-xs uppercase tracking-widest text-steel hover:text-red-700"
+              >
+                Remove
+              </button>
+            )}
+          </div>
+          {scheduleFile && (
+            <p className="mt-1 font-Roboto text-xs text-chalk">Attached: {scheduleFile.name}</p>
+          )}
+          {scheduleFileError && (
+            <p className="mt-1 font-Roboto text-sm text-red-700">{scheduleFileError}</p>
+          )}
+        </div>
 
         <h3 className="mb-1 mt-6 border-t border-line pt-4 font-Roboto text-xs uppercase tracking-widest text-chalk">
           Required

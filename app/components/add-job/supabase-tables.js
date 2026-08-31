@@ -4,8 +4,13 @@ import getUser from '../utils/getUser'
 import { jobDataSchema } from '../utils/validation/schemas'
 import { firstValidationError } from '../utils/validation/validate'
 import { generateProjectSchedule } from '../project-schedule/generateProjectSchedule'
+import { importMsProjectSchedule } from '../project-schedule/importMsProjectSchedule'
 
-export const projectsTable = async (jobData, picturePath = null) => {
+export const projectsTable = async (
+  jobData,
+  picturePath = null,
+  scheduleOptions = { generateSchedule: true, scheduleXml: null }
+) => {
   const validationError = firstValidationError(jobDataSchema, jobData)
   if (validationError) return { error: { message: validationError } }
 
@@ -76,25 +81,40 @@ export const projectsTable = async (jobData, picturePath = null) => {
 
   if (error) return { error }
 
-  // Best-effort: pre-fill the Gantt schedule with a phase template
-  // for this job type (AI-adapted where the type has multiple
-  // variants, e.g. bungalow vs duplex under General Construction).
-  // Awaited rather than fire-and-forget - on Vercel a serverless
-  // function can be frozen/terminated right after the response is
-  // sent, so an un-awaited background call here could silently never
-  // finish. Failure here still never blocks project creation itself:
-  // generateProjectSchedule catches its own errors and returns
-  // {error} rather than throwing, so worst case is an empty Gantt
-  // chart the user fills in manually, same as before this existed.
-  const scheduleResult = await generateProjectSchedule(data.id, {
-    jobType,
-    jobName,
-    projectDescription,
-    agreedStartDate,
-    estimatedFinishDate,
-  })
-  if (scheduleResult?.error) {
-    console.error('generateProjectSchedule failed', scheduleResult.error)
+  // Schedule setup: an uploaded MS Project file always takes
+  // priority over generating a template - the form already enforces
+  // this by disabling the checkbox when a file is attached, but
+  // enforcing it again here too means the two can never both run even
+  // if this function is ever called from somewhere else that doesn't
+  // have that same UI guard.
+  const { generateSchedule = true, scheduleXml = null } = scheduleOptions || {}
+
+  if (scheduleXml) {
+    const importResult = await importMsProjectSchedule(data.id, scheduleXml)
+    if (importResult?.error) {
+      console.error('importMsProjectSchedule failed', importResult.error)
+    }
+  } else if (generateSchedule) {
+    // Best-effort: pre-fill the Gantt schedule with a phase template
+    // for this job type (AI-adapted where the type has multiple
+    // variants, e.g. bungalow vs duplex under General Construction).
+    // Awaited rather than fire-and-forget - on Vercel a serverless
+    // function can be frozen/terminated right after the response is
+    // sent, so an un-awaited background call here could silently never
+    // finish. Failure here still never blocks project creation itself:
+    // generateProjectSchedule catches its own errors and returns
+    // {error} rather than throwing, so worst case is an empty Gantt
+    // chart the user fills in manually, same as before this existed.
+    const scheduleResult = await generateProjectSchedule(data.id, {
+      jobType,
+      jobName,
+      projectDescription,
+      agreedStartDate,
+      estimatedFinishDate,
+    })
+    if (scheduleResult?.error) {
+      console.error('generateProjectSchedule failed', scheduleResult.error)
+    }
   }
 
   return { data }
