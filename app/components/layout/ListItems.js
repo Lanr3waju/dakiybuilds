@@ -19,6 +19,7 @@ import {
   People,
   RequestQuote,
   Settings,
+  BarChartSharp,
 } from '@mui/icons-material'
 
 const navItems = [
@@ -121,6 +122,18 @@ export function ProjectSwitcher({ collapsed, onNavigate }) {
         >
           <AddCircleOutline fontSize="small" className="shrink-0" />
           {!collapsed && 'Add Job'}
+        </Link>
+      )}
+
+      {isOrgAdmin && (
+        <Link
+          href="/portfolio"
+          onClick={onNavigate}
+          title={collapsed ? 'Portfolio View' : undefined}
+          className="mt-2 flex items-center gap-2 rounded-sm border border-line px-3 py-2.5 font-Mono text-xs uppercase tracking-widest text-concrete transition-colors hover:border-safety hover:text-safety"
+        >
+          <BarChartSharp fontSize="small" className="shrink-0" />
+          {!collapsed && 'Portfolio View'}
         </Link>
       )}
 
