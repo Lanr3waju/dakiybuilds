@@ -27,7 +27,8 @@ See [BUSINESS.md](./BUSINESS.md) for target users, feature scope, known limitati
 - **Job/Project Management** - create and track projects with contract sums, advance payments, client info, and timelines; record contract variations (revised sums, revised finish dates) with a full history
 - **Budgeting & Expenditure** - category-based budgets (Labor, Material, Equipment, Subcontractor, Others) tracked against actual spend, with photo evidence uploads per expenditure entry
 - **Equipment/Resource Rentals** - track rented equipment with a rate and billing period (hourly/daily/weekly/monthly/yearly); rentals are billed automatically on schedule (an hourly background job), auto-logging the charge as both an expenditure and a site log entry
-- **Gantt Chart Scheduling** - visual project schedule with task dependencies, progress tracking, and milestone flags; project-level progress rolls up automatically from task completion
+- **Gantt Chart Scheduling** - visual project schedule with task dependencies, progress tracking, and milestone flags; project-level progress rolls up automatically from task completion; tasks can specify required materials/tools, importable directly from a Microsoft Project XML export
+- **Boardrooms** - project-scoped group chat (org admins / managers create a boardroom and add team members) with live message delivery and an unread badge in the sidebar, plus an email notification to the group on every new message
 - **Daily Logs** - a running, timestamped record of site activity, authored by whoever's on site
 - **Document Storage** - upload and organize project documents and a project site picture
 - **Team Management** - invite team members by email with role-based, per-permission access (view/edit granularity per feature area: schedule, budget, expenditure, documents, logs, resources, team, AI insights); org admins have full access, everyone else is scoped to what they're granted

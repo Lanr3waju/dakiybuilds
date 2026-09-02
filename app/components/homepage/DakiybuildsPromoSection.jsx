@@ -10,6 +10,7 @@ import {
   FileUploadSharp,
   AssignmentIndSharp,
   TimelineSharp,
+  ChatSharp,
   ListAltSharp,
 } from '@mui/icons-material'
 
@@ -38,6 +39,11 @@ const items = [
     icon: AssignmentIndSharp,
     title: 'Nobody wonders who\u2019s supposed to be doing what',
     body: 'Assign any task on the schedule to someone on your team and they\u2019re notified straight away by email, with the task and who assigned it. No more relying on a phone call that only reaches one person.',
+  },
+  {
+    icon: ChatSharp,
+    title: 'Stop losing project decisions to a WhatsApp group',
+    body: 'Every project gets its own boardroom - a group chat that stays with the project instead of scattered across everyone\u2019s phones. Add the right people, and the whole team gets an email the moment someone posts.',
   },
   {
     icon: TimelineSharp,

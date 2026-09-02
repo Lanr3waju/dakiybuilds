@@ -73,7 +73,11 @@ Users maintain the core information that gives the rest of the application (and 
 
 ### Tasks / Schedule Management
 
-Users track the work that needs to be completed within a project - a visual schedule (Gantt chart) with task dependencies and milestones. This provides project-level visibility into what needs to be done, what's in progress, what's complete, and what remains outstanding, rather than acting as a generic to-do list. Overall project progress is derived from task completion rather than manually estimated.
+Users track the work that needs to be completed within a project - a visual schedule (Gantt chart) with task dependencies and milestones. This provides project-level visibility into what needs to be done, what's in progress, what's complete, and what remains outstanding, rather than acting as a generic to-do list. Overall project progress is derived from task completion rather than manually estimated. Tasks can specify the materials and tools they require, which the AI cross-references against what's actually been logged as received on site, flagging a task whose requirements aren't yet available - a schedule can also be imported directly from an existing Microsoft Project file rather than rebuilt from scratch.
+
+### Team Communication (Boardrooms)
+
+Project discussion currently tends to happen off-platform - a phone call, a forwarded chat message, a conversation nobody else on the team sees. Boardrooms give a project its own group chat inside DakiyBuilds instead: an org admin or manager creates a boardroom, adds the relevant team members, and the conversation - and the record of it - stays attached to the project rather than scattered across personal messaging apps. Every member gets an email when a new message is sent, so nothing depends on someone happening to have the app open.
 
 ### Project Finance
 
@@ -125,6 +129,7 @@ This section is deliberately direct - the goal is an accurate baseline, not a pr
 - **AI output limitations.** AI-generated summaries and forecasts can be incorrect, incomplete, or misleading - output quality depends on the completeness and accuracy of the underlying project data, and on the AI model/service itself. Users should verify important information before relying on AI-generated output.
 - **Not accounting software.** DakiyBuilds provides project financial *management* capabilities; it is not bookkeeping, tax accounting, payroll, or a replacement for professional accounting software.
 - **Not a replacement for professional construction judgment.** The application supports management decisions; it does not replace professional construction expertise, quantity surveying, engineering judgment, legal advice, financial/accounting advice, site inspections, or safety professionals.
+- **Boardrooms are text-only.** No file/photo attachments, no message editing or deletion, and no read receipts beyond the unread-count badge - it's a group chat, not a full messaging platform.
 
 ## 9. Current Product Maturity
 
