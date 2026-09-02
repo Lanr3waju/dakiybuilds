@@ -2,14 +2,18 @@
 import { createClient } from '@/app/components/utils/supabase/server'
 import { parseMsProjectXml } from './parseMsProjectXml'
 
-// Imports a parsed MS Project schedule into the tasks and resources
-// tables for a project, and links the two together via tasks.resource_ids.
-// Order matters here: resources are inserted FIRST so their real
-// resource_id values are known before tasks are inserted, since a
-// task's resource_ids array needs those ids at insert time. Task
-// parent/predecessor links still need a second pass afterward, same
-// as generateProjectSchedule.js, since gantt_id also comes from a DB
-// sequence and isn't known until after each task row is inserted.
+// Imports a parsed MS Project schedule into the tasks table, mapping
+// each task's resource assignments into its required_resources jsonb
+// field ([{name, unit, type}] - same shape/UI the Gantt chart form
+// uses directly).
+//
+// Deliberately does NOT write anything into the `resources` table.
+// That table's meaning is "materials/tools actually received on
+// site" (the resource sheet on the Schedules page) - MS Project has
+// no concept of what's physically been delivered, only what was
+// planned, so importing its resource list there would misrepresent
+// planned resources as confirmed-available ones and break the AI's
+// required-vs-on-site comparison.
 export async function importMsProjectSchedule(projectId, xmlText) {
   if (!projectId || !xmlText) {
     return { error: 'Missing project id or file contents' }
@@ -29,47 +33,46 @@ export async function importMsProjectSchedule(projectId, xmlText) {
 
   const supabase = await createClient()
 
-  // Resources first - best-effort, since the resources table (rate,
-  // unit, quantity, cost) doesn't map 1:1 to MSPDI's resource model.
-  // This brings in name and standard rate where MS Project provided
-  // one, leaving quantity/unit/cost for the user to fill in, same as
-  // adding a resource manually would.
-  const uidToResourceId = {}
-  if (resources.length > 0) {
-    const rows = resources.map((r) => ({
-      project_id: projectId,
-      name: r.name,
-      resource_group: r.group,
-      rate: r.standardRate,
-      is_active: true,
-    }))
-    // A single bulk insert compiles to one SQL statement, which
-    // preserves input order in the RETURNING clause - safe to zip
-    // the parsed resources back up with their real ids by index.
-    const { data, error } = await supabase.from('resources').insert(rows).select('resource_id')
-    if (error) {
-      console.error('importMsProjectSchedule: resource insert failed', error)
-    } else {
-      resources.forEach((r, i) => {
-        if (data[i]) uidToResourceId[r.uid] = data[i].resource_id
-      })
-    }
-  }
+  // In-memory only - resource uid -> {name, type}, used purely to
+  // build each task's required_resources array below. Nothing here
+  // gets written to the resources table.
+  //
+  // MSPDI's resource Type (0=Work, 1=Material, 2=Cost) doesn't map
+  // cleanly onto a Materials/Tools split: "Work" covers both labor
+  // and equipment without distinguishing them. Rather than force a
+  // guess, both Work and Cost resources are labeled "Work/Tool" -
+  // matching the Gantt form's own tab label - so it reads honestly
+  // instead of mis-sorting a labor resource as if it were literally
+  // a physical tool.
+  const uidToResource = new Map(
+    resources.map((r) => [
+      r.uid,
+      { name: r.name, type: r.mspdiType === 1 ? 'Materials' : 'Work/Tool' },
+    ])
+  )
 
-  const taskUidToResourceIds = new Map()
+  const taskUidToRequirements = new Map()
   for (const a of assignments) {
-    const resourceId = uidToResourceId[a.resourceUid]
-    if (!resourceId) continue
-    if (!taskUidToResourceIds.has(a.taskUid)) taskUidToResourceIds.set(a.taskUid, [])
-    taskUidToResourceIds.get(a.taskUid).push(resourceId)
+    const resource = uidToResource.get(a.resourceUid)
+    if (!resource) continue
+    if (!taskUidToRequirements.has(a.taskUid)) taskUidToRequirements.set(a.taskUid, [])
+    taskUidToRequirements.get(a.taskUid).push({
+      name: resource.name,
+      // MSPDI assignments don't carry a unit matching our
+      // MATERIAL_UNITS/TOOL_UNITS lists (they use decimal work-hours
+      // instead) - left blank rather than guessing a wrong unit; the
+      // user can fill it in from the Gantt form if they want one.
+      unit: null,
+      type: resource.type,
+    })
   }
 
   const uidToGanttId = {}
-  let assignmentsLinked = 0
+  let requirementsLinked = 0
 
   for (const task of tasks) {
     if (!task.start || !task.end) continue // skip tasks with no real dates - nothing sensible to plot
-    const resourceIds = taskUidToResourceIds.get(task.uid) || []
+    const requiredResources = taskUidToRequirements.get(task.uid) || []
 
     const { data, error } = await supabase
       .from('tasks')
@@ -80,7 +83,7 @@ export async function importMsProjectSchedule(projectId, xmlText) {
         end_date: task.end,
         progress: task.progress,
         is_milestone: task.isMilestone,
-        resource_ids: resourceIds,
+        required_resources: requiredResources,
       })
       .select('gantt_id')
       .single()
@@ -90,7 +93,7 @@ export async function importMsProjectSchedule(projectId, xmlText) {
       continue
     }
     uidToGanttId[task.uid] = data.gantt_id
-    if (resourceIds.length > 0) assignmentsLinked += resourceIds.length
+    requirementsLinked += requiredResources.length
   }
 
   // Second pass: parent + predecessor links, now that every task has
@@ -123,7 +126,6 @@ export async function importMsProjectSchedule(projectId, xmlText) {
   return {
     success: true,
     taskCount: Object.keys(uidToGanttId).length,
-    resourceCount: Object.keys(uidToResourceId).length,
-    assignmentsLinked,
+    requirementsLinked,
   }
 }

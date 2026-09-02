@@ -73,6 +73,13 @@ export const PERMISSION_GROUPS = [
       { key: 'settings_manage', label: 'Edit project info / delete project' },
     ],
   },
+  {
+    key: 'boardroom',
+    label: 'Boardrooms',
+    permissions: [
+      { key: 'boardroom_manage', label: 'Create boardrooms and manage their membership' },
+    ],
+  },
 ]
 
 export const ALL_PERMISSION_KEYS = PERMISSION_GROUPS.flatMap((g) =>

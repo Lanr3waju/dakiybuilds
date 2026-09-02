@@ -10,10 +10,13 @@ import {
   updateTask,
   deleteTask,
   getProjectProgress,
-  getResources,
 } from '../project-schedule/supabaseTables'
 import { getTeamMembers } from '../project-team/supabaseTables'
 import { computeCriticalPath } from '../project-schedule/criticalPath'
+import { MATERIAL_UNITS } from '../project-schedule/NewResource'
+
+const REQUIREMENT_TABS = ['Materials', 'Work/Tool']
+const TOOL_UNITS = ['Pieces (pcs)', 'Sets', 'Units', 'Pairs']
 
 const emptyForm = {
   name: '',
@@ -24,11 +27,17 @@ const emptyForm = {
   dependsOn: [],
   isMilestone: false,
   assignedTo: '',
-  resourceIds: [],
 }
+
+const emptyRequirement = { name: '', unit: '', type: 'Materials' }
 
 function toDate(value, fallback) {
   return value ? new Date(value) : fallback
+}
+
+function formatShortDate(date) {
+  if (!date) return ''
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
 }
 
 function buildTasks(rows, collapsedIds, criticalIds) {
@@ -82,6 +91,68 @@ function buildTasks(rows, collapsedIds, criticalIds) {
   })
 }
 
+// Custom list-panel header/table, replacing gantt-task-react's default
+// (low-contrast grey) rendering entirely. These two components use a
+// fully documented render-prop API (StylingOption.TaskListHeader /
+// TaskListTable in the library's README) rather than fighting the
+// library's internal CSS module class names, which are hashed and not
+// reliably targetable from outside.
+function CustomTaskListHeader({ headerHeight, rowWidth }) {
+  return (
+    <div
+      className="flex items-center border-b border-line bg-panel font-Roboto text-xs font-semibold uppercase tracking-widest text-concrete"
+      style={{ height: headerHeight, width: rowWidth }}
+    >
+      <div className="flex-[2] truncate px-3">Task</div>
+      <div className="flex-1 truncate px-3">From</div>
+      <div className="flex-1 truncate px-3">To</div>
+    </div>
+  )
+}
+
+function CustomTaskListTable({ rowHeight, rowWidth, tasks, selectedTaskId, setSelectedTask, onExpanderToggle, collapsedIds }) {
+  return (
+    <div style={{ width: rowWidth }}>
+      {tasks.map((t) => {
+        const isParent = t.type === 'project'
+        const isChild = !!t.project
+        return (
+          <div
+            key={t.id}
+            className={`flex cursor-pointer items-center border-b border-line/60 font-Roboto text-sm text-concrete hover:bg-canvas ${
+              t.id === selectedTaskId ? 'bg-safety/10' : ''
+            }`}
+            style={{ height: rowHeight }}
+            onClick={() => setSelectedTask(t.id)}
+          >
+            <div className="flex flex-[2] items-center gap-1 truncate px-3" style={{ paddingLeft: isChild ? 24 : 12 }}>
+              {isParent && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onExpanderToggle(t.id)
+                  }}
+                  className="shrink-0 text-steel"
+                >
+                  {collapsedIds.has(Number(t.id)) ? '\u25B8' : '\u25BE'}
+                </button>
+              )}
+              <span className="truncate font-medium">{t.name}</span>
+            </div>
+            <div className="flex-1 truncate px-3 font-Roboto text-xs tabular-nums text-steel">
+              {formatShortDate(t.start)}
+            </div>
+            <div className="flex-1 truncate px-3 font-Roboto text-xs tabular-nums text-steel">
+              {formatShortDate(t.end)}
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
 function GanttChart() {
   const { project, setProject } = useContext(DakiyStore)
   const projectId = project?.id
@@ -95,20 +166,24 @@ function GanttChart() {
   const [collapsedIds, setCollapsedIds] = useState(new Set())
   const [showCriticalPath, setShowCriticalPath] = useState(false)
   const [teamMembers, setTeamMembers] = useState([])
-  const [resources, setResources] = useState([])
+
+  // The requirements list currently being edited in the form - only
+  // saved to the DB on form submit, same as every other field. Loaded
+  // straight from row.required_resources (tasks.required_resources
+  // jsonb column) - no separate table/query for this data.
+  const [requirementList, setRequirementList] = useState([])
+  const [newRequirement, setNewRequirement] = useState(emptyRequirement)
 
   const reload = async () => {
     if (!projectId) return
-    const [data, progress, members, resourceList] = await Promise.all([
+    const [data, progress, members] = await Promise.all([
       getTasks(projectId),
       getProjectProgress(projectId),
       getTeamMembers(projectId),
-      getResources(projectId),
     ])
     setRows(data)
     setIsLoading(false)
     setTeamMembers(members)
-    setResources(resourceList)
     if (progress !== null) {
       setProject((prev) => ({ ...prev, progress }))
     }
@@ -147,8 +222,9 @@ function GanttChart() {
         : [],
       isMilestone: row.is_milestone || false,
       assignedTo: row.assigned_to || '',
-      resourceIds: (row.resource_ids || []).map(String),
     })
+    setRequirementList(row.required_resources || [])
+    setNewRequirement(emptyRequirement)
     setIsEditing(true)
   }
 
@@ -158,16 +234,17 @@ function GanttChart() {
     openEditForm(row)
   }
 
-  const handleExpanderClick = (task) => {
-    const row = rowByGanttId(task.id)
-    if (!row) return
+  const toggleCollapse = (ganttId) => {
     setCollapsedIds((prev) => {
       const next = new Set(prev)
-      if (next.has(row.gantt_id)) next.delete(row.gantt_id)
-      else next.add(row.gantt_id)
+      const id = Number(ganttId)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
       return next
     })
   }
+
+  const handleExpanderClick = (task) => toggleCollapse(task.id)
 
   const handleDateChange = async (task) => {
     const row = rowByGanttId(task.id)
@@ -182,6 +259,7 @@ function GanttChart() {
       isMilestone: row.is_milestone,
       assignedTo: row.assigned_to,
       resourceIds: row.resource_ids,
+      requiredResources: row.required_resources,
     }, project?.name)
     await reload()
   }
@@ -199,14 +277,27 @@ function GanttChart() {
       isMilestone: row.is_milestone,
       assignedTo: row.assigned_to,
       resourceIds: row.resource_ids,
+      requiredResources: row.required_resources,
     }, project?.name)
     await reload()
   }
 
   const resetForm = () => {
     setForm(emptyForm)
+    setRequirementList([])
+    setNewRequirement(emptyRequirement)
     setIsEditing(false)
     setSelectedTask(null)
+  }
+
+  const addRequirementToList = () => {
+    if (!newRequirement.name.trim()) return
+    setRequirementList([...requirementList, newRequirement])
+    setNewRequirement({ ...emptyRequirement, type: newRequirement.type })
+  }
+
+  const removeRequirementFromList = (index) => {
+    setRequirementList(requirementList.filter((_, i) => i !== index))
   }
 
   const handleFormSubmit = async (e) => {
@@ -222,14 +313,22 @@ function GanttChart() {
       predecessor: form.dependsOn.join(','),
       isMilestone: form.isMilestone,
       assignedTo: form.assignedTo || null,
-      resourceIds: form.resourceIds.map((id) => parseInt(id, 10)),
+      requiredResources: requirementList,
     }
 
     if (isEditing && selectedTask) {
-      await updateTask(projectId, parseInt(selectedTask.id, 10), payload, project?.name)
+      const ganttId = parseInt(selectedTask.id, 10)
+      const existingRow = rowByGanttId(ganttId)
+      await updateTask(
+        projectId,
+        ganttId,
+        { ...payload, resourceIds: existingRow?.resource_ids || [] },
+        project?.name
+      )
     } else {
-      await addTask(projectId, payload, project?.name)
+      await addTask(projectId, { ...payload, resourceIds: [] }, project?.name)
     }
+
     resetForm()
     await reload()
   }
@@ -319,7 +418,7 @@ function GanttChart() {
               Parent task
             </label>
             <select
-              className="select select-bordered select-sm"
+              className="select select-bordered"
               value={form.parent}
               onChange={(e) => setForm({ ...form, parent: e.target.value })}
             >
@@ -349,7 +448,7 @@ function GanttChart() {
               Assign to
             </label>
             <select
-              className="select select-bordered select-sm"
+              className="select select-bordered"
               value={form.assignedTo}
               onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}
             >
@@ -362,33 +461,83 @@ function GanttChart() {
             </select>
           </div>
         </div>
-        <div className="mt-3">
+
+        {/* Resources REQUIRED for this task - a checklist of what's
+            needed (free-text name + unit, tools/materials only, no
+            rate/quantity), matching the same pattern as the resource
+            sheet on the Schedules page. Distinct from that sheet,
+            which documents what's actually been received on site -
+            the AI cross-references the two. */}
+        <div className="mt-3 rounded-lg border border-line bg-canvas p-3">
           <label className="mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel">
-            Resources used on this task
+            Resources required for this task
           </label>
-          <select
-            multiple
-            className="select select-bordered select-sm h-20 w-full max-w-md"
-            value={form.resourceIds}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                resourceIds: Array.from(e.target.selectedOptions, (o) => o.value),
-              })
-            }
-          >
-            {resources.map((r) => (
-              <option key={r.resource_id} value={r.resource_id}>
-                {r.name}
-              </option>
+          <div className="mb-2 flex w-fit gap-1 rounded-lg border border-line bg-panel p-1">
+            {REQUIREMENT_TABS.map((tab) => (
+              <button
+                key={tab}
+                type="button"
+                onClick={() => setNewRequirement({ ...newRequirement, type: tab, unit: '' })}
+                className={`rounded-lg px-3 py-1 font-Roboto text-xs uppercase tracking-widest transition-colors ${
+                  newRequirement.type === tab ? 'bg-safety text-white' : 'text-steel hover:text-concrete'
+                }`}
+              >
+                {tab}
+              </button>
             ))}
-          </select>
-          {resources.length === 0 && (
-            <p className="mt-1 font-Roboto text-xs text-steel">
-              No resources added to this project yet.
-            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <input
+              className="input input-bordered input-sm flex-1"
+              placeholder={`Enter ${newRequirement.type === 'Materials' ? 'material' : 'work item or tool'} name`}
+              value={newRequirement.name}
+              onChange={(e) => setNewRequirement({ ...newRequirement, name: e.target.value })}
+            />
+            <select
+              className="select select-bordered select-sm flex-1"
+              value={newRequirement.unit}
+              onChange={(e) => setNewRequirement({ ...newRequirement, unit: e.target.value })}
+            >
+              <option value="">Select unit</option>
+              {(newRequirement.type === 'Materials' ? MATERIAL_UNITS : TOOL_UNITS).map((unit) => (
+                <option key={unit}>{unit}</option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={addRequirementToList}
+              disabled={!newRequirement.name.trim()}
+              className="btn btn-primary btn-sm disabled:opacity-40"
+            >
+              Add
+            </button>
+          </div>
+
+          {requirementList.length > 0 && (
+            <ul className="mt-3 flex flex-col gap-1">
+              {requirementList.map((r, i) => (
+                <li
+                  key={`${r.name}-${i}`}
+                  className="flex items-center justify-between rounded-lg bg-panel px-3 py-1.5 font-Roboto text-sm text-concrete"
+                >
+                  <span>
+                    {r.name}
+                    {r.unit ? ` \u2014 ${r.unit}` : ''}
+                    <span className="ml-2 text-xs uppercase tracking-widest text-steel">{r.type}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => removeRequirementFromList(i)}
+                    className="font-Roboto text-xs uppercase tracking-widest text-steel hover:text-red-700"
+                  >
+                    Remove
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </div>
+
         <div className="mt-3">
           <label className="mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel">
             Depends on (starts after these finish)
@@ -488,6 +637,10 @@ function GanttChart() {
               onProgressChange={handleProgressChange}
               onExpanderClick={handleExpanderClick}
               listCellWidth="155px"
+              // Widened specifically for Month view, where the default
+              // width crowded month labels together with no visible
+              // gap between them (e.g. "SeptemberOctober").
+              columnWidth={viewMode === ViewMode.Month ? 130 : viewMode === ViewMode.Week ? 65 : 45}
               barBackgroundColor="#4FC3E0"
               barProgressColor="#FF6A13"
               barBackgroundSelectedColor="#3aa8c2"
@@ -495,6 +648,10 @@ function GanttChart() {
               projectBackgroundColor="#161E2E"
               projectProgressColor="#4FC3E0"
               todayColor="rgba(255, 106, 19, 0.1)"
+              TaskListHeader={CustomTaskListHeader}
+              TaskListTable={(props) => (
+                <CustomTaskListTable {...props} onExpanderToggle={toggleCollapse} collapsedIds={collapsedIds} />
+              )}
             />
           </div>
         </>

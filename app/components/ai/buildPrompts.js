@@ -20,7 +20,7 @@ const HORIZON_LABELS = {
 // wall of nested JSON, and uses meaningfully fewer tokens once
 // field names aren't repeated as JSON keys everywhere.
 function formatContext(context) {
-  const { project, budget, expenditure, logs, tasks, milestones, nextMilestone } = context
+  const { project, budget, expenditure, logs, tasks, milestones, nextMilestone, resourcesOnSite } = context
 
   const lines = []
   lines.push(`PROJECT: ${project.name} (${project.type || 'unspecified type'}) in ${project.location || 'unspecified location'}`)
@@ -53,8 +53,27 @@ function formatContext(context) {
   // matters more as a project's task list grows. Doesn't affect the
   // total task count shown above, just how many are listed in detail.
   tasks.slice(0, 40).forEach((t) => {
-    lines.push(`  - ${t.isMilestone ? '[MILESTONE] ' : ''}${t.name}: ${t.startDate} to ${t.endDate} (${t.progressPercent}% done)${t.predecessor ? `, depends on task ${t.predecessor}` : ''}`)
+    let line = `  - ${t.isMilestone ? '[MILESTONE] ' : ''}${t.name}: ${t.startDate} to ${t.endDate} (${t.progressPercent}% done)${t.predecessor ? `, depends on task ${t.predecessor}` : ''}`
+    if (t.requiredResources?.length > 0) {
+      const reqSummary = t.requiredResources
+        .map((r) => `${r.name}${r.unit ? ` (${r.unit})` : ''}${r.availableOnSite ? '' : ' [NOT ON SITE]'}`)
+        .join(', ')
+      line += `\n    Requires: ${reqSummary}`
+    }
+    lines.push(line)
   })
+  lines.push('')
+
+  lines.push(`MATERIALS/TOOLS RECEIVED ON SITE (${(resourcesOnSite || []).length}):`)
+  if ((resourcesOnSite || []).length === 0) {
+    lines.push('  None logged yet.')
+  } else {
+    resourcesOnSite.forEach((r) => {
+      lines.push(`  - ${r.name} (${r.group || 'ungrouped'})${r.quantity ? `: ${r.quantity}${r.unit ? ` ${r.unit}` : ''}` : ''}`)
+    })
+  }
+  lines.push('')
+  lines.push('When a task lists a required resource marked [NOT ON SITE], flag this plainly as a real risk to that task starting or finishing on time - do not soften or omit it.')
   lines.push('')
 
   if (nextMilestone) {

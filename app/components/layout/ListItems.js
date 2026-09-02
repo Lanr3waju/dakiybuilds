@@ -1,10 +1,11 @@
 'use client'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useContext } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { DakiyStore } from '@/context/context'
 import { getAcronym } from '../utils/getAcronym'
 import { useIsOrgAdmin } from '../utils/usePermissions'
+import { getUnreadCount } from '../boardrooms/supabaseTables'
 import {
   AccountCircle,
   AddCircleOutline,
@@ -13,6 +14,7 @@ import {
   CalendarMonth,
   Dashboard,
   Folder,
+  ChatSharp,
   Notes,
   People,
   RequestQuote,
@@ -24,6 +26,7 @@ const navItems = [
   { href: '/ai-insights', label: 'AI Insights', icon: AutoAwesome },
   { href: '/project-documents', label: 'Documents', icon: Folder },
   { href: '/project-schedule', label: 'Schedule', icon: CalendarMonth },
+  { href: '/boardrooms', label: 'Boardrooms', icon: ChatSharp, showUnreadBadge: true },
   { href: '/project-team', label: 'Team', icon: People },
   { href: '/project-logs', label: 'Logs', icon: Notes },
   { href: '/project-finances', label: 'Finances', icon: RequestQuote },
@@ -35,7 +38,7 @@ const settingsItems = [
   { href: '/account-settings', label: 'Account Settings', icon: AccountCircle },
 ]
 
-function NavLink({ href, label, icon: Icon, collapsed, onNavigate }) {
+function NavLink({ href, label, icon: Icon, collapsed, onNavigate, showUnreadBadge, unreadCount }) {
   const pathname = usePathname()
   const isActive =
     href === '/dakiyboard' ? pathname === href : pathname.startsWith(href)
@@ -51,17 +54,49 @@ function NavLink({ href, label, icon: Icon, collapsed, onNavigate }) {
           : 'border-transparent text-steel hover:bg-line/40 hover:text-concrete'
       }`}
     >
-      <Icon fontSize="small" className="shrink-0" />
+      <span className="relative shrink-0">
+        <Icon fontSize="small" />
+        {showUnreadBadge && unreadCount > 0 && (
+          <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-safety px-1 font-Roboto text-[10px] font-bold normal-case text-white">
+            {unreadCount > 99 ? '99+' : unreadCount}
+          </span>
+        )}
+      </span>
       {!collapsed && <span className="truncate">{label}</span>}
     </Link>
   )
 }
 
 export function SidebarNav({ collapsed, onNavigate }) {
+  const { project } = useContext(DakiyStore)
+  const pathname = usePathname()
+  const [unreadCount, setUnreadCount] = useState(0)
+
+  useEffect(() => {
+    if (!project?.id) return
+
+    const refresh = () => getUnreadCount(project.id).then(setUnreadCount)
+    refresh()
+
+    // Polling rather than a live subscription here deliberately - the
+    // chat itself is realtime (see BoardroomChat.jsx), but keeping a
+    // sidebar-wide subscription open across every boardroom just for
+    // a badge count isn't worth the added complexity. 30s is frequent
+    // enough for a badge, not for the conversation itself.
+    const interval = setInterval(refresh, 30000)
+    return () => clearInterval(interval)
+  }, [project?.id, pathname])
+
   return (
     <nav className="flex flex-col gap-1 px-2">
       {navItems.map((item) => (
-        <NavLink key={item.href} {...item} collapsed={collapsed} onNavigate={onNavigate} />
+        <NavLink
+          key={item.href}
+          {...item}
+          collapsed={collapsed}
+          onNavigate={onNavigate}
+          unreadCount={item.showUnreadBadge ? unreadCount : 0}
+        />
       ))}
       <div className="my-2 border-t border-line" />
       {settingsItems.map((item) => (

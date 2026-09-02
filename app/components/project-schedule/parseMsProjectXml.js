@@ -90,6 +90,12 @@ export function parseMsProjectXml(xmlText) {
       uid: Number(r.UID),
       name: r.Name || `Resource ${r.UID}`,
       group: r.Group || null,
+      // MSPDI Type: 0 = Work (labor or equipment - MS Project doesn't
+      // distinguish the two), 1 = Material, 2 = Cost (flat fees,
+      // allowances). Mapped to our own Materials/Work-Tool split
+      // below in importMsProjectSchedule.js, not here - this just
+      // carries the raw MSPDI value through.
+      mspdiType: r.Type !== undefined ? Number(r.Type) : 0,
       standardRate: r.StandardRate ? parseMspdiRate(r.StandardRate) : null,
     }))
 

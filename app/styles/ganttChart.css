@@ -8,8 +8,21 @@
   touch-action: pan-x pan-y;
 }
 
-@media (max-width: 767px) {
-  .gantt-chart ._2k9Ys {
-    height: 1.5rem;
-  }
+/* Contrast fix: the task list panel itself is now a fully custom
+   render (CustomTaskListHeader/CustomTaskListTable in GanttChart.jsx,
+   using the library's documented TaskListHeader/TaskListTable
+   render-prop API), so it already uses our own dark text color and
+   needs no CSS override here.
+
+   This covers what that custom render can't reach: the calendar
+   header (month/week/day column labels) and bar text, which the
+   library renders as plain SVG <text> internally with no documented
+   prop or class-name override available. Targeting all SVG text
+   broadly (rather than guessing at the library's internal CSS-module
+   hash classes, which aren't stable across versions/rebuilds) is a
+   deliberately broad rule - safe here because every piece of text in
+   this chart should read as dark on our light background regardless
+   of which internal element renders it. */
+.gantt-chart svg text {
+  fill: rgb(var(--color-concrete)) !important;
 }
