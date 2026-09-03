@@ -199,3 +199,40 @@ export async function sendChatMessage(projectId, message) {
 
   return { data: reply }
 }
+
+// --- Report Generation -------------------------------------------
+
+export async function getProjectReportData(projectId) {
+  const context = await gatherProjectContext(projectId)
+  return context
+}
+
+export async function generateReportSummary(projectId, reportConfig = {}) {
+  const context = await gatherProjectContext(projectId)
+  if (!context) return { error: { message: 'Project context not found' } }
+
+  const prompt = `You are a Senior Project Management Director and Construction Operations Executive.
+Synthesize a high-level executive briefing for this project report.
+Project: ${context.project.name}
+Location: ${context.project.location || 'N/A'}
+Type: ${context.project.type || 'General Construction'}
+Current Progress: ${context.project.progressPercent}%
+Contract Sum: ${context.project.currency} ${context.project.contractSum || 0}
+Budget Total: ${context.project.currency} ${context.budget.total || 0}
+Total Expenditure: ${context.project.currency} ${context.expenditure.total || 0}
+Report Scope: ${reportConfig.startDate || 'Start'} to ${reportConfig.endDate || 'Finish'} (${reportConfig.depth || 'Executive Summary'})
+
+Deliver 2-3 concise, high-impact executive paragraphs:
+1. Executive Verdict & Schedule Velocity
+2. Financial & Budget Posture (cost efficiency vs milestone delivery)
+3. Key Forward Actions & Operational Directives for leadership.`
+
+  try {
+    const content = await generateContent({ prompt })
+    return { data: content }
+  } catch (err) {
+    console.error('generateReportSummary error:', err)
+    return { error: { message: err.message } }
+  }
+}
+

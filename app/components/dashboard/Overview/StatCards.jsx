@@ -43,9 +43,9 @@ function StatCard({ icon: Icon, label, value, tone = 'default', restricted = fal
   const sizeClass = typeof value === 'string' && value.length > 10 ? 'text-base' : 'text-2xl'
 
   return (
-    <div className="flex flex-col justify-between rounded-lg border border-line bg-panel p-4">
+    <div className="flex flex-col justify-between rounded-xl border border-line bg-panel p-4 shadow-sm transition-shadow hover:shadow-md">
       <div className="flex items-center justify-between">
-        <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
+        <p className="font-Jakarta text-[11px] font-semibold uppercase tracking-wider text-steel">
           {label}
         </p>
         {restricted ? (
@@ -55,9 +55,9 @@ function StatCard({ icon: Icon, label, value, tone = 'default', restricted = fal
         )}
       </div>
       {restricted ? (
-        <p className="mt-3 font-Roboto text-sm text-steel">No access</p>
+        <p className="mt-3 font-Jakarta text-sm text-steel">No access</p>
       ) : (
-        <p className={`mt-3 font-Roboto ${sizeClass} font-semibold tabular-nums ${toneClass}`}>
+        <p className={`mt-3 font-Jakarta ${sizeClass} font-bold tabular-nums ${toneClass}`}>
           {value}
         </p>
       )}

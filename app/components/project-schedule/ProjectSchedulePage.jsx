@@ -54,11 +54,38 @@ function ProjectSchedulePage() {
         </Link>
       </section>
 
-      <section className="mt-6">
-        <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
-          Resource Sheet
-        </p>
-        <div className="mt-3 rounded-lg border border-line bg-panel p-4">
+      {/* Site Delivery & Resource Register Section */}
+      <section className="mt-8">
+        <div className="flex flex-col gap-1 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="font-Jakarta text-xs font-semibold uppercase tracking-[0.2em] text-chalk">
+              Site Logistics & Receipt
+            </p>
+            <h2 className="mt-0.5 font-Jakarta text-xl font-bold uppercase text-concrete">
+              Site Delivery & Resource Register
+            </h2>
+            <p className="mt-1 font-Jakarta text-xs text-steel">
+              An official ledger documenting materials, equipment, and plant machinery received and actively deployed on site.
+            </p>
+          </div>
+
+          {/* Delivery Overview Badges */}
+          <div className="mt-3 flex flex-wrap items-center gap-2 md:mt-0">
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-1.5 font-Jakarta text-xs font-medium text-concrete shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-blue-500" />
+              Materials Received: <strong className="tabular-nums">{resources.filter((r) => r.resource_group === 'Materials').length}</strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-1.5 font-Jakarta text-xs font-medium text-concrete shadow-sm">
+              <span className="h-2 w-2 rounded-full bg-safety" />
+              Plant & Equipment: <strong className="tabular-nums">{resources.filter((r) => r.resource_group === 'Tools').length}</strong>
+            </span>
+            <span className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-1.5 font-Jakarta text-xs font-medium text-concrete shadow-sm">
+              Total Logged: <strong className="tabular-nums">{resources.length}</strong>
+            </span>
+          </div>
+        </div>
+
+        <div className="mt-4 rounded-xl border border-line bg-panel p-4 shadow-sm">
           <NewResourceForm
             projectId={projectId}
             onAdded={(newResource) => setResources([...resources, newResource])}

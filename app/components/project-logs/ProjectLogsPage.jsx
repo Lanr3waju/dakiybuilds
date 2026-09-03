@@ -6,6 +6,7 @@ import { getLogs } from './supabaseTables'
 import Link from 'next/link'
 import { DakiyStore } from '@/context/context'
 import ProjectLogByTitles from './ProjectLogByTitles'
+import { Add, Close } from '@mui/icons-material'
 
 function ProjectLogsPage() {
   const initialLogData = { logBody: '', logTitle: '' }
@@ -29,11 +30,8 @@ function ProjectLogsPage() {
     updateLogs()
   }, [addLog, project])
 
-  // Loading state
   if (loading) {
-    return (
-      <LoadingScreen />
-    )
+    return <LoadingScreen />
   }
 
   return (
@@ -42,32 +40,44 @@ function ProjectLogsPage() {
         <div className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
-                Site record
+              <p className="font-Jakarta text-xs font-semibold uppercase tracking-[0.2em] text-chalk">
+                Field Operations & Site Record
               </p>
               <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
-                Logs
+                Daily Site Logs
               </h1>
             </div>
             <button
               onClick={handleAddLog}
-              className="rounded-lg bg-safety px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-safety px-4 py-2.5 font-Jakarta text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all hover:opacity-90"
             >
-              {addLog ? 'Close form' : '+ Add new log'}
+              {addLog ? (
+                <>
+                  <Close fontSize="small" />
+                  Close Form
+                </>
+              ) : (
+                <>
+                  <Add fontSize="small" />
+                  Record Daily Log
+                </>
+              )}
             </button>
           </div>
 
           {addLog && (
-            <div className="mt-4 rounded-lg border border-line bg-panel p-4">
+            <div className="mt-4 rounded-xl border border-line bg-panel p-5 shadow-sm">
               <AddLogs setAddLog={setAddLog} log={log} setLog={setLog} />
             </div>
           )}
 
-          <ProjectLogByTitles />
+          <div className="mt-6">
+            <ProjectLogByTitles />
+          </div>
         </div>
       ) : (
         <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
-          <h1 className="max-w-md rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
+          <h1 className="max-w-md rounded-xl border-2 border-safety bg-safety/10 p-6 text-center font-Jakarta text-lg font-bold text-safety">
             Add and Select a Project{' '}
             <Link className="underline" href="/all-jobs">
               Here

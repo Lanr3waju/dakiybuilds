@@ -10,6 +10,7 @@ import BudgetRegistrationModal from './BudgettingRegistrationModal'
 import BudgetExpenditureChart from './BudgetExpenditureChart.jsx.jsx'
 import Alert from '../utils/Alert'
 import { usePermissions } from '../utils/usePermissions'
+import { Add, Tune, AccountBalanceWallet, ReceiptLong, TrendingUp, Savings } from '@mui/icons-material'
 
 function ProjectFinancePage() {
   const { loading, project, workingProjectSumAndDate, totalBudget, totalExpenditure } = useContext(DakiyStore)
@@ -17,14 +18,10 @@ function ProjectFinancePage() {
   const currency = project?.currency || 'USD'
   const contractSum = workingProjectSumAndDate?.workingProjectContractSum || 0
   const spendPercent = contractSum > 0 ? Math.round((totalExpenditure / contractSum) * 100) : 0
+  const remaining = contractSum - totalExpenditure
 
-  // Loading state - covers both the project data and the permission
-  // check, so gated buttons/sections don't flash visible and then
-  // disappear once permissions actually resolve.
   if (loading || permissionsLoading) {
-    return (
-      <LoadingScreen />
-    )
+    return <LoadingScreen />
   }
 
   return Object.keys(project).length > 0 ? (
@@ -40,84 +37,139 @@ function ProjectFinancePage() {
         />
       )}
 
-      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
-        Cost tracking
-      </p>
-      <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
-        Finances
-      </h1>
+      {/* Header */}
+      <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="font-Jakarta text-xs font-semibold uppercase tracking-[0.2em] text-chalk">
+            Financial Ledger & Cost Control
+          </p>
+          <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
+            Project Finances
+          </h1>
+        </div>
+
+        {/* Action Buttons */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {expenditure_add && (
+            <button
+              className="inline-flex items-center gap-1.5 rounded-xl bg-safety px-4 py-2.5 font-Jakarta text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all hover:opacity-90"
+              onClick={() => document.getElementById('payment_form').showModal()}
+            >
+              <Add fontSize="small" />
+              Register Expenditure
+            </button>
+          )}
+          {budget_edit && (
+            <button
+              className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-panel px-4 py-2.5 font-Jakarta text-xs font-bold uppercase tracking-wider text-concrete shadow-sm transition-all hover:border-safety hover:text-safety"
+              onClick={() => document.getElementById('budget_form').showModal()}
+            >
+              <Tune fontSize="small" className="text-safety" />
+              {totalBudget > 1 ? 'Edit Budget' : 'Set Budget'}
+            </button>
+          )}
+        </div>
+      </div>
 
       <ExpenditureRegistrationModal />
       <BudgetRegistrationModal />
 
-      {/* Overall spend summary - expenditure-focused, so gated by
-          expenditure_view rather than budget_view */}
-      {expenditure_view && (
-        <section className="mt-5 rounded-lg border border-line bg-panel p-4">
-          <div className="flex items-baseline justify-between font-Roboto text-xs uppercase tracking-widest text-steel">
-            <span>Overall spend</span>
-            <span className="tabular-nums text-concrete">{spendPercent}%</span>
+      {/* Executive Financial KPI Cards */}
+      <div className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="font-Jakarta text-[11px] font-semibold uppercase text-steel">Contract Value</span>
+            <AccountBalanceWallet fontSize="small" className="text-steel" />
           </div>
-          <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-line">
+          <p className="mt-2 font-Jakarta text-xl font-bold tabular-nums text-concrete">
+            {currency} {addCommasToMoney(contractSum)}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="font-Jakarta text-[11px] font-semibold uppercase text-steel">Approved Budget</span>
+            <Savings fontSize="small" className="text-steel" />
+          </div>
+          <p className="mt-2 font-Jakarta text-xl font-bold tabular-nums text-concrete">
+            {currency} {addCommasToMoney(totalBudget)}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="font-Jakarta text-[11px] font-semibold uppercase text-steel">Total Expenditure</span>
+            <ReceiptLong fontSize="small" className="text-steel" />
+          </div>
+          <p className="mt-2 font-Jakarta text-xl font-bold tabular-nums text-concrete">
+            {currency} {addCommasToMoney(totalExpenditure)}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-line bg-panel p-4 shadow-sm">
+          <div className="flex items-center justify-between">
+            <span className="font-Jakarta text-[11px] font-semibold uppercase text-steel">Remaining Balance</span>
+            <TrendingUp fontSize="small" className={remaining < 0 ? 'text-red-500' : 'text-emerald-500'} />
+          </div>
+          <p className={`mt-2 font-Jakarta text-xl font-bold tabular-nums ${
+            remaining < 0 ? 'text-red-500' : 'text-emerald-600 dark:text-emerald-400'
+          }`}>
+            {currency} {addCommasToMoney(remaining)}
+          </p>
+        </div>
+      </div>
+
+      {/* Spend Progress Bar */}
+      {expenditure_view && (
+        <section className="mt-5 rounded-xl border border-line bg-panel p-5 shadow-sm">
+          <div className="flex items-center justify-between font-Jakarta text-xs font-bold uppercase tracking-wider text-steel">
+            <span>Overall Budget Burn</span>
+            <span className="font-Jakarta text-sm font-black tabular-nums text-concrete">{spendPercent}%</span>
+          </div>
+          <div className="mt-2.5 h-3 w-full overflow-hidden rounded-full border border-line/60 bg-canvas">
             <div
-              className={`h-full rounded-full transition-[width] duration-500 ${
-                spendPercent > 100 ? 'bg-red-500' : spendPercent >= 75 ? 'bg-safety' : 'bg-chalk'
+              className={`h-full rounded-full transition-all duration-500 ${
+                spendPercent > 100 ? 'bg-red-500' : spendPercent >= 80 ? 'bg-safety' : 'bg-chalk'
               }`}
               style={{ width: `${Math.min(spendPercent, 100)}%` }}
             />
           </div>
-          <div className="mt-3 flex justify-between font-Roboto text-sm tabular-nums text-concrete">
-            <span>{currency} {addCommasToMoney(totalExpenditure)} spent</span>
-            <span className="text-steel">{currency} {addCommasToMoney(contractSum)} contract</span>
-          </div>
-
-          <div className="mt-4 flex gap-3">
-            {expenditure_add && (
-              <button
-                className="flex-1 rounded-lg bg-safety px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-white"
-                onClick={() => document.getElementById('payment_form').showModal()}
-              >
-                Register Expenditure
-              </button>
-            )}
-            {budget_edit && (
-              <button
-                className="flex-1 rounded-lg border border-chalk px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-chalk"
-                onClick={() => document.getElementById('budget_form').showModal()}
-              >
-                {totalBudget > 1 ? 'Edit Budget' : 'Set Budget'}
-              </button>
-            )}
+          <div className="mt-3 flex justify-between font-Jakarta text-xs tabular-nums text-steel">
+            <span>{currency} {addCommasToMoney(totalExpenditure)} spent to date</span>
+            <span>{currency} {addCommasToMoney(contractSum)} target sum</span>
           </div>
         </section>
       )}
 
-      {/* Per-category budget burn (reused from the dashboard for
-          consistency) - explicitly budget data, gated separately */}
+      {/* Per-category budget burn chart */}
       {budget_view && (
-        <div className="mt-4">
+        <div className="mt-6">
           <BudgetExpenditureChart />
         </div>
       )}
 
+      {/* Itemized Payments Register */}
       {expenditure_view && (
-        <section className="mt-5">
-          <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
-            Expenditure Sheet
+        <section className="mt-8">
+          <p className="font-Jakarta text-xs font-semibold uppercase tracking-[0.2em] text-chalk">
+            Ledger
           </p>
+          <h2 className="mt-0.5 font-Jakarta text-lg font-bold uppercase text-concrete">
+            Itemized Expenditures Log
+          </h2>
           <Payments />
         </section>
       )}
 
       {!expenditure_view && !budget_view && (
-        <p className="mt-6 rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
+        <p className="mt-6 rounded-xl border-2 border-safety bg-safety/10 p-6 text-center font-Jakarta text-base font-bold text-safety">
           You don&apos;t have access to this project&apos;s finances.
         </p>
       )}
     </div>
   ) : (
     <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
-      <h1 className="max-w-md rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
+      <h1 className="max-w-md rounded-xl border-2 border-safety bg-safety/10 p-6 text-center font-Jakarta text-lg font-bold text-safety">
         Add and Select a Project{' '}
         <Link className="underline" href="/all-jobs">
           Here

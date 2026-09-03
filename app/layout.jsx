@@ -50,11 +50,7 @@ export default function RootLayout({ children }) {
       </head>
       <Context>
         <body
-          className={
-            pathname === '/'
-              ? '!scroll-smooth font-Roboto'
-              : '!scroll-smooth font-Roboto'
-          }
+          className="!scroll-smooth font-Jakarta text-concrete"
         >
           <ToastProvider>
             {pathname !== '/project-schedule/gantt-chart' &&

@@ -30,7 +30,7 @@ function ProjectDetails() {
   }, [project.site_picture_path])
 
   return (
-    <section className="overflow-hidden rounded-lg border border-line bg-panel">
+    <section className="overflow-hidden rounded-xl border border-line bg-panel shadow-sm transition-shadow hover:shadow-md">
       {isImageLoading ? (
         <div className="flex h-64 items-center justify-center bg-line/30">
           <span className="loading loading-dots loading-md text-chalk"></span>
@@ -48,9 +48,9 @@ function ProjectDetails() {
       ) : (
         <BlueprintPlaceholder />
       )}
-      <div className="p-4">
-        <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
-          {project.type || 'Project'}
+      <div className="p-5">
+        <p className="font-Jakarta text-xs font-semibold uppercase tracking-[0.2em] text-chalk">
+          {project.type || 'General Project'}
         </p>
         <h2 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete">
           {project.name}
@@ -58,18 +58,18 @@ function ProjectDetails() {
 
         <div className="mt-4 grid grid-cols-2 gap-4">
           <div>
-            <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
+            <p className="font-Jakarta text-xs font-semibold uppercase tracking-wider text-steel">
               Location
             </p>
-            <p className="mt-1 font-Roboto text-sm text-concrete">
+            <p className="mt-1 font-Jakarta text-sm font-medium text-concrete">
               {project.location || '—'}
             </p>
           </div>
           <div>
-            <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
+            <p className="font-Jakarta text-xs font-semibold uppercase tracking-wider text-steel">
               Client
             </p>
-            <p className="mt-1 font-Roboto text-sm text-concrete">
+            <p className="mt-1 font-Jakarta text-sm font-medium text-concrete">
               {project.client_name || '—'}
             </p>
           </div>
@@ -77,10 +77,10 @@ function ProjectDetails() {
 
         {project.project_description && (
           <div className="mt-4">
-            <p className="font-Roboto text-xs uppercase tracking-widest text-steel">
+            <p className="font-Jakarta text-xs font-semibold uppercase tracking-wider text-steel">
               Description
             </p>
-            <p className="mt-1 font-Roboto text-sm leading-relaxed text-steel">
+            <p className="mt-1 font-Jakarta text-sm leading-relaxed text-steel">
               {project.project_description}
             </p>
           </div>

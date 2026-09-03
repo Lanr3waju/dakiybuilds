@@ -1,44 +1,46 @@
 import addCommasToMoney from '../utils/addCommasToNos'
 import { deleteResource, endRental } from './supabaseTables'
 
-const SECTIONS = ['Materials', 'Tools', 'Others']
+const SECTIONS = [
+  { key: 'Materials', label: 'Delivered Materials Consignments', empty: 'No material deliveries logged yet.' },
+  { key: 'Tools', label: 'Plant & Heavy Equipment on Site', empty: 'No plant or machinery registered on site.' },
+  { key: 'Others', label: 'Consumables & Site Sundries', empty: 'No site consumables recorded yet.' },
+]
 
-// The is_active flag only flips to false when someone clicks "End
-// rental", or once an hour when the billing job syncs it - it doesn't
-// update the instant an end date passes. Deriving the display status
-// from the date too means it's correct immediately, not just after
-// the next hourly run.
 function isCurrentlyActive(is_active, rental_end_date) {
   if (!is_active) return false
   if (!rental_end_date) return true
   return new Date(rental_end_date) >= new Date(new Date().toDateString())
 }
 
-function ResourceTable({ title, resources, onDelete, onEndRental, showRate }) {
+function ResourceTable({ section, resources, onDelete, onEndRental, showRate }) {
   return (
-    <div className="mt-4">
-      <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
-        {title} {resources.length > 0 && `(${resources.length})`}
-      </p>
-      <div className="mt-2 overflow-x-auto rounded-lg border border-line">
+    <div className="mt-6">
+      <div className="flex items-center justify-between">
+        <p className="font-Jakarta text-xs font-semibold uppercase tracking-[0.15em] text-chalk">
+          {section.label} {resources.length > 0 && <span className="text-steel">({resources.length})</span>}
+        </p>
+      </div>
+
+      <div className="mt-2.5 overflow-x-auto rounded-xl border border-line bg-panel shadow-sm">
         <table className="table w-full">
           <thead>
-            <tr className="border-b border-line bg-panel font-Roboto text-xs uppercase tracking-widest text-steel">
-              <th className="p-3 text-left font-normal">Name</th>
-              <th className="p-3 text-left font-normal">Quantity</th>
-              <th className="p-3 text-left font-normal">Unit</th>
-              {showRate && <th className="p-3 text-left font-normal">Rate</th>}
-              {showRate && <th className="p-3 text-left font-normal">Billing</th>}
-              <th className="p-3 text-left font-normal">Added by</th>
-              <th className="p-3 text-left font-normal">Added on</th>
-              <th className="p-3"></th>
+            <tr className="border-b border-line bg-canvas/60 font-Jakarta text-[11px] font-semibold uppercase tracking-wider text-steel">
+              <th className="p-3 text-left">Item / Specification</th>
+              <th className="p-3 text-left">Delivered Qty</th>
+              <th className="p-3 text-left">Unit</th>
+              {showRate && <th className="p-3 text-left">Hire Rate</th>}
+              {showRate && <th className="p-3 text-left">Operational Status</th>}
+              <th className="p-3 text-left">Received By</th>
+              <th className="p-3 text-left">Log Date</th>
+              <th className="p-3 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="bg-panel">
+          <tbody className="divide-y divide-line/60">
             {resources.length === 0 ? (
               <tr>
-                <td colSpan={showRate ? 8 : 6} className="p-6 text-center font-Roboto text-sm text-steel">
-                  Nothing added here yet.
+                <td colSpan={showRate ? 8 : 6} className="p-6 text-center font-Jakarta text-sm text-steel">
+                  {section.empty}
                 </td>
               </tr>
             ) : (
@@ -59,13 +61,21 @@ function ResourceTable({ title, resources, onDelete, onEndRental, showRate }) {
                 }) => {
                   const active = isCurrentlyActive(is_active, rental_end_date)
                   return (
-                    <tr key={id} className="border-b border-line last:border-b-0">
-                      <td className="p-3 font-Roboto text-sm capitalize text-concrete">{name}</td>
-                      <td className="p-3 font-Roboto text-sm tabular-nums text-concrete">{quantity}</td>
-                      <td className="p-3 font-Roboto text-sm text-steel">{unit || '—'}</td>
+                    <tr key={id} className="transition-colors hover:bg-canvas/50">
+                      <td className="p-3 font-Jakarta text-sm font-medium capitalize text-concrete">
+                        {name}
+                      </td>
+                      <td className="p-3 font-Jakarta text-sm font-semibold tabular-nums text-concrete">
+                        {quantity}
+                      </td>
+                      <td className="p-3 font-Jakarta text-xs font-medium text-steel">
+                        <span className="rounded border border-line/60 bg-canvas px-1.5 py-0.5">
+                          {unit || '—'}
+                        </span>
+                      </td>
                       {showRate && (
-                        <td className="p-3 font-Roboto text-sm tabular-nums text-steel">
-                          {addCommasToMoney(rate)}
+                        <td className="p-3 font-Jakarta text-sm tabular-nums text-concrete">
+                          {rate ? addCommasToMoney(rate) : '—'}
                           {rate_period && <span className="text-xs text-steel">/{rate_period.toLowerCase()}</span>}
                         </td>
                       )}
@@ -74,42 +84,49 @@ function ResourceTable({ title, resources, onDelete, onEndRental, showRate }) {
                           {rate_period ? (
                             <div>
                               <span
-                                className={`rounded-lg px-2 py-1 font-Roboto text-xs uppercase tracking-widest ${
-                                  active ? 'bg-chalk/10 text-chalk' : 'bg-line text-steel'
+                                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-Jakarta text-[10px] font-bold uppercase tracking-wider ${
+                                  active
+                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                                    : 'bg-line text-steel'
                                 }`}
                               >
-                                {active ? 'Active rental' : 'Ended'}
+                                <span
+                                  className={`h-1.5 w-1.5 rounded-full ${
+                                    active ? 'bg-emerald-500' : 'bg-steel'
+                                  }`}
+                                />
+                                {active ? 'Active on Site' : 'Off-Hired / Ended'}
                               </span>
-                              <p className="mt-1 font-Roboto text-xs text-steel">
-                                from {rental_start_date}
+                              <p className="mt-1 font-Jakarta text-[11px] text-steel">
+                                {rental_start_date}
                                 {rental_end_date ? ` to ${rental_end_date}` : ''}
                               </p>
                               {active && (
                                 <button
                                   onClick={() => onEndRental(id)}
-                                  className="mt-1 rounded-lg border border-line px-2 py-1 font-Roboto text-xs uppercase tracking-widest text-steel hover:border-safety hover:text-safety"
+                                  className="mt-1 rounded-md border border-line bg-canvas px-2 py-0.5 font-Jakarta text-[10px] font-semibold uppercase tracking-wider text-steel transition-colors hover:border-safety hover:text-safety"
                                 >
-                                  End rental
+                                  Off-Hire Plant
                                 </button>
                               )}
                             </div>
                           ) : (
-                            <span className="font-Roboto text-xs tabular-nums text-steel">
-                              {addCommasToMoney(cost)}
+                            <span className="font-Jakarta text-xs tabular-nums text-steel">
+                              {cost ? addCommasToMoney(cost) : '—'}
                             </span>
                           )}
                         </td>
                       )}
-                      <td className="p-3 font-Roboto text-sm text-steel">{added_by_name || '—'}</td>
-                      <td className="p-3 font-Roboto text-xs uppercase tracking-widest text-steel">
-                        {created_at ? new Date(created_at).toLocaleString() : '—'}
+                      <td className="p-3 font-Jakarta text-sm text-steel">{added_by_name || '—'}</td>
+                      <td className="p-3 font-Jakarta text-xs tabular-nums text-steel">
+                        {created_at ? new Date(created_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) : '—'}
                       </td>
-                      <td className="p-3">
+                      <td className="p-3 text-right">
                         <button
                           onClick={() => onDelete(id)}
-                          className="rounded-lg border border-line px-2 py-1 font-Roboto text-xs uppercase tracking-widest text-steel transition-colors hover:border-red-500 hover:text-red-700"
+                          className="rounded-lg border border-line px-2.5 py-1 font-Jakarta text-xs text-steel transition-colors hover:border-red-400 hover:bg-red-500/10 hover:text-red-500"
                         >
-                          remove
+                          Remove
                         </button>
                       </td>
                     </tr>
@@ -126,6 +143,7 @@ function ResourceTable({ title, resources, onDelete, onEndRental, showRate }) {
 
 function Resources({ resources, setResources }) {
   const handleDelete = async (id) => {
+    if (!confirm('Are you sure you want to remove this site record?')) return
     const { success } = await deleteResource(id)
     if (success) {
       setResources(resources.filter((resource) => resource.id !== id))
@@ -140,15 +158,15 @@ function Resources({ resources, setResources }) {
   }
 
   return (
-    <section className="mt-2">
-      {SECTIONS.map((section) => (
+    <section className="mt-3">
+      {SECTIONS.map((sec) => (
         <ResourceTable
-          key={section}
-          title={section}
-          resources={resources.filter((r) => r.resource_group === section)}
+          key={sec.key}
+          section={sec}
+          resources={resources.filter((r) => r.resource_group === sec.key)}
           onDelete={handleDelete}
           onEndRental={handleEndRental}
-          showRate={section !== 'Materials'}
+          showRate={sec.key !== 'Materials'}
         />
       ))}
     </section>

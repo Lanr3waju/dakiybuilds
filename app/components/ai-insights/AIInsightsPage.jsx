@@ -6,11 +6,14 @@ import LoadingScreen from '../utils/LoadingScreen'
 import ForecastTab from './ForecastTab'
 import SummaryTab from './SummaryTab'
 import ChatTab from './ChatTab'
+import ReportGeneratorTab from './ReportGeneratorTab'
+import { AssessmentOutlined, Timeline, ChatBubbleOutline, Summarize } from '@mui/icons-material'
 
 const TABS = [
-  { key: 'forecast', label: 'Forecast' },
-  { key: 'summary', label: 'Summary' },
-  { key: 'chat', label: 'Chat' },
+  { key: 'forecast', label: 'Forecast', icon: Timeline },
+  { key: 'summary', label: 'Summary', icon: Summarize },
+  { key: 'reports', label: 'Reports', icon: AssessmentOutlined },
+  { key: 'chat', label: 'Chat', icon: ChatBubbleOutline },
 ]
 
 function AIInsightsPage() {
@@ -25,7 +28,7 @@ function AIInsightsPage() {
   if (!project?.id) {
     return (
       <main className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
-        <p className="font-Roboto text-sm text-steel">
+        <p className="font-Jakarta text-sm text-steel">
           Select a project to see its AI insights.
         </p>
       </main>
@@ -35,7 +38,7 @@ function AIInsightsPage() {
   if (!ai_view) {
     return (
       <main className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
-        <p className="font-Roboto text-sm text-steel">
+        <p className="font-Jakarta text-sm text-steel">
           You don&apos;t have access to AI Insights on this project. Ask a project admin to
           grant the &quot;View AI summaries, forecasts, and chat&quot; permission.
         </p>
@@ -45,32 +48,55 @@ function AIInsightsPage() {
 
   return (
     <main className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
-      <p className="font-Roboto text-xs uppercase tracking-[0.2em] text-chalk">
-        {project.name}
-      </p>
-      <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
-        AI Insights
-      </h1>
+      {/* Top Header */}
+      <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+        <div>
+          <p className="font-Jakarta text-xs font-semibold uppercase tracking-[0.2em] text-chalk">
+            {project.name}
+          </p>
+          <h1 className="mt-1 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
+            AI Insights & Reports
+          </h1>
+        </div>
 
-      <div className="mt-5 flex gap-2 border-b border-line">
-        {TABS.map((tab) => (
+        {activeTab !== 'reports' && (
           <button
-            key={tab.key}
-            onClick={() => setActiveTab(tab.key)}
-            className={`border-b-2 px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest transition-colors ${
-              activeTab === tab.key
-                ? 'border-safety text-safety'
-                : 'border-transparent text-steel hover:text-concrete'
-            }`}
+            onClick={() => setActiveTab('reports')}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-line bg-panel px-3.5 py-2 font-Jakarta text-xs font-bold text-concrete shadow-sm transition-all hover:border-safety hover:text-safety"
           >
-            {tab.label}
+            <AssessmentOutlined fontSize="small" className="text-safety" />
+            Generate Project Report
           </button>
-        ))}
+        )}
       </div>
 
-      <div className="mt-5 rounded-lg border border-line bg-panel p-4">
+      {/* Tabs Bar */}
+      <div className="mt-5 flex gap-1 overflow-x-auto border-b border-line">
+        {TABS.map((tab) => {
+          const Icon = tab.icon
+          const isActive = activeTab === tab.key
+          return (
+            <button
+              key={tab.key}
+              onClick={() => setActiveTab(tab.key)}
+              className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 font-Jakarta text-xs font-bold uppercase tracking-wider transition-colors ${
+                isActive
+                  ? 'border-safety bg-safety/5 text-safety'
+                  : 'border-transparent text-steel hover:bg-canvas/50 hover:text-concrete'
+              }`}
+            >
+              <Icon fontSize="small" />
+              {tab.label}
+            </button>
+          )
+        })}
+      </div>
+
+      {/* Tab Panels */}
+      <div className="mt-5 rounded-xl border border-line bg-panel p-5 shadow-sm">
         {activeTab === 'forecast' && <ForecastTab projectId={project.id} />}
         {activeTab === 'summary' && <SummaryTab projectId={project.id} />}
+        {activeTab === 'reports' && <ReportGeneratorTab projectId={project.id} />}
         {activeTab === 'chat' && <ChatTab projectId={project.id} />}
       </div>
     </main>
