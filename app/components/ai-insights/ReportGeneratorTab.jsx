@@ -9,7 +9,7 @@ import {
   CheckCircle,
 } from '@mui/icons-material'
 import jsPDF from 'jspdf'
-import 'jspdf-autotable'
+import autoTable from 'jspdf-autotable'
 import addCommasToMoney from '../utils/addCommasToNos'
 import { getProjectReportData, generateReportSummary } from '../ai/actions'
 
@@ -187,7 +187,7 @@ export default function ReportGeneratorTab({ projectId }) {
       const totalBudget = report.budget?.total || 0
       const totalSpent = report.expenditure?.total || 0
 
-      doc.autoTable({
+      const overviewTable = autoTable(doc, {
         startY: currentY,
         head: [['Project Location', 'Contract Sum', 'Budgeted Total', 'Actual Spent', 'Progress']],
         body: [
@@ -204,7 +204,7 @@ export default function ReportGeneratorTab({ projectId }) {
         styles: { fontSize: 9, cellPadding: 3 },
       })
 
-      currentY = doc.lastAutoTable.finalY + 8
+      currentY = (overviewTable?.finalY ?? doc.lastAutoTable?.finalY ?? currentY) + 8
 
       // AI Briefing narrative if present
       if (report.aiBriefing) {
@@ -243,7 +243,7 @@ export default function ReportGeneratorTab({ projectId }) {
           ])
         : [['General Budget', `${currency} ${addCommasToMoney(report.budget?.total || 0)}`]]
 
-      doc.autoTable({
+      const budgetTable = autoTable(doc, {
         startY: currentY,
         head: [['Cost Code / Category', 'Approved Budget Allocation']],
         body: budgetCategories,
@@ -252,7 +252,7 @@ export default function ReportGeneratorTab({ projectId }) {
         styles: { fontSize: 8.5, cellPadding: 2.5 },
       })
 
-      currentY = doc.lastAutoTable.finalY + 6
+      currentY = (budgetTable?.finalY ?? doc.lastAutoTable?.finalY ?? currentY) + 6
 
       // If comprehensive, include expenditure items
       if (report.depth === 'comprehensive' && report.expenditure.items.length > 0) {
@@ -274,7 +274,7 @@ export default function ReportGeneratorTab({ projectId }) {
           `${currency} ${addCommasToMoney(e.amount)}`,
         ])
 
-        doc.autoTable({
+        const expTable = autoTable(doc, {
           startY: currentY,
           head: [['Date', 'Category', 'Description', 'Beneficiary', 'Amount']],
           body: expRows,
@@ -283,7 +283,7 @@ export default function ReportGeneratorTab({ projectId }) {
           styles: { fontSize: 8, cellPadding: 2 },
         })
 
-        currentY = doc.lastAutoTable.finalY + 8
+        currentY = (expTable?.finalY ?? doc.lastAutoTable?.finalY ?? currentY) + 8
       }
     }
 
@@ -308,7 +308,7 @@ export default function ReportGeneratorTab({ projectId }) {
         `${t.progressPercent || 0}%`,
       ])
 
-      doc.autoTable({
+      const scheduleTable = autoTable(doc, {
         startY: currentY,
         head: [['Activity / Task Name', 'Type', 'Start Date', 'Target Finish', 'Progress']],
         body: taskRows.length > 0 ? taskRows : [['No tasks found in timeline range', '—', '—', '—', '—']],
@@ -317,7 +317,7 @@ export default function ReportGeneratorTab({ projectId }) {
         styles: { fontSize: 8, cellPadding: 2 },
       })
 
-      currentY = doc.lastAutoTable.finalY + 8
+      currentY = (scheduleTable?.finalY ?? doc.lastAutoTable?.finalY ?? currentY) + 8
     }
 
     // Site Deliveries Log
@@ -340,7 +340,7 @@ export default function ReportGeneratorTab({ projectId }) {
         'Received & Active',
       ])
 
-      doc.autoTable({
+      const deliveryTable = autoTable(doc, {
         startY: currentY,
         head: [['Material / Equipment Item', 'Classification', 'Quantity Delivered', 'Site Status']],
         body: deliveryRows,
@@ -349,7 +349,7 @@ export default function ReportGeneratorTab({ projectId }) {
         styles: { fontSize: 8, cellPadding: 2 },
       })
 
-      currentY = doc.lastAutoTable.finalY + 8
+      currentY = (deliveryTable?.finalY ?? doc.lastAutoTable?.finalY ?? currentY) + 8
     }
 
     // Daily Site Logs
@@ -371,7 +371,7 @@ export default function ReportGeneratorTab({ projectId }) {
         l.note || '—',
       ])
 
-      doc.autoTable({
+      autoTable(doc, {
         startY: currentY,
         head: [['Date', 'Title', 'Operations Log Note']],
         body: logRows,
