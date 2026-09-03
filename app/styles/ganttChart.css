@@ -10,11 +10,10 @@
   background: rgb(var(--color-canvas)) !important;
 }
 
-/* ─── Entire Gantt SVG & inner wrapper backgrounds ───────────────────────── */
+/* ─── Outer wrapper backgrounds ──────────────────────────────────────────── */
 .gantt-chart,
 .gantt-chart > div,
 .gantt-chart > div > div,
-.gantt-chart svg,
 .gantt-chart ._CZjuD,
 .gantt-chart ._2B2zv,
 .gantt-chart ._3eULf,
@@ -23,26 +22,23 @@
   background: rgb(var(--color-canvas)) !important;
 }
 
-/* ─── Calendar Header (SVG Rect) ─────────────────────────────────────────── */
-.gantt-chart ._35nLX,
-.gantt-chart [class*='calendarHeader'],
+/* ─── Calendar Header background (top SVG rect only) ─────────────────────── */
 .gantt-chart g.calendar > rect,
-.gantt-chart svg > g:first-child > rect {
+.gantt-chart ._35nLX {
   fill: rgb(var(--color-panel)) !important;
   stroke: rgb(var(--color-line)) !important;
 }
 
-/* ─── Grid Row Rectangles (Alternating rows across the whole chart) ───────── */
-.gantt-chart ._2dZTy,
+/* ─── Grid Row Rectangles (Alternating rows in the grid ONLY) ────────────── */
+/* CRITICAL: ONLY target rects inside g.grid or with class _2dZTy.
+   NEVER target generic svg rect or svg rect[y] — that overrides task bars! */
 .gantt-chart g.grid rect,
-.gantt-chart [class*='gridRow'],
-.gantt-chart svg rect[y] {
+.gantt-chart ._2dZTy {
   fill: rgb(var(--color-panel)) !important;
 }
 
-.gantt-chart ._2dZTy:nth-child(even),
 .gantt-chart g.grid rect:nth-child(even),
-.gantt-chart [class*='gridRow']:nth-child(even) {
+.gantt-chart ._2dZTy:nth-child(even) {
   fill: rgb(var(--color-canvas)) !important;
 }
 
@@ -60,8 +56,7 @@
 
 /* ─── Task labels next to / outside bars ─────────────────────────────────── */
 .gantt-chart ._3KcaM,
-.gantt-chart [class*='barLabel'],
-.gantt-chart svg g text[x] {
+.gantt-chart [class*='barLabel'] {
   fill: rgb(var(--color-concrete)) !important;
   font-family: var(--font-roboto), Arial, sans-serif !important;
   font-weight: 500 !important;
@@ -73,12 +68,6 @@
   font-family: var(--font-roboto), Arial, sans-serif !important;
 }
 
-/* ─── General SVG text fallback ──────────────────────────────────────────── */
-.gantt-chart svg text {
-  fill: rgb(var(--color-concrete)) !important;
-  font-family: var(--font-roboto), Arial, sans-serif !important;
-}
-
 /* ─── Grid lines & calendar ticks ────────────────────────────────────────── */
 .gantt-chart ._3rUKi,
 .gantt-chart ._RuwuK,
@@ -86,7 +75,9 @@
 .gantt-chart [class*='gridRowLine'],
 .gantt-chart [class*='gridTick'],
 .gantt-chart [class*='calendarTopTick'],
-.gantt-chart svg line {
+.gantt-chart g.grid line,
+.gantt-chart g.ticks line,
+.gantt-chart g.calendarTop line {
   stroke: rgb(var(--color-line)) !important;
   stroke-opacity: 0.65 !important;
 }

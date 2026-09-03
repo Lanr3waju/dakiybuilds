@@ -149,32 +149,34 @@ function CustomTaskListTable({
   setSelectedTask,
   onExpanderToggle,
   collapsedIds,
+  onTaskSelect,
+  activeTaskId,
 }) {
   return (
     <div style={{ width: rowWidth, background: 'rgb(var(--color-panel))' }}>
       {tasks.map((t) => {
         const isParent = t.type === 'project'
         const isChild = !!t.project
-        const isSelected = t.id === selectedTaskId
+        const isSelected =
+          String(t.id) === String(selectedTaskId) ||
+          String(t.id) === String(activeTaskId)
         return (
           <div
             key={t.id}
-            className="flex cursor-pointer items-center transition-colors"
+            className={`flex cursor-pointer items-center transition-colors ${
+              isSelected
+                ? 'border-l-4 border-l-safety bg-safety/15 font-semibold'
+                : 'border-l-4 border-l-transparent hover:bg-canvas/80'
+            }`}
             style={{
               height: rowHeight,
               width: rowWidth,
-              background: isSelected
-                ? 'rgba(var(--color-safety), 0.12)'
-                : 'transparent',
               borderBottom: '1px solid rgb(var(--color-line))',
             }}
-            onMouseEnter={(e) => {
-              if (!isSelected) e.currentTarget.style.background = 'rgb(var(--color-canvas))'
+            onClick={() => {
+              setSelectedTask(t.id)
+              if (onTaskSelect) onTaskSelect(t)
             }}
-            onMouseLeave={(e) => {
-              if (!isSelected) e.currentTarget.style.background = 'transparent'
-            }}
-            onClick={() => setSelectedTask(t.id)}
           >
             {/* Task name col */}
             <div
@@ -199,15 +201,19 @@ function CustomTaskListTable({
               )}
               {!isParent && (
                 <span
-                  className="h-2 w-2 shrink-0 rounded-full"
+                  className={`h-2 w-2 shrink-0 rounded-full transition-transform ${
+                    isSelected ? 'scale-125' : ''
+                  }`}
                   style={{ background: 'rgb(var(--color-safety))' }}
                 />
               )}
               <span
                 className="truncate font-Roboto text-xs"
                 style={{
-                  color: 'rgb(var(--color-concrete))',
-                  fontWeight: isParent ? 700 : 500,
+                  color: isSelected
+                    ? 'rgb(var(--color-safety))'
+                    : 'rgb(var(--color-concrete))',
+                  fontWeight: isSelected || isParent ? 700 : 500,
                 }}
                 title={t.name}
               >
@@ -217,13 +223,23 @@ function CustomTaskListTable({
             {/* Date cols */}
             <div
               className="w-20 shrink-0 truncate px-2 text-center font-Roboto text-[11px] tabular-nums"
-              style={{ color: 'rgb(var(--color-steel))' }}
+              style={{
+                color: isSelected
+                  ? 'rgb(var(--color-safety))'
+                  : 'rgb(var(--color-steel))',
+                fontWeight: isSelected ? 600 : 400,
+              }}
             >
               {formatShortDate(t.start)}
             </div>
             <div
               className="w-20 shrink-0 truncate px-2 text-center font-Roboto text-[11px] tabular-nums"
-              style={{ color: 'rgb(var(--color-steel))' }}
+              style={{
+                color: isSelected
+                  ? 'rgb(var(--color-safety))'
+                  : 'rgb(var(--color-steel))',
+                fontWeight: isSelected ? 600 : 400,
+              }}
             >
               {formatShortDate(t.end)}
             </div>
@@ -850,10 +866,15 @@ function GanttChart() {
               barCornerRadius={4}
               barFill={75}
               barBackgroundColor="#4FC3E0"
+              barBackgroundSelectedColor="#3aa8c2"
               barProgressColor="#FF6A13"
               barProgressSelectedColor="#e65f0f"
               projectBackgroundColor="#161E2E"
+              projectBackgroundSelectedColor="#2A3648"
               projectProgressColor="#4FC3E0"
+              projectProgressSelectedColor="#4FC3E0"
+              milestoneBackgroundColor="#FF6A13"
+              milestoneBackgroundSelectedColor="#e65f0f"
               todayColor="rgba(199, 81, 12, 0.08)"
               TaskListHeader={CustomTaskListHeader}
               TaskListTable={(props) => (
@@ -861,6 +882,11 @@ function GanttChart() {
                   {...props}
                   onExpanderToggle={toggleCollapse}
                   collapsedIds={collapsedIds}
+                  onTaskSelect={(t) => {
+                    const row = rowByGanttId(t.id)
+                    if (row) openEditForm(row)
+                  }}
+                  activeTaskId={selectedTask?.id}
                 />
               )}
             />
