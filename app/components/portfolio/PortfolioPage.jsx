@@ -34,10 +34,16 @@ function PortfolioPage() {
       setIsLoading(false)
       return
     }
-    getPortfolioData().then((result) => {
-      setData(result)
-      setIsLoading(false)
-    })
+    getPortfolioData()
+      .then((result) => {
+        setData(result || { projects: [], byCurrency: {} })
+        setIsLoading(false)
+      })
+      .catch((err) => {
+        console.error('Error fetching portfolio data:', err)
+        setData({ projects: [], byCurrency: {} })
+        setIsLoading(false)
+      })
   }, [isOrgAdmin, permissionLoading])
 
   if (permissionLoading || isLoading) {
@@ -136,8 +142,8 @@ function PortfolioPage() {
       </div>
 
       <p className="mt-3 font-Roboto text-xs text-steel">
-        "Behind"/"Overdue" is estimated by comparing elapsed time against project start/finish dates to each
-        project's own progress % - not a full critical-path analysis. Treat it as a prompt to check in, not a
+        &ldquo;Behind&rdquo;/&ldquo;Overdue&rdquo; is estimated by comparing elapsed time against project start/finish dates to each
+        project&apos;s own progress % - not a full critical-path analysis. Treat it as a prompt to check in, not a
         precise diagnosis.
       </p>
     </main>

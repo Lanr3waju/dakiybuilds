@@ -81,36 +81,75 @@ export function useIsOrgAdmin() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
+    let isMounted = true
+
     const resolve = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser()
+      try {
+        const {
+          data: { user },
+        } = await supabase.auth.getUser()
 
-      if (!user) {
-        setLoading(false)
-        return
+        if (!user) {
+          if (isMounted) {
+            setIsOrgAdmin(false)
+            setLoading(false)
+          }
+          return
+        }
+
+        // 1. Direct check: Does the user own any organization in the organizations table?
+        const { data: ownedOrgs, error: orgsError } = await supabase
+          .from('organizations')
+          .select('id')
+          .eq('user_id', user.id)
+
+        if (!orgsError && ownedOrgs && ownedOrgs.length > 0) {
+          if (isMounted) {
+            setIsOrgAdmin(true)
+            setLoading(false)
+          }
+          return
+        }
+
+        // 2. Profile check: Check if user's profile organization has admin rights via RPC
+        const { data: profile } = await supabase
+          .from('profiles')
+          .select('organization_id')
+          .eq('id', user.id)
+          .maybeSingle()
+
+        if (profile?.organization_id) {
+          const { data: orgAdmin } = await supabase.rpc('is_org_admin', {
+            target_org_id: profile.organization_id,
+          })
+
+          if (orgAdmin) {
+            if (isMounted) {
+              setIsOrgAdmin(true)
+              setLoading(false)
+            }
+            return
+          }
+        }
+
+        if (isMounted) {
+          setIsOrgAdmin(false)
+          setLoading(false)
+        }
+      } catch (err) {
+        console.error('Error in useIsOrgAdmin:', err)
+        if (isMounted) {
+          setIsOrgAdmin(false)
+          setLoading(false)
+        }
       }
-
-      const { data: profile } = await supabase
-        .from('profiles')
-        .select('organization_id')
-        .eq('id', user.id)
-        .single()
-
-      if (!profile?.organization_id) {
-        setLoading(false)
-        return
-      }
-
-      const { data: orgAdmin } = await supabase.rpc('is_org_admin', {
-        target_org_id: profile.organization_id,
-      })
-
-      setIsOrgAdmin(!!orgAdmin)
-      setLoading(false)
     }
 
     resolve()
+
+    return () => {
+      isMounted = false
+    }
   }, [])
 
   return { isOrgAdmin, loading }

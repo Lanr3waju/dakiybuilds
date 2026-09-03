@@ -22,7 +22,7 @@ import {
   BarChartSharp,
 } from '@mui/icons-material'
 
-const navItems = [
+const baseNavItems = [
   { href: '/dakiyboard', label: 'DakiyBoard', icon: Dashboard },
   { href: '/ai-insights', label: 'AI Insights', icon: AutoAwesome },
   { href: '/project-documents', label: 'Documents', icon: Folder },
@@ -70,6 +70,7 @@ function NavLink({ href, label, icon: Icon, collapsed, onNavigate, showUnreadBad
 
 export function SidebarNav({ collapsed, onNavigate }) {
   const { project } = useContext(DakiyStore)
+  const { isOrgAdmin } = useIsOrgAdmin()
   const pathname = usePathname()
   const [unreadCount, setUnreadCount] = useState(0)
 
@@ -87,6 +88,13 @@ export function SidebarNav({ collapsed, onNavigate }) {
     const interval = setInterval(refresh, 30000)
     return () => clearInterval(interval)
   }, [project?.id, pathname])
+
+  const navItems = [
+    ...baseNavItems,
+    ...(isOrgAdmin
+      ? [{ href: '/portfolio', label: 'Portfolio', icon: BarChartSharp }]
+      : []),
+  ]
 
   return (
     <nav className="flex flex-col gap-1 px-2">
@@ -114,27 +122,27 @@ export function ProjectSwitcher({ collapsed, onNavigate }) {
   return (
     <div className="mt-4 px-2">
       {isOrgAdmin && (
-        <Link
-          href="/add-job"
-          onClick={onNavigate}
-          title={collapsed ? 'Add Job' : undefined}
-          className="flex items-center gap-2 rounded-sm bg-safety px-3 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink transition-transform hover:-translate-y-0.5"
-        >
-          <AddCircleOutline fontSize="small" className="shrink-0" />
-          {!collapsed && 'Add Job'}
-        </Link>
-      )}
+        <div className="flex flex-col gap-2">
+          <Link
+            href="/add-job"
+            onClick={onNavigate}
+            title={collapsed ? 'Add Job' : undefined}
+            className="flex items-center gap-2 rounded-sm bg-safety px-3 py-2.5 font-Mono text-xs uppercase tracking-widest text-ink transition-transform hover:-translate-y-0.5"
+          >
+            <AddCircleOutline fontSize="small" className="shrink-0" />
+            {!collapsed && 'Add Job'}
+          </Link>
 
-      {isOrgAdmin && (
-        <Link
-          href="/portfolio"
-          onClick={onNavigate}
-          title={collapsed ? 'Portfolio View' : undefined}
-          className="mt-2 flex items-center gap-2 rounded-sm border border-line px-3 py-2.5 font-Mono text-xs uppercase tracking-widest text-concrete transition-colors hover:border-safety hover:text-safety"
-        >
-          <BarChartSharp fontSize="small" className="shrink-0" />
-          {!collapsed && 'Portfolio View'}
-        </Link>
+          <Link
+            href="/portfolio"
+            onClick={onNavigate}
+            title={collapsed ? 'Portfolio View' : undefined}
+            className="flex items-center gap-2 rounded-sm border border-line bg-panel/50 px-3 py-2.5 font-Mono text-xs uppercase tracking-widest text-concrete transition-colors hover:border-safety hover:text-safety"
+          >
+            <BarChartSharp fontSize="small" className="shrink-0" />
+            {!collapsed && 'Portfolio View'}
+          </Link>
+        </div>
       )}
 
       {!collapsed && (
