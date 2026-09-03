@@ -6,87 +6,90 @@
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
+  background: rgb(var(--color-canvas));
 }
 
-/* ─── All SVG text → concrete colour, not library grey ──────────────────── */
-/* Deliberately broad: every text element in the chart (bar labels,
-   calendar headers, today marker) should read dark on our light bg. */
+/* ─── The library renders ALL content inside a wrapper div. Force it to
+       inherit our canvas background so no white bleeds through in dark
+       mode, and so the scroll area matches the outer container colour. ── */
+.gantt-chart > div,
+.gantt-chart > div > div {
+  background: rgb(var(--color-canvas)) !important;
+}
+
+/* ─── All SVG text → concrete colour (dark on light bg; light on dark bg)
+       Deliberately broad: every text element should read against our bg. */
 .gantt-chart svg text {
   fill: rgb(var(--color-concrete)) !important;
   font-family: var(--font-roboto), Arial, sans-serif !important;
   font-size: 11px !important;
 }
 
-/* ─── Calendar header row background ────────────────────────────────────── */
-/* The library renders the calendar grid rows as plain <div>s with an
-   internal class. We target by structure (first child of the wrapper)
-   so we are not betting on hashed class names staying stable. */
-.gantt-chart [class*='calendar'] {
-  background: rgb(var(--color-panel));
-  border-bottom: 1px solid rgb(var(--color-line));
+/* ─── SVG grid row bands ─────────────────────────────────────────────────── */
+/* The library renders alternating row bands as SVG <rect>s. In dark mode
+   these would stay white/grey unless we override them here. */
+.gantt-chart svg rect[fill='#f5f5f5'],
+.gantt-chart svg rect[fill='#ffffff'],
+.gantt-chart svg rect[fill='white'],
+.gantt-chart svg rect[fill='#fff'] {
+  fill: rgb(var(--color-canvas)) !important;
 }
 
-/* ─── Calendar header upper row (month/week labels) ─────────────────────── */
-.gantt-chart [class*='calendarHeader'] {
-  background: rgb(var(--color-panel));
-  border-bottom: 2px solid rgb(var(--color-line));
-}
-
-/* ─── Grid lines: softer, matching our design tokens ────────────────────── */
+/* Cover any inline-style fills for the alternating row pattern */
 .gantt-chart [class*='gridRow']:nth-child(odd) {
-  fill: rgb(var(--color-canvas));
+  fill: rgb(var(--color-canvas)) !important;
 }
 .gantt-chart [class*='gridRow']:nth-child(even) {
-  fill: rgb(var(--color-panel));
+  fill: rgb(var(--color-panel)) !important;
 }
 
-/* ─── Today highlight band ───────────────────────────────────────────────── */
-.gantt-chart [class*='today'] rect,
-.gantt-chart rect[class*='today'] {
-  fill: rgba(199, 81, 12, 0.06) !important;
-  stroke: rgba(199, 81, 12, 0.25) !important;
-  stroke-width: 1 !important;
+/* ─── Calendar / header div rows ─────────────────────────────────────────── */
+.gantt-chart [class*='calendar'],
+.gantt-chart [class*='calendarHeader'],
+.gantt-chart [class*='Calendar'] {
+  background: rgb(var(--color-panel)) !important;
+  border-bottom: 1px solid rgb(var(--color-line)) !important;
 }
 
-/* ─── Tick lines (vertical grid) ────────────────────────────────────────── */
-.gantt-chart [class*='gridTick'] line,
-.gantt-chart line[class*='gridTick'] {
+/* ─── Tick/grid lines ────────────────────────────────────────────────────── */
+.gantt-chart svg line {
   stroke: rgb(var(--color-line)) !important;
-  stroke-opacity: 0.6 !important;
-}
-
-/* ─── Dependency arrows ──────────────────────────────────────────────────── */
-.gantt-chart [class*='arrow'] path {
-  stroke: rgb(var(--color-steel)) !important;
   stroke-opacity: 0.7 !important;
 }
 
-/* ─── Day view: minimum column width so day numbers never collapse ───────── */
-/* The library renders day columns as fixed-width SVG rects. We cannot
-   change the rect widths from CSS, but we CAN ensure the containing
-   scroll div never clips them and the text stays readable via the
-   global svg text override above (font-size 11px, fill: concrete).
-   The columnWidth prop in GanttChart.jsx is set to 50px for Day view,
-   which is the real fix — this rule just prevents any further shrink. */
-.gantt-chart [class*='ganttTable'] {
-  min-width: 0;
+/* ─── Today highlight band ───────────────────────────────────────────────── */
+.gantt-chart svg rect[class*='today'],
+.gantt-chart [class*='today'] rect {
+  fill: rgba(199, 81, 12, 0.08) !important;
+  stroke: rgba(199, 81, 12, 0.3) !important;
+  stroke-width: 1 !important;
 }
 
-/* ─── Task list panel (left panel) ──────────────────────────────────────── */
+/* ─── Dependency arrows ──────────────────────────────────────────────────── */
+.gantt-chart svg path {
+  stroke: rgb(var(--color-steel)) !important;
+  stroke-opacity: 0.6 !important;
+}
+
+/* ─── Task list wrapper (left panel) ────────────────────────────────────── */
+/* The library wraps the custom task list in its own container. We target
+   the wrapper to ensure it uses our panel colour and a clear right border. */
 .gantt-chart [class*='taskListWrapper'],
-.gantt-chart [class*='taskList'] {
-  border-right: 2px solid rgb(var(--color-line));
-  background: rgb(var(--color-panel));
+.gantt-chart [class*='taskList'],
+.gantt-chart [class*='TaskList'],
+.gantt-chart [class*='horizontalContainer'] > div:first-child {
+  background: rgb(var(--color-panel)) !important;
+  border-right: 2px solid rgb(var(--color-line)) !important;
 }
 
-/* ─── Bar corner radius (applied via the barCornerRadius prop too,
-       this is a belt-and-suspenders fallback) ──────────────────── */
-.gantt-chart [class*='bar'] rect {
-  rx: 4;
-  ry: 4;
+/* ─── Horizontal scroll container rows ──────────────────────────────────── */
+/* The library's main scroll area also needs a canvas background so
+   alternating row colours read correctly against the right base. */
+.gantt-chart [class*='horizontalContainer'] {
+  background: rgb(var(--color-canvas)) !important;
 }
 
-/* ─── Scrollbar styling for the gantt container ─────────────────────────── */
+/* ─── Scrollbar styling ──────────────────────────────────────────────────── */
 .gantt-chart ::-webkit-scrollbar {
   height: 6px;
   width: 6px;

@@ -110,16 +110,30 @@ const selectCls =
 function CustomTaskListHeader({ headerHeight, rowWidth }) {
   return (
     <div
-      className="flex items-center border-b-2 border-line bg-panel"
-      style={{ height: headerHeight, width: rowWidth }}
+      className="flex items-center border-b-2 border-line"
+      style={{
+        height: headerHeight,
+        width: rowWidth,
+        background: 'rgb(var(--color-panel))',
+        borderBottomColor: 'rgb(var(--color-line))',
+      }}
     >
-      <div className="flex-[2] truncate px-3 font-Roboto text-[10px] font-bold uppercase tracking-widest text-concrete">
+      <div
+        className="flex-[2] truncate px-3 font-Roboto text-[10px] font-bold uppercase tracking-widest"
+        style={{ color: 'rgb(var(--color-concrete))' }}
+      >
         Task
       </div>
-      <div className="w-24 truncate px-2 font-Roboto text-[10px] font-bold uppercase tracking-widest text-steel">
+      <div
+        className="w-24 truncate px-2 font-Roboto text-[10px] font-bold uppercase tracking-widest"
+        style={{ color: 'rgb(var(--color-steel))' }}
+      >
         Start
       </div>
-      <div className="w-24 truncate px-2 font-Roboto text-[10px] font-bold uppercase tracking-widest text-steel">
+      <div
+        className="w-24 truncate px-2 font-Roboto text-[10px] font-bold uppercase tracking-widest"
+        style={{ color: 'rgb(var(--color-steel))' }}
+      >
         End
       </div>
     </div>
@@ -137,7 +151,7 @@ function CustomTaskListTable({
   collapsedIds,
 }) {
   return (
-    <div style={{ width: rowWidth }}>
+    <div style={{ width: rowWidth, background: 'rgb(var(--color-panel))' }}>
       {tasks.map((t) => {
         const isParent = t.type === 'project'
         const isChild = !!t.project
@@ -145,10 +159,21 @@ function CustomTaskListTable({
         return (
           <div
             key={t.id}
-            className={`flex cursor-pointer items-center border-b border-line/50 transition-colors ${
-              isSelected ? 'bg-safety/10' : 'hover:bg-canvas'
-            }`}
-            style={{ height: rowHeight, width: rowWidth }}
+            className="flex cursor-pointer items-center transition-colors"
+            style={{
+              height: rowHeight,
+              width: rowWidth,
+              background: isSelected
+                ? 'rgba(var(--color-safety), 0.1)'
+                : 'transparent',
+              borderBottom: '1px solid rgb(var(--color-line))',
+            }}
+            onMouseEnter={(e) => {
+              if (!isSelected) e.currentTarget.style.background = 'rgb(var(--color-canvas))'
+            }}
+            onMouseLeave={(e) => {
+              if (!isSelected) e.currentTarget.style.background = 'transparent'
+            }}
             onClick={() => setSelectedTask(t.id)}
           >
             {/* Task name col */}
@@ -163,25 +188,39 @@ function CustomTaskListTable({
                     e.stopPropagation()
                     onExpanderToggle(t.id)
                   }}
-                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-[10px] text-steel hover:text-concrete"
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-[10px]"
+                  style={{ color: 'rgb(var(--color-steel))' }}
                 >
                   {collapsedIds.has(Number(t.id)) ? '▸' : '▾'}
                 </button>
               )}
-              {!isParent && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-safety/60" />}
+              {!isParent && (
+                <span
+                  className="h-1.5 w-1.5 shrink-0 rounded-full"
+                  style={{ background: 'rgb(var(--color-safety))' }}
+                />
+              )}
               <span
-                className={`truncate font-Roboto text-xs ${
-                  isParent ? 'font-bold text-concrete' : 'font-medium text-concrete'
-                }`}
+                className="truncate font-Roboto text-xs"
+                style={{
+                  color: 'rgb(var(--color-concrete))',
+                  fontWeight: isParent ? 700 : 500,
+                }}
               >
                 {t.name}
               </span>
             </div>
             {/* Date cols */}
-            <div className="w-24 truncate px-2 font-Roboto text-[11px] tabular-nums text-steel">
+            <div
+              className="w-24 truncate px-2 font-Roboto text-[11px] tabular-nums"
+              style={{ color: 'rgb(var(--color-steel))' }}
+            >
               {formatShortDate(t.start)}
             </div>
-            <div className="w-24 truncate px-2 font-Roboto text-[11px] tabular-nums text-steel">
+            <div
+              className="w-24 truncate px-2 font-Roboto text-[11px] tabular-nums"
+              style={{ color: 'rgb(var(--color-steel))' }}
+            >
               {formatShortDate(t.end)}
             </div>
           </div>
@@ -645,7 +684,7 @@ function GanttChart() {
             <FieldLabel>Depends on (starts after these finish)</FieldLabel>
             <select
               multiple
-              className={`${selectCls} h-24 w-full max-w-lg`}
+              className={`${selectCls} h-48 w-full max-w-lg`}
               value={form.dependsOn}
               onChange={(e) =>
                 setForm({
@@ -772,7 +811,7 @@ function GanttChart() {
           <p className="mb-2 font-Roboto text-xs text-steel md:hidden">
             Swipe left/right to scroll the timeline · Tap a task row to edit
           </p>
-          <div className="gantt-chart w-full overflow-hidden rounded-xl border border-line bg-white shadow-sm">
+          <div className="gantt-chart w-full overflow-hidden rounded-xl border border-line shadow-sm" style={{ background: 'rgb(var(--color-canvas))' }}>
             <Gantt
               tasks={tasks}
               viewMode={viewMode}
