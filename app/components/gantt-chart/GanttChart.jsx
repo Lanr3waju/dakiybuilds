@@ -111,6 +111,7 @@ function CustomTaskListHeader({ headerHeight, rowWidth }) {
   return (
     <div
       className="flex items-center border-b-2"
+      style={{
         height: headerHeight,
         width: rowWidth,
         background: 'rgb(var(--color-panel))',
@@ -120,18 +121,21 @@ function CustomTaskListHeader({ headerHeight, rowWidth }) {
       <div
         className="flex-1 truncate px-3 font-Roboto text-[11px] font-bold uppercase tracking-wider"
         style={{ color: 'rgb(var(--color-concrete))' }}
+      >
         Task
       </div>
       <div
         className="w-20 shrink-0 truncate px-2 text-center font-Roboto text-[11px] font-bold uppercase tracking-wider"
         style={{ color: 'rgb(var(--color-steel))' }}
       >
+        Start
       </div>
       <div
         className="w-20 shrink-0 truncate px-2 text-center font-Roboto text-[11px] font-bold uppercase tracking-wider"
         style={{ color: 'rgb(var(--color-steel))' }}
       >
         End
+      </div>
     </div>
   )
 }
@@ -165,6 +169,7 @@ function CustomTaskListTable({
               borderBottom: '1px solid rgb(var(--color-line))',
             }}
             onMouseEnter={(e) => {
+              if (!isSelected) e.currentTarget.style.background = 'rgb(var(--color-canvas))'
             }}
             onMouseLeave={(e) => {
               if (!isSelected) e.currentTarget.style.background = 'transparent'
@@ -180,6 +185,11 @@ function CustomTaskListTable({
               }}
             >
               {isParent && (
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    onExpanderToggle(t.id)
                   }}
                   className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-xs transition-colors"
                   style={{ color: 'rgb(var(--color-steel))' }}
@@ -189,6 +199,7 @@ function CustomTaskListTable({
               )}
               {!isParent && (
                 <span
+                  className="h-2 w-2 shrink-0 rounded-full"
                   style={{ background: 'rgb(var(--color-safety))' }}
                 />
               )}
@@ -197,6 +208,7 @@ function CustomTaskListTable({
                 style={{
                   color: 'rgb(var(--color-concrete))',
                   fontWeight: isParent ? 700 : 500,
+                }}
                 title={t.name}
               >
                 {t.name}
@@ -206,6 +218,7 @@ function CustomTaskListTable({
             <div
               className="w-20 shrink-0 truncate px-2 text-center font-Roboto text-[11px] tabular-nums"
               style={{ color: 'rgb(var(--color-steel))' }}
+            >
               {formatShortDate(t.start)}
             </div>
             <div
@@ -213,6 +226,7 @@ function CustomTaskListTable({
               style={{ color: 'rgb(var(--color-steel))' }}
             >
               {formatShortDate(t.end)}
+            </div>
           </div>
         )
       })}
@@ -685,6 +699,14 @@ function GanttChart() {
               onChange={(e) =>
                 setForm({
                   ...form,
+                  dependsOn: Array.from(e.target.selectedOptions, (o) => o.value),
+                })
+              }
+            >
+              {rows
+                .filter((r) => !selectedTask || String(r.gantt_id) !== selectedTask.id)
+                .map((r) => (
+                  <option
                     key={r.gantt_id}
                     value={r.gantt_id}
                     style={{
@@ -697,6 +719,15 @@ function GanttChart() {
                   </option>
                 ))}
             </select>
+            <p className="mt-1 font-Roboto text-[10px] text-steel">
+              Hold Ctrl / ⌘ to select multiple
+            </p>
+          </div>
+
+          {/* Action buttons */}
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="submit"
               className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-safety px-5 font-Roboto text-sm font-medium text-white shadow-sm transition-opacity hover:opacity-90"
             >
               <CheckCircle fontSize="small" />
@@ -826,6 +857,7 @@ function GanttChart() {
               todayColor="rgba(199, 81, 12, 0.08)"
               TaskListHeader={CustomTaskListHeader}
               TaskListTable={(props) => (
+                <CustomTaskListTable
                   {...props}
                   onExpanderToggle={toggleCollapse}
                   collapsedIds={collapsedIds}
