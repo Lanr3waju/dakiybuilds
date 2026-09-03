@@ -14,6 +14,14 @@ import {
 import { getTeamMembers } from '../project-team/supabaseTables'
 import { computeCriticalPath } from '../project-schedule/criticalPath'
 import { MATERIAL_UNITS } from '../project-schedule/NewResource'
+import {
+  ArrowBack,
+  Add,
+  Delete,
+  Close,
+  WarningAmber,
+  CheckCircle,
+} from '@mui/icons-material'
 
 const REQUIREMENT_TABS = ['Materials', 'Work/Tool']
 const TOOL_UNITS = ['Pieces (pcs)', 'Sets', 'Units', 'Pairs']
@@ -36,8 +44,8 @@ function toDate(value, fallback) {
 }
 
 function formatShortDate(date) {
-  if (!date) return ''
-  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })
+  if (!date) return '—'
+  return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: '2-digit' })
 }
 
 function buildTasks(rows, collapsedIds, criticalIds) {
@@ -49,7 +57,6 @@ function buildTasks(rows, collapsedIds, criticalIds) {
     const isParent = parentIds.has(row.gantt_id)
     const start = toDate(row.start_date, new Date())
     const end = row.is_milestone ? start : toDate(row.end_date, new Date(Date.now() + 86400000))
-
     const isCritical = criticalIds.has(row.gantt_id)
 
     return {
@@ -91,41 +98,64 @@ function buildTasks(rows, collapsedIds, criticalIds) {
   })
 }
 
-// Custom list-panel header/table, replacing gantt-task-react's default
-// (low-contrast grey) rendering entirely. These two components use a
-// fully documented render-prop API (StylingOption.TaskListHeader /
-// TaskListTable in the library's README) rather than fighting the
-// library's internal CSS module class names, which are hashed and not
-// reliably targetable from outside.
+// ─── Shared input class ───────────────────────────────────────────────────────
+// All interactive controls share this height and visual weight.
+const inputCls =
+  'h-9 w-full rounded-lg border border-line bg-panel px-3 font-Roboto text-sm text-concrete placeholder-steel outline-none transition-colors focus:border-safety focus:ring-1 focus:ring-safety'
+
+const selectCls =
+  'h-9 rounded-lg border border-line bg-panel px-3 font-Roboto text-sm text-concrete outline-none transition-colors focus:border-safety focus:ring-1 focus:ring-safety'
+
+// ─── Custom task-list header ──────────────────────────────────────────────────
 function CustomTaskListHeader({ headerHeight, rowWidth }) {
   return (
     <div
-      className="flex items-center border-b border-line bg-panel font-Roboto text-xs font-semibold uppercase tracking-widest text-concrete"
+      className="flex items-center border-b-2 border-line bg-panel"
       style={{ height: headerHeight, width: rowWidth }}
     >
-      <div className="flex-[2] truncate px-3">Task</div>
-      <div className="flex-1 truncate px-3">From</div>
-      <div className="flex-1 truncate px-3">To</div>
+      <div className="flex-[2] truncate px-3 font-Roboto text-[10px] font-bold uppercase tracking-widest text-concrete">
+        Task
+      </div>
+      <div className="w-24 truncate px-2 font-Roboto text-[10px] font-bold uppercase tracking-widest text-steel">
+        Start
+      </div>
+      <div className="w-24 truncate px-2 font-Roboto text-[10px] font-bold uppercase tracking-widest text-steel">
+        End
+      </div>
     </div>
   )
 }
 
-function CustomTaskListTable({ rowHeight, rowWidth, tasks, selectedTaskId, setSelectedTask, onExpanderToggle, collapsedIds }) {
+// ─── Custom task-list table ───────────────────────────────────────────────────
+function CustomTaskListTable({
+  rowHeight,
+  rowWidth,
+  tasks,
+  selectedTaskId,
+  setSelectedTask,
+  onExpanderToggle,
+  collapsedIds,
+}) {
   return (
     <div style={{ width: rowWidth }}>
       {tasks.map((t) => {
         const isParent = t.type === 'project'
         const isChild = !!t.project
+        const isSelected = t.id === selectedTaskId
         return (
           <div
             key={t.id}
-            className={`flex cursor-pointer items-center border-b border-line/60 font-Roboto text-sm text-concrete hover:bg-canvas ${
-              t.id === selectedTaskId ? 'bg-safety/10' : ''
+            className={`flex cursor-pointer items-center border-b border-line/50 transition-colors ${
+              isSelected ? 'bg-safety/10' : 'hover:bg-canvas'
             }`}
-            style={{ height: rowHeight }}
+            style={{ height: rowHeight, width: rowWidth }}
             onClick={() => setSelectedTask(t.id)}
           >
-            <div className="flex flex-[2] items-center gap-1 truncate px-3" style={{ paddingLeft: isChild ? 24 : 12 }}>
+            {/* Task name col */}
+            <div
+              className="flex flex-[2] items-center gap-1.5 overflow-hidden"
+              style={{ paddingLeft: isChild ? 20 : 10, paddingRight: 8 }}
+            >
               {isParent && (
                 <button
                   type="button"
@@ -133,17 +163,25 @@ function CustomTaskListTable({ rowHeight, rowWidth, tasks, selectedTaskId, setSe
                     e.stopPropagation()
                     onExpanderToggle(t.id)
                   }}
-                  className="shrink-0 text-steel"
+                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-[10px] text-steel hover:text-concrete"
                 >
-                  {collapsedIds.has(Number(t.id)) ? '\u25B8' : '\u25BE'}
+                  {collapsedIds.has(Number(t.id)) ? '▸' : '▾'}
                 </button>
               )}
-              <span className="truncate font-medium">{t.name}</span>
+              {!isParent && <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-safety/60" />}
+              <span
+                className={`truncate font-Roboto text-xs ${
+                  isParent ? 'font-bold text-concrete' : 'font-medium text-concrete'
+                }`}
+              >
+                {t.name}
+              </span>
             </div>
-            <div className="flex-1 truncate px-3 font-Roboto text-xs tabular-nums text-steel">
+            {/* Date cols */}
+            <div className="w-24 truncate px-2 font-Roboto text-[11px] tabular-nums text-steel">
               {formatShortDate(t.start)}
             </div>
-            <div className="flex-1 truncate px-3 font-Roboto text-xs tabular-nums text-steel">
+            <div className="w-24 truncate px-2 font-Roboto text-[11px] tabular-nums text-steel">
               {formatShortDate(t.end)}
             </div>
           </div>
@@ -153,6 +191,16 @@ function CustomTaskListTable({ rowHeight, rowWidth, tasks, selectedTaskId, setSe
   )
 }
 
+// ─── Label component for form fields ─────────────────────────────────────────
+function FieldLabel({ children }) {
+  return (
+    <label className="mb-1 block font-Roboto text-[10px] font-semibold uppercase tracking-widest text-concrete">
+      {children}
+    </label>
+  )
+}
+
+// ─── Main component ───────────────────────────────────────────────────────────
 function GanttChart() {
   const { project, setProject } = useContext(DakiyStore)
   const projectId = project?.id
@@ -166,11 +214,6 @@ function GanttChart() {
   const [collapsedIds, setCollapsedIds] = useState(new Set())
   const [showCriticalPath, setShowCriticalPath] = useState(false)
   const [teamMembers, setTeamMembers] = useState([])
-
-  // The requirements list currently being edited in the form - only
-  // saved to the DB on form submit, same as every other field. Loaded
-  // straight from row.required_resources (tasks.required_resources
-  // jsonb column) - no separate table/query for this data.
   const [requirementList, setRequirementList] = useState([])
   const [newRequirement, setNewRequirement] = useState(emptyRequirement)
 
@@ -249,36 +292,46 @@ function GanttChart() {
   const handleDateChange = async (task) => {
     const row = rowByGanttId(task.id)
     if (!row || !projectId) return
-    await updateTask(projectId, row.gantt_id, {
-      name: row.name,
-      startDate: new Date(task.start).toISOString().slice(0, 10),
-      endDate: new Date(task.end).toISOString().slice(0, 10),
-      progress: row.progress,
-      parentGanttId: row.parent_gantt_id,
-      predecessor: row.predecessor,
-      isMilestone: row.is_milestone,
-      assignedTo: row.assigned_to,
-      resourceIds: row.resource_ids,
-      requiredResources: row.required_resources,
-    }, project?.name)
+    await updateTask(
+      projectId,
+      row.gantt_id,
+      {
+        name: row.name,
+        startDate: new Date(task.start).toISOString().slice(0, 10),
+        endDate: new Date(task.end).toISOString().slice(0, 10),
+        progress: row.progress,
+        parentGanttId: row.parent_gantt_id,
+        predecessor: row.predecessor,
+        isMilestone: row.is_milestone,
+        assignedTo: row.assigned_to,
+        resourceIds: row.resource_ids,
+        requiredResources: row.required_resources,
+      },
+      project?.name
+    )
     await reload()
   }
 
   const handleProgressChange = async (task) => {
     const row = rowByGanttId(task.id)
     if (!row || !projectId) return
-    await updateTask(projectId, row.gantt_id, {
-      name: row.name,
-      startDate: row.start_date,
-      endDate: row.end_date,
-      progress: task.progress,
-      parentGanttId: row.parent_gantt_id,
-      predecessor: row.predecessor,
-      isMilestone: row.is_milestone,
-      assignedTo: row.assigned_to,
-      resourceIds: row.resource_ids,
-      requiredResources: row.required_resources,
-    }, project?.name)
+    await updateTask(
+      projectId,
+      row.gantt_id,
+      {
+        name: row.name,
+        startDate: row.start_date,
+        endDate: row.end_date,
+        progress: task.progress,
+        parentGanttId: row.parent_gantt_id,
+        predecessor: row.predecessor,
+        isMilestone: row.is_milestone,
+        assignedTo: row.assigned_to,
+        resourceIds: row.resource_ids,
+        requiredResources: row.required_resources,
+      },
+      project?.name
+    )
     await reload()
   }
 
@@ -343,292 +396,383 @@ function GanttChart() {
 
   if (!projectId) {
     return (
-      <main className="p-4">
-        <p className="text-center opacity-70">
+      <main className="flex min-h-screen items-center justify-center bg-base-100 p-4">
+        <p className="font-Roboto text-sm text-steel">
           Select a project first to view its schedule.
         </p>
       </main>
     )
   }
 
+  const unitOptions = newRequirement.type === 'Materials' ? MATERIAL_UNITS : TOOL_UNITS
+
   return (
-    <main className="min-h-screen bg-canvas p-4">
-      <Link href="/project-schedule" className="btn btn-secondary mb-4 w-fit">
-        Back to schedules Page!
+    <main className="min-h-screen bg-base-100 p-4 md:p-6">
+
+      {/* Back button */}
+      <Link
+        href="/project-schedule"
+        className="mb-5 inline-flex items-center gap-2 rounded-lg border border-line bg-panel px-3 py-2 font-Roboto text-sm font-medium text-concrete shadow-sm transition-colors hover:border-concrete hover:text-concrete"
+      >
+        <ArrowBack fontSize="small" />
+        Back to Schedule
       </Link>
 
-      {/* Add / edit task form */}
+      {/* ── Add / edit task form ─────────────────────────────────────────── */}
       <form
         onSubmit={handleFormSubmit}
-        className="mb-4 rounded-lg border border-line bg-panel p-4"
+        className="mb-5 rounded-xl border border-line bg-panel shadow-sm"
       >
-        <p className="mb-3 font-Roboto text-xs uppercase tracking-widest text-chalk">
-          {isEditing ? `Editing: ${selectedTask?.name}` : 'Add a task'}
-        </p>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="flex flex-1 flex-col gap-1">
-            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
-              Task name
-            </label>
-            <input
-              className="input input-bordered input-sm"
-              placeholder="Task name"
-              value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-            />
+        {/* Form header strip */}
+        <div
+          className={`flex items-center justify-between border-b border-line px-4 py-3 ${
+            isEditing ? 'border-l-4 border-l-safety' : ''
+          }`}
+        >
+          <div>
+            <p className="font-Jakarta text-sm font-bold text-concrete">
+              {isEditing ? 'Edit Task' : 'Add a Task'}
+            </p>
+            {isEditing && (
+              <p className="font-Roboto text-xs text-steel">{selectedTask?.name}</p>
+            )}
           </div>
-          <div className="flex flex-col gap-1">
-            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
-              Start date
-            </label>
-            <input
-              className="input input-bordered input-sm"
-              type="date"
-              value={form.startDate}
-              onChange={(e) => setForm({ ...form, startDate: e.target.value })}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
-              End date
-            </label>
-            <input
-              className="input input-bordered input-sm"
-              type="date"
-              value={form.endDate}
-              onChange={(e) => setForm({ ...form, endDate: e.target.value })}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
-              % done
-            </label>
-            <input
-              className="input input-bordered input-sm w-24"
-              type="number"
-              min="0"
-              max="100"
-              placeholder="% done"
-              value={form.progress}
-              onChange={(e) => setForm({ ...form, progress: e.target.value })}
-            />
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
-              Parent task
-            </label>
-            <select
-              className="select select-bordered"
-              value={form.parent}
-              onChange={(e) => setForm({ ...form, parent: e.target.value })}
+          {isEditing && (
+            <button
+              type="button"
+              onClick={resetForm}
+              className="flex h-7 w-7 items-center justify-center rounded-lg text-steel transition-colors hover:bg-canvas hover:text-concrete"
+              aria-label="Cancel editing"
             >
-              <option value="">No parent task</option>
+              <Close fontSize="small" />
+            </button>
+          )}
+        </div>
+
+        <div className="p-4">
+          {/* Row 1: name + dates + progress */}
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_auto_auto_auto]">
+            <div>
+              <FieldLabel>Task name</FieldLabel>
+              <input
+                className={inputCls}
+                placeholder="e.g. Foundation concrete pour"
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
+              />
+            </div>
+            <div>
+              <FieldLabel>Start date</FieldLabel>
+              <input
+                className={inputCls}
+                type="date"
+                value={form.startDate}
+                onChange={(e) => setForm({ ...form, startDate: e.target.value })}
+              />
+            </div>
+            <div>
+              <FieldLabel>End date</FieldLabel>
+              <input
+                className={inputCls}
+                type="date"
+                value={form.endDate}
+                onChange={(e) => setForm({ ...form, endDate: e.target.value })}
+              />
+            </div>
+            <div className="w-24">
+              <FieldLabel>% Done</FieldLabel>
+              <input
+                className={inputCls}
+                type="number"
+                min="0"
+                max="100"
+                placeholder="0"
+                value={form.progress}
+                onChange={(e) => setForm({ ...form, progress: e.target.value })}
+              />
+            </div>
+          </div>
+
+          {/* Row 2: parent + assignee + milestone */}
+          <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto]">
+            <div>
+              <FieldLabel>Parent task</FieldLabel>
+              <select
+                className={`${selectCls} w-full`}
+                value={form.parent}
+                onChange={(e) => setForm({ ...form, parent: e.target.value })}
+              >
+                <option value="">No parent task</option>
+                {rows
+                  .filter((r) => !selectedTask || String(r.gantt_id) !== selectedTask.id)
+                  .map((r) => (
+                    <option key={r.gantt_id} value={r.gantt_id}>
+                      Under: {r.name}
+                    </option>
+                  ))}
+              </select>
+            </div>
+            <div>
+              <FieldLabel>Assign to</FieldLabel>
+              <select
+                className={`${selectCls} w-full`}
+                value={form.assignedTo}
+                onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}
+              >
+                <option value="">Unassigned</option>
+                {teamMembers.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name || m.email}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex items-end pb-0.5">
+              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-2 font-Roboto text-sm text-concrete transition-colors hover:border-safety has-[:checked]:border-safety has-[:checked]:bg-safety/10">
+                <input
+                  type="checkbox"
+                  className="h-4 w-4 accent-[#c7510c]"
+                  checked={form.isMilestone}
+                  onChange={(e) => setForm({ ...form, isMilestone: e.target.checked })}
+                />
+                <span className="whitespace-nowrap text-sm">Milestone</span>
+              </label>
+            </div>
+          </div>
+
+          {/* Resources section */}
+          <div className="mb-4 rounded-lg border border-line bg-canvas p-3">
+            <p className="mb-2 font-Roboto text-[10px] font-semibold uppercase tracking-widest text-concrete">
+              Resources required for this task
+            </p>
+
+            {/* Tab toggle */}
+            <div className="mb-3 inline-flex rounded-lg border border-line bg-panel p-0.5">
+              {REQUIREMENT_TABS.map((tab) => (
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setNewRequirement({ ...newRequirement, type: tab, unit: '' })}
+                  className={`rounded-md px-3 py-1.5 font-Roboto text-xs font-medium transition-colors ${
+                    newRequirement.type === tab
+                      ? 'bg-safety text-white shadow-sm'
+                      : 'text-steel hover:text-concrete'
+                  }`}
+                >
+                  {tab}
+                </button>
+              ))}
+            </div>
+
+            {/* Input row — all controls same height */}
+            <div className="flex flex-wrap items-end gap-2">
+              <input
+                className={`${inputCls} min-w-[180px] flex-1`}
+                placeholder={
+                  newRequirement.type === 'Materials'
+                    ? 'Material name, e.g. 20MPa concrete'
+                    : 'Tool or work item, e.g. Scaffolding'
+                }
+                value={newRequirement.name}
+                onChange={(e) => setNewRequirement({ ...newRequirement, name: e.target.value })}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') {
+                    e.preventDefault()
+                    addRequirementToList()
+                  }
+                }}
+              />
+              <select
+                className={`${selectCls} w-40 shrink-0`}
+                value={newRequirement.unit}
+                onChange={(e) => setNewRequirement({ ...newRequirement, unit: e.target.value })}
+              >
+                <option value="">Select unit</option>
+                {unitOptions.map((unit) => (
+                  <option key={unit}>{unit}</option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={addRequirementToList}
+                disabled={!newRequirement.name.trim()}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-safety px-4 font-Roboto text-sm font-medium text-white shadow-sm transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                <Add fontSize="small" />
+                Add
+              </button>
+            </div>
+
+            {/* Requirements chips */}
+            {requirementList.length > 0 && (
+              <ul className="mt-3 flex flex-col gap-1.5">
+                {requirementList.map((r, i) => (
+                  <li
+                    key={`${r.name}-${i}`}
+                    className="flex items-center justify-between rounded-lg border border-line bg-panel px-3 py-2"
+                  >
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`rounded-full px-2 py-0.5 font-Roboto text-[10px] font-medium uppercase tracking-wide ${
+                          r.type === 'Materials'
+                            ? 'bg-blue-50 text-blue-700'
+                            : 'bg-amber-50 text-amber-700'
+                        }`}
+                      >
+                        {r.type === 'Materials' ? 'Mat' : 'Tool'}
+                      </span>
+                      <span className="font-Roboto text-sm text-concrete">{r.name}</span>
+                      {r.unit && (
+                        <span className="font-Roboto text-xs text-steel">— {r.unit}</span>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => removeRequirementFromList(i)}
+                      className="flex h-6 w-6 items-center justify-center rounded text-steel transition-colors hover:bg-red-50 hover:text-red-600"
+                      aria-label="Remove"
+                    >
+                      <Close sx={{ fontSize: 14 }} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* Depends on */}
+          <div className="mb-4">
+            <FieldLabel>Depends on (starts after these finish)</FieldLabel>
+            <select
+              multiple
+              className={`${selectCls} h-24 w-full max-w-lg`}
+              value={form.dependsOn}
+              onChange={(e) =>
+                setForm({
+                  ...form,
+                  dependsOn: Array.from(e.target.selectedOptions, (o) => o.value),
+                })
+              }
+            >
               {rows
                 .filter((r) => !selectedTask || String(r.gantt_id) !== selectedTask.id)
                 .map((r) => (
                   <option key={r.gantt_id} value={r.gantt_id}>
-                    Under: {r.name}
+                    {r.name}
                   </option>
                 ))}
             </select>
+            <p className="mt-1 font-Roboto text-[10px] text-steel">
+              Hold Ctrl / ⌘ to select multiple
+            </p>
           </div>
-          <div className="flex flex-col justify-end gap-1 pb-1.5">
-            <label className="flex items-center gap-2 font-Roboto text-sm text-concrete">
-              <input
-                type="checkbox"
-                className="checkbox checkbox-sm"
-                checked={form.isMilestone}
-                onChange={(e) => setForm({ ...form, isMilestone: e.target.checked })}
-              />
-              Mark as milestone
-            </label>
-          </div>
-          <div className="flex flex-col gap-1">
-            <label className="font-Roboto text-xs uppercase tracking-widest text-steel">
-              Assign to
-            </label>
-            <select
-              className="select select-bordered"
-              value={form.assignedTo}
-              onChange={(e) => setForm({ ...form, assignedTo: e.target.value })}
-            >
-              <option value="">Unassigned</option>
-              {teamMembers.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name || m.email}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
 
-        {/* Resources REQUIRED for this task - a checklist of what's
-            needed (free-text name + unit, tools/materials only, no
-            rate/quantity), matching the same pattern as the resource
-            sheet on the Schedules page. Distinct from that sheet,
-            which documents what's actually been received on site -
-            the AI cross-references the two. */}
-        <div className="mt-3 rounded-lg border border-line bg-canvas p-3">
-          <label className="mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel">
-            Resources required for this task
-          </label>
-          <div className="mb-2 flex w-fit gap-1 rounded-lg border border-line bg-panel p-1">
-            {REQUIREMENT_TABS.map((tab) => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setNewRequirement({ ...newRequirement, type: tab, unit: '' })}
-                className={`rounded-lg px-3 py-1 font-Roboto text-xs uppercase tracking-widest transition-colors ${
-                  newRequirement.type === tab ? 'bg-safety text-white' : 'text-steel hover:text-concrete'
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
+          {/* Action buttons */}
           <div className="flex flex-wrap gap-2">
-            <input
-              className="input input-bordered input-sm flex-1"
-              placeholder={`Enter ${newRequirement.type === 'Materials' ? 'material' : 'work item or tool'} name`}
-              value={newRequirement.name}
-              onChange={(e) => setNewRequirement({ ...newRequirement, name: e.target.value })}
-            />
-            <select
-              className="select select-bordered select-sm flex-1"
-              value={newRequirement.unit}
-              onChange={(e) => setNewRequirement({ ...newRequirement, unit: e.target.value })}
-            >
-              <option value="">Select unit</option>
-              {(newRequirement.type === 'Materials' ? MATERIAL_UNITS : TOOL_UNITS).map((unit) => (
-                <option key={unit}>{unit}</option>
-              ))}
-            </select>
             <button
-              type="button"
-              onClick={addRequirementToList}
-              disabled={!newRequirement.name.trim()}
-              className="btn btn-primary btn-sm disabled:opacity-40"
+              type="submit"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-safety px-5 font-Roboto text-sm font-medium text-white shadow-sm transition-opacity hover:opacity-90"
             >
-              Add
+              <CheckCircle fontSize="small" />
+              {isEditing ? 'Save changes' : 'Add task'}
             </button>
-          </div>
-
-          {requirementList.length > 0 && (
-            <ul className="mt-3 flex flex-col gap-1">
-              {requirementList.map((r, i) => (
-                <li
-                  key={`${r.name}-${i}`}
-                  className="flex items-center justify-between rounded-lg bg-panel px-3 py-1.5 font-Roboto text-sm text-concrete"
+            {isEditing && (
+              <>
+                <button
+                  type="button"
+                  onClick={handleDelete}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-4 font-Roboto text-sm font-medium text-red-700 transition-colors hover:bg-red-100"
                 >
-                  <span>
-                    {r.name}
-                    {r.unit ? ` \u2014 ${r.unit}` : ''}
-                    <span className="ml-2 text-xs uppercase tracking-widest text-steel">{r.type}</span>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => removeRequirementFromList(i)}
-                    className="font-Roboto text-xs uppercase tracking-widest text-steel hover:text-red-700"
-                  >
-                    Remove
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
-
-        <div className="mt-3">
-          <label className="mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel">
-            Depends on (starts after these finish)
-          </label>
-          <select
-            multiple
-            className="select select-bordered select-sm h-20 w-full max-w-md"
-            value={form.dependsOn}
-            onChange={(e) =>
-              setForm({
-                ...form,
-                dependsOn: Array.from(e.target.selectedOptions, (o) => o.value),
-              })
-            }
-          >
-            {rows
-              .filter((r) => !selectedTask || String(r.gantt_id) !== selectedTask.id)
-              .map((r) => (
-                <option key={r.gantt_id} value={r.gantt_id}>
-                  {r.name}
-                </option>
-              ))}
-          </select>
-        </div>
-        <div className="mt-3 flex gap-2">
-          <button className="btn btn-primary btn-sm" type="submit">
-            {isEditing ? 'Save changes' : 'Add task'}
-          </button>
-          {isEditing && (
-            <>
-              <button type="button" onClick={handleDelete} className="btn btn-error btn-sm">
-                Delete task
-              </button>
-              <button type="button" onClick={resetForm} className="btn btn-ghost btn-sm">
-                Cancel
-              </button>
-            </>
-          )}
+                  <Delete fontSize="small" />
+                  Delete
+                </button>
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-canvas px-4 font-Roboto text-sm font-medium text-steel transition-colors hover:border-concrete hover:text-concrete"
+                >
+                  Cancel
+                </button>
+              </>
+            )}
+          </div>
         </div>
       </form>
 
-      {/* View mode + critical path toggle */}
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        {[
-          { label: 'Day', mode: ViewMode.Day },
-          { label: 'Week', mode: ViewMode.Week },
-          { label: 'Month', mode: ViewMode.Month },
-        ].map(({ label, mode }) => (
-          <button
-            key={label}
-            onClick={() => setViewMode(mode)}
-            className={`btn btn-xs ${viewMode === mode ? 'btn-primary' : 'btn-ghost'}`}
-          >
-            {label}
-          </button>
-        ))}
+      {/* ── View controls ───────────────────────────────────────────────── */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        {/* Segmented view switcher */}
+        <div className="inline-flex rounded-lg border border-line bg-panel p-0.5 shadow-sm">
+          {[
+            { label: 'Day', mode: ViewMode.Day },
+            { label: 'Week', mode: ViewMode.Week },
+            { label: 'Month', mode: ViewMode.Month },
+          ].map(({ label, mode }) => (
+            <button
+              key={label}
+              onClick={() => setViewMode(mode)}
+              className={`rounded-md px-4 py-1.5 font-Roboto text-sm font-medium transition-colors ${
+                viewMode === mode
+                  ? 'bg-safety text-white shadow-sm'
+                  : 'text-steel hover:text-concrete'
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+
+        {/* Critical path toggle */}
         <button
           onClick={() => setShowCriticalPath((v) => !v)}
-          className={`btn btn-xs ${showCriticalPath ? 'btn-error' : 'btn-ghost'}`}
+          className={`inline-flex h-9 items-center gap-2 rounded-lg border px-4 font-Roboto text-sm font-medium transition-colors ${
+            showCriticalPath
+              ? 'border-red-300 bg-red-50 text-red-700 hover:bg-red-100'
+              : 'border-line bg-panel text-steel hover:border-concrete hover:text-concrete'
+          }`}
         >
+          <WarningAmber fontSize="small" />
           {showCriticalPath ? 'Hide critical path' : 'Show critical path'}
         </button>
       </div>
+
+      {/* Critical path banner */}
       {showCriticalPath && criticalNames.length > 0 && (
-        <div className="mb-3 rounded-lg border border-red-400/40 bg-red-400/10 p-3">
-          <p className="mb-1 font-Roboto text-xs uppercase tracking-widest text-red-700">
+        <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-4">
+          <p className="mb-2 font-Roboto text-xs font-semibold uppercase tracking-widest text-red-700">
             {criticalNames.length} task{criticalNames.length === 1 ? '' : 's'} on the critical
-            path - a delay to any of these delays the whole project:
+            path — a delay to any of these delays the whole project
           </p>
-          <ul className="list-disc pl-5 font-Roboto text-sm text-concrete">
+          <div className="flex flex-wrap gap-2">
             {criticalNames.map((n) => (
-              <li key={n}>{n}</li>
+              <span
+                key={n}
+                className="rounded-full bg-red-100 px-3 py-1 font-Roboto text-xs text-red-700"
+              >
+                {n}
+              </span>
             ))}
-          </ul>
+          </div>
         </div>
       )}
 
+      {/* ── Gantt chart ─────────────────────────────────────────────────── */}
       {isLoading ? (
-        <div className="flex h-96 items-center justify-center">
-          <span className="loading loading-dots loading-lg"></span>
+        <div className="flex h-64 items-center justify-center rounded-xl border border-line bg-panel">
+          <span className="loading loading-dots loading-lg" />
         </div>
       ) : tasks.length === 0 ? (
-        <p className="rounded-lg border border-line bg-panel p-8 text-center font-Roboto text-sm text-steel">
-          No tasks yet. Add your first task above to start building the schedule.
-        </p>
+        <div className="rounded-xl border border-line bg-panel p-10 text-center">
+          <p className="font-Roboto text-sm text-steel">
+            No tasks yet. Add your first task above to start building the schedule.
+          </p>
+        </div>
       ) : (
         <>
-          <p className="mb-2 font-Roboto text-xs uppercase tracking-widest text-steel md:hidden">
-            Swipe sideways to view the timeline. Tap a task to edit it.
+          <p className="mb-2 font-Roboto text-xs text-steel md:hidden">
+            Swipe left/right to scroll the timeline · Tap a task row to edit
           </p>
-          <div className="gantt-chart w-full rounded-lg border border-line bg-white">
+          <div className="gantt-chart w-full overflow-hidden rounded-xl border border-line bg-white shadow-sm">
             <Gantt
               tasks={tasks}
               viewMode={viewMode}
@@ -636,21 +780,32 @@ function GanttChart() {
               onDateChange={handleDateChange}
               onProgressChange={handleProgressChange}
               onExpanderClick={handleExpanderClick}
-              listCellWidth="155px"
-              // Widened specifically for Month view, where the default
-              // width crowded month labels together with no visible
-              // gap between them (e.g. "SeptemberOctober").
-              columnWidth={viewMode === ViewMode.Month ? 130 : viewMode === ViewMode.Week ? 65 : 45}
+              listCellWidth="210px"
+              columnWidth={
+                viewMode === ViewMode.Month
+                  ? 140
+                  : viewMode === ViewMode.Week
+                    ? 70
+                    : 50
+              }
+              rowHeight={44}
+              headerHeight={44}
+              barCornerRadius={4}
+              barFill={75}
               barBackgroundColor="#4FC3E0"
               barProgressColor="#FF6A13"
               barBackgroundSelectedColor="#3aa8c2"
               barProgressSelectedColor="#e65f0f"
               projectBackgroundColor="#161E2E"
               projectProgressColor="#4FC3E0"
-              todayColor="rgba(255, 106, 19, 0.1)"
+              todayColor="rgba(199, 81, 12, 0.08)"
               TaskListHeader={CustomTaskListHeader}
               TaskListTable={(props) => (
-                <CustomTaskListTable {...props} onExpanderToggle={toggleCollapse} collapsedIds={collapsedIds} />
+                <CustomTaskListTable
+                  {...props}
+                  onExpanderToggle={toggleCollapse}
+                  collapsedIds={collapsedIds}
+                />
               )}
             />
           </div>
@@ -659,4 +814,5 @@ function GanttChart() {
     </main>
   )
 }
+
 export default GanttChart

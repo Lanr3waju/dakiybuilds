@@ -1,6 +1,6 @@
 @import 'gantt-task-react/dist/index.css';
 
-/* Keep the library chart horizontally reachable on small touch screens. */
+/* ─── Scroll container ───────────────────────────────────────────────────── */
 .gantt-chart {
   max-width: 100%;
   overflow-x: auto;
@@ -8,21 +8,96 @@
   touch-action: pan-x pan-y;
 }
 
-/* Contrast fix: the task list panel itself is now a fully custom
-   render (CustomTaskListHeader/CustomTaskListTable in GanttChart.jsx,
-   using the library's documented TaskListHeader/TaskListTable
-   render-prop API), so it already uses our own dark text color and
-   needs no CSS override here.
-
-   This covers what that custom render can't reach: the calendar
-   header (month/week/day column labels) and bar text, which the
-   library renders as plain SVG <text> internally with no documented
-   prop or class-name override available. Targeting all SVG text
-   broadly (rather than guessing at the library's internal CSS-module
-   hash classes, which aren't stable across versions/rebuilds) is a
-   deliberately broad rule - safe here because every piece of text in
-   this chart should read as dark on our light background regardless
-   of which internal element renders it. */
+/* ─── All SVG text → concrete colour, not library grey ──────────────────── */
+/* Deliberately broad: every text element in the chart (bar labels,
+   calendar headers, today marker) should read dark on our light bg. */
 .gantt-chart svg text {
   fill: rgb(var(--color-concrete)) !important;
+  font-family: var(--font-roboto), Arial, sans-serif !important;
+  font-size: 11px !important;
+}
+
+/* ─── Calendar header row background ────────────────────────────────────── */
+/* The library renders the calendar grid rows as plain <div>s with an
+   internal class. We target by structure (first child of the wrapper)
+   so we are not betting on hashed class names staying stable. */
+.gantt-chart [class*='calendar'] {
+  background: rgb(var(--color-panel));
+  border-bottom: 1px solid rgb(var(--color-line));
+}
+
+/* ─── Calendar header upper row (month/week labels) ─────────────────────── */
+.gantt-chart [class*='calendarHeader'] {
+  background: rgb(var(--color-panel));
+  border-bottom: 2px solid rgb(var(--color-line));
+}
+
+/* ─── Grid lines: softer, matching our design tokens ────────────────────── */
+.gantt-chart [class*='gridRow']:nth-child(odd) {
+  fill: rgb(var(--color-canvas));
+}
+.gantt-chart [class*='gridRow']:nth-child(even) {
+  fill: rgb(var(--color-panel));
+}
+
+/* ─── Today highlight band ───────────────────────────────────────────────── */
+.gantt-chart [class*='today'] rect,
+.gantt-chart rect[class*='today'] {
+  fill: rgba(199, 81, 12, 0.06) !important;
+  stroke: rgba(199, 81, 12, 0.25) !important;
+  stroke-width: 1 !important;
+}
+
+/* ─── Tick lines (vertical grid) ────────────────────────────────────────── */
+.gantt-chart [class*='gridTick'] line,
+.gantt-chart line[class*='gridTick'] {
+  stroke: rgb(var(--color-line)) !important;
+  stroke-opacity: 0.6 !important;
+}
+
+/* ─── Dependency arrows ──────────────────────────────────────────────────── */
+.gantt-chart [class*='arrow'] path {
+  stroke: rgb(var(--color-steel)) !important;
+  stroke-opacity: 0.7 !important;
+}
+
+/* ─── Day view: minimum column width so day numbers never collapse ───────── */
+/* The library renders day columns as fixed-width SVG rects. We cannot
+   change the rect widths from CSS, but we CAN ensure the containing
+   scroll div never clips them and the text stays readable via the
+   global svg text override above (font-size 11px, fill: concrete).
+   The columnWidth prop in GanttChart.jsx is set to 50px for Day view,
+   which is the real fix — this rule just prevents any further shrink. */
+.gantt-chart [class*='ganttTable'] {
+  min-width: 0;
+}
+
+/* ─── Task list panel (left panel) ──────────────────────────────────────── */
+.gantt-chart [class*='taskListWrapper'],
+.gantt-chart [class*='taskList'] {
+  border-right: 2px solid rgb(var(--color-line));
+  background: rgb(var(--color-panel));
+}
+
+/* ─── Bar corner radius (applied via the barCornerRadius prop too,
+       this is a belt-and-suspenders fallback) ──────────────────── */
+.gantt-chart [class*='bar'] rect {
+  rx: 4;
+  ry: 4;
+}
+
+/* ─── Scrollbar styling for the gantt container ─────────────────────────── */
+.gantt-chart ::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+.gantt-chart ::-webkit-scrollbar-track {
+  background: rgb(var(--color-canvas));
+}
+.gantt-chart ::-webkit-scrollbar-thumb {
+  background: rgb(var(--color-line));
+  border-radius: 3px;
+}
+.gantt-chart ::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--color-steel));
 }
