@@ -70,7 +70,6 @@ function NavLink({ href, label, icon: Icon, collapsed, onNavigate, showUnreadBad
 
 export function SidebarNav({ collapsed, onNavigate }) {
   const { project } = useContext(DakiyStore)
-  const { isOrgAdmin } = useIsOrgAdmin()
   const pathname = usePathname()
   const [unreadCount, setUnreadCount] = useState(0)
 
@@ -89,16 +88,9 @@ export function SidebarNav({ collapsed, onNavigate }) {
     return () => clearInterval(interval)
   }, [project?.id, pathname])
 
-  const navItems = [
-    ...baseNavItems,
-    ...(isOrgAdmin
-      ? [{ href: '/portfolio', label: 'Portfolio', icon: BarChartSharp }]
-      : []),
-  ]
-
   return (
     <nav className="flex flex-col gap-1 px-2">
-      {navItems.map((item) => (
+      {baseNavItems.map((item) => (
         <NavLink
           key={item.href}
           {...item}
