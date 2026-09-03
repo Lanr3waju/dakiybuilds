@@ -6,90 +6,133 @@
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-x pan-y;
-  background: rgb(var(--color-canvas));
-}
-
-/* ─── The library renders ALL content inside a wrapper div. Force it to
-       inherit our canvas background so no white bleeds through in dark
-       mode, and so the scroll area matches the outer container colour. ── */
-.gantt-chart > div,
-.gantt-chart > div > div {
+  background-color: rgb(var(--color-canvas)) !important;
   background: rgb(var(--color-canvas)) !important;
 }
 
-/* ─── All SVG text → concrete colour (dark on light bg; light on dark bg)
-       Deliberately broad: every text element should read against our bg. */
-.gantt-chart svg text {
-  fill: rgb(var(--color-concrete)) !important;
-  font-family: var(--font-roboto), Arial, sans-serif !important;
-  font-size: 11px !important;
+/* ─── Entire Gantt SVG & inner wrapper backgrounds ───────────────────────── */
+.gantt-chart,
+.gantt-chart > div,
+.gantt-chart > div > div,
+.gantt-chart svg,
+.gantt-chart ._CZjuD,
+.gantt-chart ._2B2zv,
+.gantt-chart ._3eULf,
+.gantt-chart [class*='horizontalContainer'] {
+  background-color: rgb(var(--color-canvas)) !important;
+  background: rgb(var(--color-canvas)) !important;
 }
 
-/* ─── SVG grid row bands ─────────────────────────────────────────────────── */
-/* The library renders alternating row bands as SVG <rect>s. In dark mode
-   these would stay white/grey unless we override them here. */
-.gantt-chart svg rect[fill='#f5f5f5'],
-.gantt-chart svg rect[fill='#ffffff'],
-.gantt-chart svg rect[fill='white'],
-.gantt-chart svg rect[fill='#fff'] {
-  fill: rgb(var(--color-canvas)) !important;
+/* ─── Calendar Header (SVG Rect) ─────────────────────────────────────────── */
+.gantt-chart ._35nLX,
+.gantt-chart [class*='calendarHeader'],
+.gantt-chart g.calendar > rect,
+.gantt-chart svg > g:first-child > rect {
+  fill: rgb(var(--color-panel)) !important;
+  stroke: rgb(var(--color-line)) !important;
 }
 
-/* Cover any inline-style fills for the alternating row pattern */
-.gantt-chart [class*='gridRow']:nth-child(odd) {
-  fill: rgb(var(--color-canvas)) !important;
-}
-.gantt-chart [class*='gridRow']:nth-child(even) {
+/* ─── Grid Row Rectangles (Alternating rows across the whole chart) ───────── */
+.gantt-chart ._2dZTy,
+.gantt-chart g.grid rect,
+.gantt-chart [class*='gridRow'],
+.gantt-chart svg rect[y] {
   fill: rgb(var(--color-panel)) !important;
 }
 
-/* ─── Calendar / header div rows ─────────────────────────────────────────── */
-.gantt-chart [class*='calendar'],
-.gantt-chart [class*='calendarHeader'],
-.gantt-chart [class*='Calendar'] {
-  background: rgb(var(--color-panel)) !important;
-  border-bottom: 1px solid rgb(var(--color-line)) !important;
+.gantt-chart ._2dZTy:nth-child(even),
+.gantt-chart g.grid rect:nth-child(even),
+.gantt-chart [class*='gridRow']:nth-child(even) {
+  fill: rgb(var(--color-canvas)) !important;
 }
 
-/* ─── Tick/grid lines ────────────────────────────────────────────────────── */
+/* ─── Calendar Header Text & Labels ──────────────────────────────────────── */
+.gantt-chart ._9w8d5,
+.gantt-chart ._2q1Kt,
+.gantt-chart [class*='calendarBottomText'],
+.gantt-chart [class*='calendarTopText'],
+.gantt-chart g.calendar text,
+.gantt-chart g.calendarTop text {
+  fill: rgb(var(--color-concrete)) !important;
+  font-family: var(--font-roboto), Arial, sans-serif !important;
+  font-weight: 600 !important;
+}
+
+/* ─── Task labels next to / outside bars ─────────────────────────────────── */
+.gantt-chart ._3KcaM,
+.gantt-chart [class*='barLabel'],
+.gantt-chart svg g text[x] {
+  fill: rgb(var(--color-concrete)) !important;
+  font-family: var(--font-roboto), Arial, sans-serif !important;
+  font-weight: 500 !important;
+}
+
+/* ─── Text inside bars (always crisp white for contrast against colored bars) */
+.gantt-chart ._3zRJQ {
+  fill: #ffffff !important;
+  font-family: var(--font-roboto), Arial, sans-serif !important;
+}
+
+/* ─── General SVG text fallback ──────────────────────────────────────────── */
+.gantt-chart svg text {
+  fill: rgb(var(--color-concrete)) !important;
+  font-family: var(--font-roboto), Arial, sans-serif !important;
+}
+
+/* ─── Grid lines & calendar ticks ────────────────────────────────────────── */
+.gantt-chart ._3rUKi,
+.gantt-chart ._RuwuK,
+.gantt-chart ._1rLuZ,
+.gantt-chart [class*='gridRowLine'],
+.gantt-chart [class*='gridTick'],
+.gantt-chart [class*='calendarTopTick'],
 .gantt-chart svg line {
   stroke: rgb(var(--color-line)) !important;
+  stroke-opacity: 0.65 !important;
+}
+
+/* ─── Dependency Arrows ──────────────────────────────────────────────────── */
+.gantt-chart svg path {
+  stroke: rgb(var(--color-steel)) !important;
   stroke-opacity: 0.7 !important;
 }
 
-/* ─── Today highlight band ───────────────────────────────────────────────── */
-.gantt-chart svg rect[class*='today'],
+/* ─── Today highlight marker ─────────────────────────────────────────────── */
+.gantt-chart .today rect,
+.gantt-chart g.today rect,
 .gantt-chart [class*='today'] rect {
-  fill: rgba(199, 81, 12, 0.08) !important;
-  stroke: rgba(199, 81, 12, 0.3) !important;
-  stroke-width: 1 !important;
+  fill: rgba(199, 81, 12, 0.12) !important;
+  stroke: rgba(199, 81, 12, 0.4) !important;
+  stroke-width: 1.5 !important;
 }
 
-/* ─── Dependency arrows ──────────────────────────────────────────────────── */
-.gantt-chart svg path {
-  stroke: rgb(var(--color-steel)) !important;
-  stroke-opacity: 0.6 !important;
+/* ─── Tooltip ────────────────────────────────────────────────────────────── */
+.gantt-chart ._3T42e,
+.gantt-chart [class*='tooltip'] {
+  background: rgb(var(--color-panel)) !important;
+  color: rgb(var(--color-concrete)) !important;
+  border: 1px solid rgb(var(--color-line)) !important;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
+}
+.gantt-chart ._29NTg {
+  color: rgb(var(--color-steel)) !important;
 }
 
-/* ─── Task list wrapper (left panel) ────────────────────────────────────── */
-/* The library wraps the custom task list in its own container. We target
-   the wrapper to ensure it uses our panel colour and a clear right border. */
+/* ─── Task List Left Panel ───────────────────────────────────────────────── */
+.gantt-chart ._3_ygE,
+.gantt-chart ._3ZbQT,
 .gantt-chart [class*='taskListWrapper'],
 .gantt-chart [class*='taskList'],
 .gantt-chart [class*='TaskList'],
 .gantt-chart [class*='horizontalContainer'] > div:first-child {
+  background-color: rgb(var(--color-panel)) !important;
   background: rgb(var(--color-panel)) !important;
   border-right: 2px solid rgb(var(--color-line)) !important;
+  border-color: rgb(var(--color-line)) !important;
 }
 
-/* ─── Horizontal scroll container rows ──────────────────────────────────── */
-/* The library's main scroll area also needs a canvas background so
-   alternating row colours read correctly against the right base. */
-.gantt-chart [class*='horizontalContainer'] {
-  background: rgb(var(--color-canvas)) !important;
-}
-
-/* ─── Scrollbar styling ──────────────────────────────────────────────────── */
+/* ─── Scrollbar ──────────────────────────────────────────────────────────── */
 .gantt-chart ::-webkit-scrollbar {
   height: 6px;
   width: 6px;

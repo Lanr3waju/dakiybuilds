@@ -110,8 +110,7 @@ const selectCls =
 function CustomTaskListHeader({ headerHeight, rowWidth }) {
   return (
     <div
-      className="flex items-center border-b-2 border-line"
-      style={{
+      className="flex items-center border-b-2"
         height: headerHeight,
         width: rowWidth,
         background: 'rgb(var(--color-panel))',
@@ -119,23 +118,20 @@ function CustomTaskListHeader({ headerHeight, rowWidth }) {
       }}
     >
       <div
-        className="flex-[2] truncate px-3 font-Roboto text-[10px] font-bold uppercase tracking-widest"
+        className="flex-1 truncate px-3 font-Roboto text-[11px] font-bold uppercase tracking-wider"
         style={{ color: 'rgb(var(--color-concrete))' }}
-      >
         Task
       </div>
       <div
-        className="w-24 truncate px-2 font-Roboto text-[10px] font-bold uppercase tracking-widest"
+        className="w-20 shrink-0 truncate px-2 text-center font-Roboto text-[11px] font-bold uppercase tracking-wider"
         style={{ color: 'rgb(var(--color-steel))' }}
       >
-        Start
       </div>
       <div
-        className="w-24 truncate px-2 font-Roboto text-[10px] font-bold uppercase tracking-widest"
+        className="w-20 shrink-0 truncate px-2 text-center font-Roboto text-[11px] font-bold uppercase tracking-wider"
         style={{ color: 'rgb(var(--color-steel))' }}
       >
         End
-      </div>
     </div>
   )
 }
@@ -164,12 +160,11 @@ function CustomTaskListTable({
               height: rowHeight,
               width: rowWidth,
               background: isSelected
-                ? 'rgba(var(--color-safety), 0.1)'
+                ? 'rgba(var(--color-safety), 0.12)'
                 : 'transparent',
               borderBottom: '1px solid rgb(var(--color-line))',
             }}
             onMouseEnter={(e) => {
-              if (!isSelected) e.currentTarget.style.background = 'rgb(var(--color-canvas))'
             }}
             onMouseLeave={(e) => {
               if (!isSelected) e.currentTarget.style.background = 'transparent'
@@ -178,17 +173,15 @@ function CustomTaskListTable({
           >
             {/* Task name col */}
             <div
-              className="flex flex-[2] items-center gap-1.5 overflow-hidden"
-              style={{ paddingLeft: isChild ? 20 : 10, paddingRight: 8 }}
+              className="flex flex-1 items-center gap-2 overflow-hidden"
+              style={{
+                paddingLeft: isChild ? 24 : 12,
+                paddingRight: 8,
+              }}
             >
               {isParent && (
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    onExpanderToggle(t.id)
                   }}
-                  className="flex h-4 w-4 shrink-0 items-center justify-center rounded text-[10px]"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded text-xs transition-colors"
                   style={{ color: 'rgb(var(--color-steel))' }}
                 >
                   {collapsedIds.has(Number(t.id)) ? '▸' : '▾'}
@@ -196,7 +189,6 @@ function CustomTaskListTable({
               )}
               {!isParent && (
                 <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{ background: 'rgb(var(--color-safety))' }}
                 />
               )}
@@ -205,31 +197,28 @@ function CustomTaskListTable({
                 style={{
                   color: 'rgb(var(--color-concrete))',
                   fontWeight: isParent ? 700 : 500,
-                }}
+                title={t.name}
               >
                 {t.name}
               </span>
             </div>
             {/* Date cols */}
             <div
-              className="w-24 truncate px-2 font-Roboto text-[11px] tabular-nums"
+              className="w-20 shrink-0 truncate px-2 text-center font-Roboto text-[11px] tabular-nums"
               style={{ color: 'rgb(var(--color-steel))' }}
-            >
               {formatShortDate(t.start)}
             </div>
             <div
-              className="w-24 truncate px-2 font-Roboto text-[11px] tabular-nums"
+              className="w-20 shrink-0 truncate px-2 text-center font-Roboto text-[11px] tabular-nums"
               style={{ color: 'rgb(var(--color-steel))' }}
             >
               {formatShortDate(t.end)}
-            </div>
           </div>
         )
       })}
     </div>
   )
 }
-
 // ─── Label component for form fields ─────────────────────────────────────────
 function FieldLabel({ children }) {
   return (
@@ -684,32 +673,30 @@ function GanttChart() {
             <FieldLabel>Depends on (starts after these finish)</FieldLabel>
             <select
               multiple
-              className={`${selectCls} h-48 w-full max-w-lg`}
+              size={6}
+              className="w-full max-w-lg rounded-lg border border-line bg-panel p-2 font-Roboto text-sm text-concrete outline-none transition-colors focus:border-safety focus:ring-1 focus:ring-safety"
+              style={{
+                height: '160px',
+                minHeight: '160px',
+                backgroundColor: 'rgb(var(--color-panel))',
+                color: 'rgb(var(--color-concrete))',
+              }}
               value={form.dependsOn}
               onChange={(e) =>
                 setForm({
                   ...form,
-                  dependsOn: Array.from(e.target.selectedOptions, (o) => o.value),
-                })
-              }
-            >
-              {rows
-                .filter((r) => !selectedTask || String(r.gantt_id) !== selectedTask.id)
-                .map((r) => (
-                  <option key={r.gantt_id} value={r.gantt_id}>
+                    key={r.gantt_id}
+                    value={r.gantt_id}
+                    style={{
+                      padding: '6px 10px',
+                      color: 'rgb(var(--color-concrete))',
+                      backgroundColor: 'rgb(var(--color-panel))',
+                    }}
+                  >
                     {r.name}
                   </option>
                 ))}
             </select>
-            <p className="mt-1 font-Roboto text-[10px] text-steel">
-              Hold Ctrl / ⌘ to select multiple
-            </p>
-          </div>
-
-          {/* Action buttons */}
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="submit"
               className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-safety px-5 font-Roboto text-sm font-medium text-white shadow-sm transition-opacity hover:opacity-90"
             >
               <CheckCircle fontSize="small" />
@@ -819,13 +806,13 @@ function GanttChart() {
               onDateChange={handleDateChange}
               onProgressChange={handleProgressChange}
               onExpanderClick={handleExpanderClick}
-              listCellWidth="210px"
+              listCellWidth="380px"
               columnWidth={
                 viewMode === ViewMode.Month
                   ? 140
                   : viewMode === ViewMode.Week
                     ? 70
-                    : 50
+                    : 65
               }
               rowHeight={44}
               headerHeight={44}
@@ -833,14 +820,12 @@ function GanttChart() {
               barFill={75}
               barBackgroundColor="#4FC3E0"
               barProgressColor="#FF6A13"
-              barBackgroundSelectedColor="#3aa8c2"
               barProgressSelectedColor="#e65f0f"
               projectBackgroundColor="#161E2E"
               projectProgressColor="#4FC3E0"
               todayColor="rgba(199, 81, 12, 0.08)"
               TaskListHeader={CustomTaskListHeader}
               TaskListTable={(props) => (
-                <CustomTaskListTable
                   {...props}
                   onExpanderToggle={toggleCollapse}
                   collapsedIds={collapsedIds}
