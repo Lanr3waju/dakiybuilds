@@ -13,33 +13,33 @@ import {
 const items = [
   {
     icon: UpdateSharp,
-    title: 'Everyone sees the same numbers',
-    body: 'A change one person makes shows up for everyone else instantly. No more working off a version someone forgot to send.',
+    title: 'One live truth across field & office',
+    body: 'No more building off a superseded PDF or outdated schedule someone forgot to email. When any trade logs progress on site, numbers sync instantly across every screen.',
   },
   {
     icon: Diversity1Sharp,
-    title: 'Manage from anywhere',
-    body: 'Check budgets, logs, and schedules from the site, the office, or the road. No binder to carry, no file to hunt for.',
+    title: 'Your entire site cabin in your pocket',
+    body: 'Budgets, milestone tracking, and daily subcontractor logs accessible from the muddy site, your truck, or the boardroom. Zero paper binders to misplace.',
   },
   {
     icon: HubSharp,
-    title: 'One place for every conversation',
-    body: 'Client updates, site notes, and payment records live in the same project, not scattered across calls and chats.',
-  },
-  {
-    icon: InsightsSharp,
-    title: 'Routine work runs itself',
-    body: 'Scheduling, progress tracking, and document filing happen automatically, so your time goes to decisions that need it.',
+    title: 'Every decision permanently auditable',
+    body: 'Client variation requests, site photos, and contractor approvals live directly inside the project ledger—not lost in someone’s personal chat backup.',
   },
   {
     icon: EqualizerSharp,
-    title: 'See patterns before they cost you',
-    body: 'Spending and timeline data stay organized as you go, so overruns and delays show up early, not at handover.',
+    title: 'Catch cost overruns while work is happening',
+    body: 'Discover that concrete expenditures are running 12% over budget on day two of the pour—not when supplier invoices land thirty days later.',
+  },
+  {
+    icon: InsightsSharp,
+    title: 'Automated site memory that never fades by Friday',
+    body: 'Weather delays, crew headcounts, and material deliveries captured in 30-second site logs, so project history is permanent and dispute-proof.',
   },
   {
     icon: ErrorOutlineSharp,
-    title: 'Fewer manual mistakes',
-    body: 'One shared system means less retyping numbers between spreadsheets, and fewer errors from doing it by hand.',
+    title: 'Zero manual data re-entry or broken formulas',
+    body: 'Site expenditures automatically roll into category budgets (Labor, Material, Equipment, Subs). Less retyping between spreadsheets means zero formula blunders.',
   },
 ]
 
