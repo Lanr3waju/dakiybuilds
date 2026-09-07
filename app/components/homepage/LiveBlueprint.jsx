@@ -5,10 +5,13 @@
 // old stock-photo carousel with something native to the brand.
 function LiveBlueprint() {
   return (
-    <div className="relative mx-auto w-full max-w-md md:mx-4">
-      <div className="rounded-lg border border-line bg-panel p-5 shadow-sm">
-        <div className="mb-4 flex items-center justify-between font-Roboto text-xs uppercase tracking-widest text-chalk/70">
-          <span>Plot 14B — Ibadan</span>
+    <div className="relative w-full max-w-lg xl:max-w-2xl">
+      {/* Ambient backdrop glow */}
+      <div className="absolute -inset-1 rounded-3xl bg-gradient-to-r from-safety/10 via-chalk/5 to-safety/5 opacity-60 blur-xl pointer-events-none" />
+      
+      <div className="relative rounded-2xl border border-line/50 bg-panel/85 p-6 shadow-[0_25px_60px_-15px_rgba(0,0,0,0.5)] backdrop-blur-md md:p-8">
+        <div className="mb-5 flex items-center justify-between font-Roboto text-xs uppercase tracking-widest text-chalk/70">
+          <span className="font-semibold text-concrete">Plot 14B — Ibadan</span>
           <span>Rev. 03</span>
         </div>
 
@@ -104,10 +107,10 @@ function LiveBlueprint() {
           <line x1="30" y1="225" x2="250" y2="225" stroke="#526176" strokeWidth="1" />
         </svg>
 
-        <div className="mt-4 flex flex-wrap gap-2 font-Roboto text-xs uppercase tracking-widest text-steel">
-          <span className="rounded-lg border border-line px-2 py-1">Budget: on track</span>
-          <span className="rounded-lg border border-line px-2 py-1">Crew: 14 active</span>
-          <span className="rounded-lg border border-line px-2 py-1">Last log: today</span>
+        <div className="mt-6 flex flex-wrap gap-2.5 font-Roboto text-xs uppercase tracking-widest text-steel">
+          <span className="rounded-lg border border-line/50 bg-panel/60 px-3 py-1.5 shadow-sm shadow-black/20">Budget: on track</span>
+          <span className="rounded-lg border border-line/50 bg-panel/60 px-3 py-1.5 shadow-sm shadow-black/20">Crew: 14 active</span>
+          <span className="rounded-lg border border-line/50 bg-panel/60 px-3 py-1.5 shadow-sm shadow-black/20">Last log: today</span>
         </div>
       </div>
     </div>
