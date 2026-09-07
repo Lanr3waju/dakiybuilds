@@ -55,6 +55,7 @@ function buildTasks(rows, collapsedIds, criticalIds) {
 
   return rows.map((row) => {
     const isParent = parentIds.has(row.gantt_id)
+    const isChild = !isParent && !!row.parent_gantt_id
     const start = toDate(row.start_date, new Date())
     const end = row.is_milestone ? start : toDate(row.end_date, new Date(Date.now() + 86400000))
     const isCritical = criticalIds.has(row.gantt_id)
@@ -76,24 +77,31 @@ function buildTasks(rows, collapsedIds, criticalIds) {
         ? {
             backgroundColor: '#dc2626',
             backgroundSelectedColor: '#b91c1c',
-            progressColor: '#991b1b',
-            progressSelectedColor: '#7f1d1d',
+            progressColor: '#ef4444',
+            progressSelectedColor: '#991b1b',
           }
         : row.is_milestone
           ? { backgroundColor: '#FF6A13', backgroundSelectedColor: '#e65f0f' }
           : isParent
             ? {
-                backgroundColor: '#161E2E',
-                backgroundSelectedColor: '#2A3648',
-                progressColor: '#4FC3E0',
-                progressSelectedColor: '#4FC3E0',
+                backgroundColor: '#6366F1',
+                backgroundSelectedColor: '#4F46E5',
+                progressColor: '#818CF8',
+                progressSelectedColor: '#A5B4FC',
               }
-            : {
-                backgroundColor: '#4FC3E0',
-                backgroundSelectedColor: '#3aa8c2',
-                progressColor: '#FF6A13',
-                progressSelectedColor: '#e65f0f',
-              },
+            : isChild
+              ? {
+                  backgroundColor: '#0284C7',
+                  backgroundSelectedColor: '#0369A1',
+                  progressColor: '#FF6A13',
+                  progressSelectedColor: '#e65f0f',
+                }
+              : {
+                  backgroundColor: '#4FC3E0',
+                  backgroundSelectedColor: '#3aa8c2',
+                  progressColor: '#FF6A13',
+                  progressSelectedColor: '#e65f0f',
+                },
     }
   })
 }
@@ -869,10 +877,10 @@ function GanttChart() {
               barBackgroundSelectedColor="#3aa8c2"
               barProgressColor="#FF6A13"
               barProgressSelectedColor="#e65f0f"
-              projectBackgroundColor="#161E2E"
-              projectBackgroundSelectedColor="#2A3648"
-              projectProgressColor="#4FC3E0"
-              projectProgressSelectedColor="#4FC3E0"
+              projectBackgroundColor="#6366F1"
+              projectBackgroundSelectedColor="#4F46E5"
+              projectProgressColor="#818CF8"
+              projectProgressSelectedColor="#A5B4FC"
               milestoneBackgroundColor="#FF6A13"
               milestoneBackgroundSelectedColor="#e65f0f"
               todayColor="rgba(199, 81, 12, 0.08)"

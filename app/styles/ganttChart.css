@@ -54,18 +54,26 @@
   font-weight: 600 !important;
 }
 
+/* ─── Project / Parent task bar styling ──────────────────────────────────── */
+.gantt-chart ._2RbVy,
+.gantt-chart [class*='projectBackground'] {
+  opacity: 1 !important;
+}
+
 /* ─── Task labels next to / outside bars ─────────────────────────────────── */
 .gantt-chart ._3KcaM,
-.gantt-chart [class*='barLabel'] {
+.gantt-chart [class*='barLabelOutside'] {
   fill: rgb(var(--color-concrete)) !important;
   font-family: var(--font-roboto), Arial, sans-serif !important;
   font-weight: 500 !important;
 }
 
 /* ─── Text inside bars (always crisp white for contrast against colored bars) */
-.gantt-chart ._3zRJQ {
+.gantt-chart ._3zRJQ,
+.gantt-chart [class*='barLabel']:not([class*='barLabelOutside']) {
   fill: #ffffff !important;
   font-family: var(--font-roboto), Arial, sans-serif !important;
+  font-weight: 600 !important;
 }
 
 /* ─── Grid lines & calendar ticks ────────────────────────────────────────── */
