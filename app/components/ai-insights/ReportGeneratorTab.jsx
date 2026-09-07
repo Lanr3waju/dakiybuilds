@@ -13,6 +13,22 @@ import autoTable from 'jspdf-autotable'
 import addCommasToMoney from '../utils/addCommasToNos'
 import { getProjectReportData, generateReportSummary } from '../ai/actions'
 
+// Escapes text before it goes into the HTML-as-.doc export below.
+// Without this, any real user-typed or AI-generated text containing
+// &, <, >, or a stray quote (an expenditure description, a log note,
+// the AI briefing paragraph - all free text, all plausible) breaks
+// the HTML's tag structure, which is exactly why Word was reporting
+// the downloaded file as corrupt: it wasn't a formatting choice, the
+// document was genuinely malformed HTML.
+const escapeHtml = (value) =>
+  String(value ?? '').replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;',
+  })[ch])
+
 const SECTIONS = [
   { id: 'overview', label: 'Executive Overview & KPI Snapshot', default: true },
   { id: 'finances', label: 'Financial Performance & Budget Variance', default: true },
@@ -149,217 +165,92 @@ export default function ReportGeneratorTab({ projectId }) {
     setGenerating(false)
   }
 
-  // Strip markdown symbols from AI-generated text before rendering in PDF
-  const stripMarkdown = (text) => {
-    if (!text) return ''
-    return text
-      .replace(/#{1,6}\s*/g, '')      // headings
-      .replace(/\*\*(.+?)\*\*/g, '$1') // bold
-      .replace(/\*(.+?)\*/g, '$1')     // italic
-      .replace(/__(.+?)__/g, '$1')     // bold alt
-      .replace(/_(.+?)_/g, '$1')       // italic alt
-      .replace(/`(.+?)`/g, '$1')       // inline code
-      .replace(/^\s*[-*+]\s+/gm, '• ') // bullet lists → bullet char
-      .replace(/\n{3,}/g, '\n\n')      // collapse excess newlines
-      .trim()
-  }
-
-  // App brand colour palette (mirrors dakiy DaisyUI theme)
-  const BRAND = {
-    navy:       [18,  59,  98],   // #123b62 — primary dark
-    navyDark:   [14,  42,  71],   // #0e2a47 — banner bg
-    orange:     [199, 81,  12],   // #c7510c — safety accent
-    orangeLight:[255, 106, 19],   // #ff6a13 — dark-mode safety
-    slate:      [30,  41,  59],   // #1e293b — table head alt
-    steel:      [100, 116, 139],  // #64748b — muted text
-    canvas:     [245, 247, 250],  // #f5f7fa — alternating row bg
-    white:      [255, 255, 255],
-    text:       [22,  41,  68],   // #162944 — body text
-    rule:       [215, 222, 231],  // #d7dee7 — divider
-  }
-
   // Export to PDF
-  const handleDownloadPDF = async () => {
+  const handleDownloadPDF = () => {
     if (!report) return
 
-    const doc = new jsPDF({ unit: 'mm', format: 'a4' })
-    const PW = 210  // page width mm
-    const ML = 14   // left margin
-    const MR = 14   // right margin
-    const TW = PW - ML - MR  // text width
+    const doc = new jsPDF()
     const currency = report.project.currency || 'USD'
-    let currentY = 0
+    let currentY = 20
 
-    // ── Helper: section heading ──────────────────────────────────
-    const sectionHeading = (num, title, y) => {
-      // Orange left accent bar
-      doc.setFillColor(...BRAND.orange)
-      doc.rect(ML, y, 2.5, 6, 'F')
-      doc.setTextColor(...BRAND.navy)
-      doc.setFontSize(12)
-      doc.setFont('times', 'bold')
-      doc.text(`${num}. ${title}`, ML + 5, y + 4.5)
-      // Thin rule under heading
-      doc.setDrawColor(...BRAND.rule)
-      doc.setLineWidth(0.3)
-      doc.line(ML, y + 7, PW - MR, y + 7)
-      return y + 12
-    }
+    // Header banner
+    doc.setFillColor(18, 59, 98) // brand secondary navy
+    doc.rect(0, 0, 210, 28, 'F')
 
-    // ── Shared autoTable theme ────────────────────────────────────
-    const tableDefaults = (headFill = BRAND.navy) => ({
-      styles: {
-        font: 'times',
-        fontSize: 8.5,
-        cellPadding: 2.8,
-        textColor: BRAND.text,
-        lineColor: BRAND.rule,
-        lineWidth: 0.25,
-      },
-      headStyles: {
-        fillColor: headFill,
-        textColor: BRAND.white,
-        fontStyle: 'bold',
-        fontSize: 8.5,
-      },
-      alternateRowStyles: { fillColor: BRAND.canvas },
-      tableLineColor: BRAND.rule,
-      tableLineWidth: 0.3,
-    })
+    doc.setTextColor(255, 255, 255)
+    doc.setFontSize(16)
+    doc.setFont('helvetica', 'bold')
+    doc.text('DAKIYBUILDS EXECUTIVE REPORT', 14, 12)
 
-    // ── Load logo as base64 ───────────────────────────────────────
-    let logoDataUrl = null
-    try {
-      const resp = await fetch('/logo.png')
-      const blob = await resp.blob()
-      logoDataUrl = await new Promise((res) => {
-        const reader = new FileReader()
-        reader.onloadend = () => res(reader.result)
-        reader.readAsDataURL(blob)
-      })
-    } catch {
-      // Logo load failed — proceed without it
-    }
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'normal')
+    doc.text(
+      `Project: ${report.project.name}  |  Generated: ${report.generatedAt}  |  Scope: ${report.dateRange.startDate || 'Start'} to ${report.dateRange.endDate || 'Finish'}`,
+      14,
+      20
+    )
 
-    // ══════════════════════════════════════════════════════════════
-    // HEADER BANNER
-    // ══════════════════════════════════════════════════════════════
-    const BANNER_H = 32
+    currentY = 38
 
-    // Dark navy gradient-like banner (two overlapping rects for depth)
-    doc.setFillColor(...BRAND.navyDark)
-    doc.rect(0, 0, PW, BANNER_H, 'F')
-    doc.setFillColor(...BRAND.navy)
-    doc.rect(0, BANNER_H - 6, PW, 6, 'F')
-
-    // Orange accent strip at very bottom of banner
-    doc.setFillColor(...BRAND.orange)
-    doc.rect(0, BANNER_H, PW, 1.5, 'F')
-
-    // Logo (top-right of banner)
-    if (logoDataUrl) {
-      try {
-        doc.addImage(logoDataUrl, 'PNG', PW - 44, 4, 30, 14)
-      } catch { /* ignore */ }
-    }
-
-    // Report title
-    doc.setTextColor(...BRAND.white)
-    doc.setFontSize(15)
-    doc.setFont('times', 'bold')
-    doc.text('Executive Project Report', ML, 13)
-
-    // Sub-line: company brand name
-    doc.setFontSize(8)
-    doc.setFont('times', 'normal')
-    doc.setTextColor(199, 200, 210)
-    doc.text('DAKIYBUILDS  ·  Project Intelligence Platform', ML, 19)
-
-    // Project name + meta on second line
-    doc.setFontSize(8)
-    doc.setTextColor(220, 225, 235)
-    const metaLine = [
-      `Project: ${report.project.name || 'Unnamed'}`,
-      `Generated: ${report.generatedAt}`,
-      `Scope: ${report.dateRange.startDate || 'Project Start'} — ${report.dateRange.endDate || 'Project Finish'}`,
-    ].join('   |   ')
-    doc.text(metaLine, ML, 26)
-
-    currentY = BANNER_H + 10
-
-    // ══════════════════════════════════════════════════════════════
-    // SECTION 1 — Executive Overview
-    // ══════════════════════════════════════════════════════════════
+    // KPI Summary Table
     if (report.sections.includes('overview')) {
-      currentY = sectionHeading(1, 'Executive Project Overview', currentY)
+      doc.setTextColor(22, 41, 68)
+      doc.setFontSize(13)
+      doc.setFont('helvetica', 'bold')
+      doc.text('1. Executive Project Summary', 14, currentY)
+      currentY += 6
 
       const totalBudget = report.budget?.total || 0
-      const totalSpent  = report.expenditure?.total || 0
-      const remaining   = totalBudget - totalSpent
-      const burnPct     = totalBudget > 0 ? ((totalSpent / totalBudget) * 100).toFixed(1) : '—'
+      const totalSpent = report.expenditure?.total || 0
 
       const overviewTable = autoTable(doc, {
         startY: currentY,
-        head: [['Field', 'Value', 'Field', 'Value']],
+        head: [['Project Location', 'Contract Sum', 'Budgeted Total', 'Actual Spent', 'Progress']],
         body: [
-          ['Project Name',     report.project.name || '—',              'Location',      report.project.location || '—'],
-          ['Contract Sum',     `${currency} ${addCommasToMoney(report.project.contractSum || 0)}`, 'Approved Budget', `${currency} ${addCommasToMoney(totalBudget)}`],
-          ['Total Expenditure',`${currency} ${addCommasToMoney(totalSpent)}`,   'Remaining Balance', `${currency} ${addCommasToMoney(remaining)}`],
-          ['Budget Burn',      `${burnPct}%`,                           'Progress',      `${report.project.progressPercent || 0}%`],
+          [
+            report.project.location || 'N/A',
+            `${currency} ${addCommasToMoney(report.project.contractSum || 0)}`,
+            `${currency} ${addCommasToMoney(totalBudget)}`,
+            `${currency} ${addCommasToMoney(totalSpent)}`,
+            `${report.project.progressPercent}%`,
+          ],
         ],
-        ...tableDefaults(),
-        columnStyles: {
-          0: { fontStyle: 'bold', cellWidth: 42, fillColor: BRAND.canvas },
-          2: { fontStyle: 'bold', cellWidth: 42, fillColor: BRAND.canvas },
-        },
-        showHead: false, // key-value style — no header row
+        theme: 'grid',
+        headStyles: { fillColor: [18, 59, 98], textColor: 255, fontStyle: 'bold', fontSize: 9 },
+        styles: { fontSize: 9, cellPadding: 3 },
       })
 
       currentY = (overviewTable?.finalY ?? doc.lastAutoTable?.finalY ?? currentY) + 8
 
-      // AI Executive Briefing
+      // AI Briefing narrative if present
       if (report.aiBriefing) {
-        // Box background
-        doc.setFillColor(254, 247, 241) // warm tinted bg
-        doc.setDrawColor(...BRAND.orange)
-        doc.setLineWidth(0.4)
-        doc.roundedRect(ML, currentY, TW, 8, 1.5, 1.5, 'FD')
+        doc.setFontSize(10)
+        doc.setFont('helvetica', 'bold')
+        doc.setTextColor(199, 81, 12) // safety orange
+        doc.text('AI Executive Verdict & Operational Assessment', 14, currentY)
+        currentY += 5
 
-        doc.setTextColor(...BRAND.orange)
         doc.setFontSize(9)
-        doc.setFont('times', 'bold')
-        doc.text('AI Executive Briefing & Operational Assessment', ML + 3, currentY + 5.5)
-        currentY += 11
-
-        const cleaned = stripMarkdown(report.aiBriefing)
-        doc.setFontSize(8.5)
-        doc.setFont('times', 'normal')
-        doc.setTextColor(...BRAND.text)
-        const splitBriefing = doc.splitTextToSize(cleaned, TW)
-
-        // Check if briefing fits — if not, add page
-        if (currentY + splitBriefing.length * 4.5 > 275) {
-          doc.addPage()
-          currentY = 20
-        }
-
-        // Light box around text
-        doc.setFillColor(254, 250, 246)
-        doc.setDrawColor(...BRAND.rule)
-        doc.setLineWidth(0.25)
-        const briefH = splitBriefing.length * 4.5 + 6
-        doc.roundedRect(ML, currentY, TW, briefH, 1, 1, 'FD')
-        doc.text(splitBriefing, ML + 3, currentY + 5)
-        currentY += briefH + 10
+        doc.setFont('helvetica', 'normal')
+        doc.setTextColor(50, 50, 50)
+        const splitBriefing = doc.splitTextToSize(report.aiBriefing, 180)
+        doc.text(splitBriefing, 14, currentY)
+        currentY += splitBriefing.length * 4.5 + 8
       }
     }
 
-    // ══════════════════════════════════════════════════════════════
-    // SECTION 2 — Financial Performance
-    // ══════════════════════════════════════════════════════════════
+    // Financial performance table
     if (report.sections.includes('finances')) {
-      if (currentY > 240) { doc.addPage(); currentY = 20 }
-      currentY = sectionHeading(2, 'Financial & Budget Performance', currentY)
+      if (currentY > 230) {
+        doc.addPage()
+        currentY = 20
+      }
+
+      doc.setTextColor(22, 41, 68)
+      doc.setFontSize(13)
+      doc.setFont('helvetica', 'bold')
+      doc.text('2. Financial & Budget Performance', 14, currentY)
+      currentY += 6
 
       const budgetCategories = report.budget?.byCategory
         ? Object.entries(report.budget.byCategory).map(([cat, amount]) => [
@@ -372,18 +263,23 @@ export default function ReportGeneratorTab({ projectId }) {
         startY: currentY,
         head: [['Cost Code / Category', 'Approved Budget Allocation']],
         body: budgetCategories,
-        ...tableDefaults(BRAND.slate),
+        theme: 'striped',
+        headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 8.5 },
+        styles: { fontSize: 8.5, cellPadding: 2.5 },
       })
 
       currentY = (budgetTable?.finalY ?? doc.lastAutoTable?.finalY ?? currentY) + 6
 
+      // If comprehensive, include expenditure items
       if (report.depth === 'comprehensive' && report.expenditure.items.length > 0) {
-        if (currentY > 230) { doc.addPage(); currentY = 20 }
+        if (currentY > 220) {
+          doc.addPage()
+          currentY = 20
+        }
 
-        doc.setFont('times', 'bold')
-        doc.setFontSize(9.5)
-        doc.setTextColor(...BRAND.slate)
-        doc.text('Itemized Expenditures Log', ML, currentY)
+        doc.setFontSize(10)
+        doc.setFont('helvetica', 'bold')
+        doc.text('Itemized Expenditures Log in Scope', 14, currentY)
         currentY += 5
 
         const expRows = report.expenditure.items.slice(0, 30).map((e) => [
@@ -398,24 +294,31 @@ export default function ReportGeneratorTab({ projectId }) {
           startY: currentY,
           head: [['Date', 'Category', 'Description', 'Beneficiary', 'Amount']],
           body: expRows,
-          ...tableDefaults(BRAND.slate),
-          columnStyles: { 4: { halign: 'right', fontStyle: 'bold' } },
+          theme: 'grid',
+          headStyles: { fillColor: [71, 85, 105], textColor: 255, fontSize: 8 },
+          styles: { fontSize: 8, cellPadding: 2 },
         })
 
         currentY = (expTable?.finalY ?? doc.lastAutoTable?.finalY ?? currentY) + 8
       }
     }
 
-    // ══════════════════════════════════════════════════════════════
-    // SECTION 3 — Schedule
-    // ══════════════════════════════════════════════════════════════
+    // Schedule and Milestones
     if (report.sections.includes('schedule')) {
-      if (currentY > 240) { doc.addPage(); currentY = 20 }
-      currentY = sectionHeading(3, 'Schedule Execution & Milestone Health', currentY)
+      if (currentY > 230) {
+        doc.addPage()
+        currentY = 20
+      }
+
+      doc.setTextColor(22, 41, 68)
+      doc.setFontSize(13)
+      doc.setFont('helvetica', 'bold')
+      doc.text('3. Schedule Execution & Milestone Health', 14, currentY)
+      currentY += 6
 
       const taskRows = (report.tasks || []).slice(0, 25).map((t) => [
         t.name,
-        t.isMilestone ? '◆ Milestone' : 'Task',
+        t.isMilestone ? 'Milestone' : 'Task',
         t.startDate || '—',
         t.endDate || '—',
         `${t.progressPercent || 0}%`,
@@ -423,49 +326,60 @@ export default function ReportGeneratorTab({ projectId }) {
 
       const scheduleTable = autoTable(doc, {
         startY: currentY,
-        head: [['Activity / Task Name', 'Type', 'Start', 'Target Finish', 'Progress']],
-        body: taskRows.length > 0 ? taskRows : [['No tasks in this date range', '—', '—', '—', '—']],
-        ...tableDefaults(),
-        columnStyles: {
-          4: { halign: 'center', fontStyle: 'bold' },
-          1: { halign: 'center' },
-        },
+        head: [['Activity / Task Name', 'Type', 'Start Date', 'Target Finish', 'Progress']],
+        body: taskRows.length > 0 ? taskRows : [['No tasks found in timeline range', '—', '—', '—', '—']],
+        theme: 'striped',
+        headStyles: { fillColor: [18, 59, 98], textColor: 255, fontSize: 8.5 },
+        styles: { fontSize: 8, cellPadding: 2 },
       })
 
       currentY = (scheduleTable?.finalY ?? doc.lastAutoTable?.finalY ?? currentY) + 8
     }
 
-    // ══════════════════════════════════════════════════════════════
-    // SECTION 4 — Site Deliveries
-    // ══════════════════════════════════════════════════════════════
+    // Site Deliveries Log
     if (report.sections.includes('deliveries') && report.deliveries.length > 0) {
-      if (currentY > 240) { doc.addPage(); currentY = 20 }
-      currentY = sectionHeading(4, 'Site Delivery & Active Resources Register', currentY)
+      if (currentY > 230) {
+        doc.addPage()
+        currentY = 20
+      }
+
+      doc.setTextColor(22, 41, 68)
+      doc.setFontSize(13)
+      doc.setFont('helvetica', 'bold')
+      doc.text('4. Site Delivery & Active Resources Register', 14, currentY)
+      currentY += 6
 
       const deliveryRows = report.deliveries.map((d) => [
         d.name,
         d.group || 'Material',
-        `${d.quantity} ${d.unit || ''}`.trim(),
-        'Active on Site',
+        `${d.quantity} ${d.unit || ''}`,
+        'Received & Active',
       ])
 
       const deliveryTable = autoTable(doc, {
         startY: currentY,
-        head: [['Material / Equipment Item', 'Classification', 'Qty Delivered', 'Site Status']],
+        head: [['Material / Equipment Item', 'Classification', 'Quantity Delivered', 'Site Status']],
         body: deliveryRows,
-        ...tableDefaults(BRAND.slate),
-        columnStyles: { 3: { textColor: [21, 128, 61], fontStyle: 'bold' } }, // emerald for status
+        theme: 'grid',
+        headStyles: { fillColor: [30, 41, 59], textColor: 255, fontSize: 8.5 },
+        styles: { fontSize: 8, cellPadding: 2 },
       })
 
       currentY = (deliveryTable?.finalY ?? doc.lastAutoTable?.finalY ?? currentY) + 8
     }
 
-    // ══════════════════════════════════════════════════════════════
-    // SECTION 5 — Daily Site Logs
-    // ══════════════════════════════════════════════════════════════
+    // Daily Site Logs
     if (report.sections.includes('logs') && report.logs.length > 0) {
-      if (currentY > 240) { doc.addPage(); currentY = 20 }
-      currentY = sectionHeading(5, 'Daily Field & Incident Logs', currentY)
+      if (currentY > 230) {
+        doc.addPage()
+        currentY = 20
+      }
+
+      doc.setTextColor(22, 41, 68)
+      doc.setFontSize(13)
+      doc.setFont('helvetica', 'bold')
+      doc.text('5. Daily Field & Incident Logs', 14, currentY)
+      currentY += 6
 
       const logRows = report.logs.slice(0, 20).map((l) => [
         new Date(l.created_at).toLocaleDateString(),
@@ -475,43 +389,31 @@ export default function ReportGeneratorTab({ projectId }) {
 
       autoTable(doc, {
         startY: currentY,
-        head: [['Date', 'Log Title', 'Operations Note']],
+        head: [['Date', 'Title', 'Operations Log Note']],
         body: logRows,
-        ...tableDefaults(),
-        columnStyles: { 2: { cellWidth: 'auto' } },
+        theme: 'striped',
+        headStyles: { fillColor: [71, 85, 105], textColor: 255, fontSize: 8 },
+        styles: { fontSize: 8, cellPadding: 2 },
       })
     }
 
-    // ══════════════════════════════════════════════════════════════
-    // FOOTER — page numbers on every page
-    // ══════════════════════════════════════════════════════════════
+    // Page Numbers footer
     const pageCount = doc.internal.getNumberOfPages()
     for (let i = 1; i <= pageCount; i++) {
       doc.setPage(i)
-
-      // Footer rule
-      doc.setDrawColor(...BRAND.rule)
-      doc.setLineWidth(0.3)
-      doc.line(ML, 284, PW - MR, 284)
-
-      // Left: brand
-      doc.setFontSize(7.5)
-      doc.setFont('times', 'normal')
-      doc.setTextColor(...BRAND.steel)
-      doc.text('DakiyBuilds Project Intelligence  ·  Confidential', ML, 289)
-
-      // Right: page number
-      doc.text(`Page ${i} of ${pageCount}`, PW - MR, 289, { align: 'right' })
-
-      // Orange dot accent on footer left
-      doc.setFillColor(...BRAND.orange)
-      doc.circle(ML - 4, 288.5, 0.9, 'F')
+      doc.setFontSize(8)
+      doc.setTextColor(150, 150, 150)
+      doc.text(
+        `DakiyBuilds Project Intelligence  •  Page ${i} of ${pageCount}`,
+        105,
+        290,
+        { align: 'center' }
+      )
     }
 
     const safeName = (report.project.name || 'Project').replace(/[^a-z0-9]/gi, '_')
     doc.save(`${safeName}_Executive_Report.pdf`)
   }
-
 
   // Export to Word (.doc formatted document)
   const handleDownloadWord = () => {
@@ -519,39 +421,34 @@ export default function ReportGeneratorTab({ projectId }) {
 
     const currency = report.project.currency || 'USD'
     const safeName = (report.project.name || 'Project').replace(/[^a-z0-9]/gi, '_')
-    const cleanedBriefing = stripMarkdown(report.aiBriefing)
 
     let htmlContent = `
       <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
       <head>
         <meta charset="utf-8">
-        <title>${report.project.name} - Executive Report</title>
+        <title>${escapeHtml(report.project.name)} - Executive Report</title>
         <style>
-          body { font-family: 'Cambria', 'Georgia', serif; color: #162944; line-height: 1.5; margin: 30px; }
-          h1 { color: #123b62; font-size: 22pt; border-bottom: 3px solid #c7510c; padding-bottom: 6px; }
-          h2 { color: #123b62; font-size: 15pt; margin-top: 24px; border-bottom: 1px solid #d7dee7; padding-bottom: 4px; }
+          body { font-family: 'Calibri', 'Segoe UI', Arial, sans-serif; color: #162944; line-height: 1.5; margin: 30px; }
+          h1 { color: #123b62; font-size: 24pt; border-bottom: 3px solid #c7510c; padding-bottom: 6px; }
+          h2 { color: #123b62; font-size: 16pt; margin-top: 24px; border-bottom: 1px solid #d7dee7; padding-bottom: 4px; }
           h3 { color: #c7510c; font-size: 12pt; margin-top: 14px; }
-          table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; font-family: 'Cambria', 'Georgia', serif; }
+          table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 20px; }
           th { background-color: #123b62; color: #ffffff; padding: 8px 10px; font-size: 10pt; text-align: left; }
           td { border: 1px solid #d7dee7; padding: 6px 10px; font-size: 9.5pt; }
           .meta { font-size: 10pt; color: #526176; margin-bottom: 20px; }
           .badge { font-weight: bold; color: #c7510c; }
           .kpi-table th { background-color: #f2efe7; color: #123b62; border: 1px solid #d7dee7; }
           .kpi-table td { font-weight: bold; text-align: center; }
-          .briefing { background-color: #faf8f2; border-left: 4px solid #c7510c; padding: 12px; margin: 15px 0; font-size: 10pt; line-height: 1.6; }
+          .briefing { background-color: #faf8f2; border-left: 4px solid #c7510c; padding: 12px; margin: 15px 0; font-size: 10pt; }
         </style>
       </head>
       <body>
-        <div style="background-color: #0e2a47; color: white; padding: 14px 20px; margin: -30px -30px 20px -30px; border-bottom: 3px solid #c7510c;">
-          <h1 style="color: white; border: none; margin: 0; font-size: 18pt;">DAKIYBUILDS EXECUTIVE REPORT</h1>
-          <p style="color: #cbd5e1; font-size: 9pt; margin: 4px 0 0 0;">Project Intelligence Platform · ${report.generatedAt}</p>
-        </div>
-        <h1>${report.project.name}</h1>
+        <h1>${escapeHtml(report.project.name)}</h1>
         <div class="meta">
           <strong>Document:</strong> ${report.depth === 'summary' ? 'Executive Management Summary' : 'Comprehensive Project Dossier'}<br/>
           <strong>Date Range:</strong> ${report.dateRange.startDate || 'Start'} to ${report.dateRange.endDate || 'Finish'}<br/>
           <strong>Generated:</strong> ${report.generatedAt}<br/>
-          <strong>Location:</strong> ${report.project.location || 'N/A'} | <strong>Contract Value:</strong> ${currency} ${addCommasToMoney(report.project.contractSum || 0)}
+          <strong>Location:</strong> ${escapeHtml(report.project.location) || 'N/A'} | <strong>Contract Value:</strong> ${currency} ${addCommasToMoney(report.project.contractSum || 0)}
         </div>
     `
 
@@ -574,11 +471,11 @@ export default function ReportGeneratorTab({ projectId }) {
         </table>
       `
 
-      if (cleanedBriefing) {
+      if (report.aiBriefing) {
         htmlContent += `
           <div class="briefing">
             <h3>AI Operational Verdict & Executive Insights</h3>
-            <p>${cleanedBriefing.replace(/\n/g, '<br/>')}</p>
+            <p>${escapeHtml(report.aiBriefing).replace(/\n/g, '<br/>')}</p>
           </div>
         `
       }
@@ -610,7 +507,7 @@ export default function ReportGeneratorTab({ projectId }) {
             ${report.expenditure.items
               .map(
                 (e) =>
-                  `<tr><td>${new Date(e.created_at).toLocaleDateString()}</td><td>${e.category || 'General'}</td><td>${e.description || '—'}</td><td>${e.beneficiary || '—'}</td><td>${currency} ${addCommasToMoney(e.amount)}</td></tr>`
+                  `<tr><td>${new Date(e.created_at).toLocaleDateString()}</td><td>${escapeHtml(e.category) || 'General'}</td><td>${escapeHtml(e.description) || '—'}</td><td>${escapeHtml(e.beneficiary) || '—'}</td><td>${currency} ${addCommasToMoney(e.amount)}</td></tr>`
               )
               .join('')}
           </table>
@@ -626,7 +523,7 @@ export default function ReportGeneratorTab({ projectId }) {
           ${report.tasks
             .map(
               (t) =>
-                `<tr><td>${t.name}</td><td>${t.isMilestone ? 'Milestone' : 'Task'}</td><td>${t.startDate || '—'}</td><td>${t.endDate || '—'}</td><td>${t.progressPercent || 0}%</td></tr>`
+                `<tr><td>${escapeHtml(t.name)}</td><td>${t.isMilestone ? 'Milestone' : 'Task'}</td><td>${t.startDate || '—'}</td><td>${t.endDate || '—'}</td><td>${t.progressPercent || 0}%</td></tr>`
             )
             .join('')}
         </table>
@@ -641,7 +538,7 @@ export default function ReportGeneratorTab({ projectId }) {
           ${report.deliveries
             .map(
               (d) =>
-                `<tr><td>${d.name}</td><td>${d.group || 'Material'}</td><td>${d.quantity} ${d.unit || ''}</td><td>Active on Site</td></tr>`
+                `<tr><td>${escapeHtml(d.name)}</td><td>${escapeHtml(d.group) || 'Material'}</td><td>${escapeHtml(d.quantity)} ${escapeHtml(d.unit) || ''}</td><td>Active on Site</td></tr>`
             )
             .join('')}
         </table>
@@ -656,7 +553,7 @@ export default function ReportGeneratorTab({ projectId }) {
           ${report.logs
             .map(
               (l) =>
-                `<tr><td>${new Date(l.created_at).toLocaleDateString()}</td><td>${l.title || 'Log'}</td><td>${l.note || '—'}</td></tr>`
+                `<tr><td>${new Date(l.created_at).toLocaleDateString()}</td><td>${escapeHtml(l.title) || 'Log'}</td><td>${escapeHtml(l.note) || '—'}</td></tr>`
             )
             .join('')}
         </table>
@@ -922,25 +819,17 @@ export default function ReportGeneratorTab({ projectId }) {
             {/* Report Header Strip */}
             <div className="border-b-2 border-line pb-6">
               <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
-                <div className="flex items-start gap-3.5">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/logo.png"
-                    alt="DakiyBuilds Logo"
-                    className="h-10 w-auto object-contain"
-                  />
-                  <div>
-                    <span className="inline-block rounded-md bg-safety/10 px-2.5 py-1 font-Jakarta text-xs font-bold uppercase tracking-wider text-safety">
-                      {report.depth === 'summary' ? 'Executive Management Summary' : 'Comprehensive Project Dossier'}
-                    </span>
-                    <h2 className="mt-2 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
-                      {report.project.name}
-                    </h2>
-                    <p className="mt-1 font-Jakarta text-xs text-steel">
-                      Location: {report.project.location || 'N/A'} · Contract Value:{' '}
-                      {report.project.currency} {addCommasToMoney(report.project.contractSum || 0)}
-                    </p>
-                  </div>
+                <div>
+                  <span className="inline-block rounded-md bg-safety/10 px-2.5 py-1 font-Jakarta text-xs font-bold uppercase tracking-wider text-safety">
+                    {report.depth === 'summary' ? 'Executive Management Summary' : 'Comprehensive Project Dossier'}
+                  </span>
+                  <h2 className="mt-2 font-Jakarta text-2xl font-black uppercase text-concrete md:text-3xl">
+                    {report.project.name}
+                  </h2>
+                  <p className="mt-1 font-Jakarta text-xs text-steel">
+                    Location: {report.project.location || 'N/A'} · Contract Value:{' '}
+                    {report.project.currency} {addCommasToMoney(report.project.contractSum || 0)}
+                  </p>
                 </div>
                 <div className="text-left font-Jakarta text-xs text-steel md:text-right">
                   <p><strong>Timeline Scope:</strong> {report.dateRange.startDate || 'Start'} to {report.dateRange.endDate || 'Finish'}</p>
@@ -995,7 +884,7 @@ export default function ReportGeneratorTab({ projectId }) {
                       Executive Operational Verdict & Forward Guidance
                     </h4>
                     <div className="mt-2 whitespace-pre-line font-Jakarta text-xs leading-relaxed text-concrete">
-                      {stripMarkdown(report.aiBriefing)}
+                      {report.aiBriefing}
                     </div>
                   </div>
                 )}
