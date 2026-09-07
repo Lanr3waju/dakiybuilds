@@ -61,16 +61,6 @@ const HomePageFooter = () => (
             How it works
           </ScrollLink>
           <ScrollLink
-            to="faq"
-            spy={true}
-            smooth={true}
-            offset={0}
-            duration={800}
-            className="w-fit cursor-pointer hover:text-chalk"
-          >
-            FAQ
-          </ScrollLink>
-          <ScrollLink
             to="login-signup"
             spy={true}
             smooth={true}

@@ -98,7 +98,7 @@ function renderBlueprintCard(headline, subtext) {
             display: 'flex',
           },
         },
-        'Now taking on early access partners'
+        'Request a demo now'
       )
     ),
     { width: 1080, height: 1080 }

@@ -21,9 +21,9 @@ function HeroSection() {
         {/* Architectural Sheet Stamp */}
         <div className="flex items-center gap-2.5 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
           <span className="h-2 w-2 animate-pulse rounded-full bg-safety" />
-          <span>[ SHEET 00 / 04 ]</span>
+          <span>[ SHEET 00 / 03 ]</span>
           <span className="text-line">/</span>
-          <span className="text-steel">Early Access Partner Program</span>
+          <span className="text-steel">Construction Project Management</span>
         </div>
 
         <h1 className="mt-4 font-Jakarta text-4xl font-black uppercase leading-[1.06] tracking-tight text-concrete md:text-5xl lg:text-6xl">

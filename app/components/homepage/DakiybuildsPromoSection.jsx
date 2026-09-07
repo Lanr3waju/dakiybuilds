@@ -52,8 +52,8 @@ const items = [
   },
   {
     icon: GroupsSharp,
-    title: 'Shape the roadmap with us',
-    body: 'We\u2019re building this in the open with a small group of early access partners. What ships next comes directly from what beta users tell us they need.',
+    title: 'Customer-driven roadmap',
+    body: 'We build features directly from what contractors and site managers tell us they need on the ground every day.',
   },
   {
     icon: ShieldSharp,
@@ -73,7 +73,7 @@ function DakiybuildsPromoSection() {
       {/* Title Block Header */}
       <div className="flex flex-wrap items-center justify-between border-b border-line/60 pb-3 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
         <div className="flex items-center gap-2">
-          <span>[ SHEET 02 / 04 ]</span>
+          <span>[ SHEET 02 / 03 ]</span>
           <span className="text-line">/</span>
           <span className="text-steel">FIELD & TRADE EXECUTION</span>
         </div>

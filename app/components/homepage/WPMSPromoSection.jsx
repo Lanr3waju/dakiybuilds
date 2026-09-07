@@ -49,7 +49,7 @@ function WPMSPromoSection() {
       {/* Title Block Header */}
       <div className="flex flex-wrap items-center justify-between border-b border-line/60 pb-3 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
         <div className="flex items-center gap-2">
-          <span>[ SHEET 01 / 04 ]</span>
+          <span>[ SHEET 01 / 03 ]</span>
           <span className="text-line">/</span>
           <span className="text-steel">FIELD SYNCHRONIZATION</span>
         </div>

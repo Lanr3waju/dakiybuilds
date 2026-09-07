@@ -50,7 +50,7 @@ function RequestDemoForm() {
   return (
     <>
       <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
-        Early access
+        Get Started
       </p>
       <h3 className="mt-2 font-Jakarta text-xl font-bold uppercase text-concrete">
         Request a demo

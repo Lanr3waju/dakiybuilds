@@ -6,7 +6,6 @@ import HeroSection from './HeroSection'
 import WPMSPromoSection from './WPMSPromoSection'
 import DakiybuildsPromoSection from './DakiybuildsPromoSection'
 import HowItWorksSection from './HowItWorksSection'
-import FAQSection from './FAQSection'
 import GetStartedSection from './GetStartedSection'
 import RequestDemoModal from './RequestDemoModal'
 import ContinuousBlueprintRail from './ContinuousBlueprintRail'
@@ -25,7 +24,6 @@ const HomeComponent = () => {
         <WPMSPromoSection />
         <DakiybuildsPromoSection />
         <HowItWorksSection />
-        <FAQSection />
         <GetStartedSection />
       </main>
 

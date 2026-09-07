@@ -16,7 +16,7 @@ import {
 
 const included = [
   'A short walkthrough on a real project, not a canned demo',
-  'Full beta access - budgets, schedule, logs, and AI insights',
+  'Full platform access - budgets, schedule, logs, and AI insights',
   'A direct line to us, not a support ticket queue',
 ]
 
@@ -64,9 +64,8 @@ function GetStartedSection() {
               Let&apos;s get you on site
             </h2>
             <p className="mt-4 font-Roboto text-base leading-relaxed text-steel">
-              We&apos;re bringing on early access partners a few at a time. Tell us a
-              bit about your work and we&apos;ll set up a short demo on your
-              schedule.
+              Tell us a bit about your work and we&apos;ll set up a tailored walkthrough
+              on your schedule.
             </p>
           </ScrollRevealComponent>
 
@@ -96,7 +95,7 @@ function GetStartedSection() {
               className="mt-7 flex items-center gap-2 rounded-lg border border-line bg-panel px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-concrete transition-colors hover:border-chalk hover:text-chalk"
             >
               <LoginRounded fontSize="small" />
-              Already testing dakiyBuilds? Log in
+              Already have an account? Log in
               <ExpandMoreRounded
                 fontSize="small"
                 className={`transition-transform duration-300 ${showLogin ? 'rotate-180' : ''}`}
@@ -155,7 +154,7 @@ function GetStartedSection() {
                 <div className="flex items-center gap-2 text-concrete">
                   <VerifiedUserSharp fontSize="small" className="text-chalk" />
                   <span className="font-Roboto text-xs font-bold uppercase tracking-wider">
-                    Beta Partner Guarantee
+                    Founders Guarantee
                   </span>
                 </div>
                 <p className="mt-1 font-Roboto text-[11px] leading-relaxed text-steel">
