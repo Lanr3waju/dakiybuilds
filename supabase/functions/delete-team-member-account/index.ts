@@ -93,7 +93,7 @@ Deno.serve(async (req: Request) => {
       if (listError || !userPage || userPage.users.length === 0) break;
 
       const match = userPage.users.find(
-        (u) => u.email?.toLowerCase() === email.toLowerCase(),
+        (u: any) => u.email?.toLowerCase() === email.toLowerCase(),
       );
       if (match) {
         targetUserId = match.id;

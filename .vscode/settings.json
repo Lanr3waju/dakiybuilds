@@ -2,5 +2,9 @@
   "cSpell.words": [
     "supabase"
   ],
-  "CodeGPT.apiKey": "CodeGPT Plus Beta"
+  "CodeGPT.apiKey": "CodeGPT Plus Beta",
+  "deno.enable": true,
+  "deno.enablePaths": [
+    "./supabase/functions"
+  ]
 }

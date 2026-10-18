@@ -82,9 +82,9 @@ Deno.serve(async (req: Request) => {
       .eq("project_id", projectId)
       .single();
 
-    if (memberError || !member) {
+    if (memberError || !member || !member.email) {
       return new Response(
-        JSON.stringify({ error: "Could not find that team member on this project." }),
+        JSON.stringify({ error: "Could not find that team member on this project or member has no email address." }),
         { status: 404, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
     }
