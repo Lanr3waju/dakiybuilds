@@ -100,7 +100,7 @@ export async function buildSocialPrompt(theme, recentPosts) {
   // (their platform rule, not something a caption can work around) -
   // the only clickable path is the profile's bio link, so Instagram
   // captions point there by name instead of repeating a dead URL.
-  const SITE_URL = 'https://dakiybuilds.vercel.app'
+  const SITE_URL = 'https://dakiybuilds.com'
   const LINKEDIN_CTA_URL = `${SITE_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=organic`
 
   const ctaInstruction = CTA_THEMES.has(theme)

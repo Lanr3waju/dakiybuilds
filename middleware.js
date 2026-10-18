@@ -1,26 +1,64 @@
 import { updateSession } from './app/components/utils/supabase/middleware'
+import { NextResponse } from 'next/server'
 
 export async function middleware(req) {
-  return updateSession(req)
+  const sessionRes = await updateSession(req)
+
+  const host = (req.headers.get('host') || '').toLowerCase()
+  const { pathname, search } = req.nextUrl
+
+  const isCom = host.includes('dakiybuilds.com')
+  const isApp = host.includes('dakiybuilds.app')
+
+  // Helper to construct a redirect while preserving refreshed Supabase session cookies
+  const createRedirect = (targetUrl) => {
+    const redirectRes = NextResponse.redirect(new URL(targetUrl, req.url))
+    sessionRes.cookies.getAll().forEach((c) => {
+      redirectRes.cookies.set(c.name, c.value, c)
+    })
+    return redirectRes
+  }
+
+  // 1. DOMAIN: dakiybuilds.com (Marketing website only)
+  if (isCom) {
+    // If a visitor attempts to access app/dashboard or login routes on .com, redirect to dakiybuilds.app
+    const isAppRoute =
+      pathname === '/login' ||
+      pathname === '/signup' ||
+      pathname.startsWith('/auth') ||
+      pathname.startsWith('/dakiyboard') ||
+      pathname.startsWith('/all-jobs') ||
+      pathname.startsWith('/add-job') ||
+      pathname.startsWith('/project-') ||
+      pathname.startsWith('/boardrooms') ||
+      pathname.startsWith('/ai-insights') ||
+      pathname.startsWith('/portfolio') ||
+      pathname.startsWith('/account-settings') ||
+      pathname.startsWith('/create-profile')
+
+    if (isAppRoute) {
+      return createRedirect(`https://dakiybuilds.app${pathname}${search}`)
+    }
+  }
+
+  // 2. DOMAIN: dakiybuilds.app (Web application only)
+  if (isApp) {
+    // The web application root must start from the login screen (or dashboard if logged in)
+    // The marketing website should never be displayed on .app
+    if (pathname === '/') {
+      const hasAuthCookie = req.cookies.getAll().some((c) => c.name.startsWith('sb-') && c.name.endsWith('-auth-token'))
+      if (hasAuthCookie) {
+        return createRedirect('/dakiyboard')
+      } else {
+        return createRedirect('/login')
+      }
+    }
+  }
+
+  return sessionRes
 }
 
-// Without a matcher, this middleware runs on *every* request the
-// browser makes for a page — the document, every static asset,
-// every prefetched RSC payload, etc. A single visit to the home
-// page fires several of these in parallel, and each one
-// independently calls supabase.auth.getUser(), which refreshes the
-// session's tokens when they're close to expiring. Supabase rotates
-// the refresh token on use, so when two of these near-simultaneous
-// requests race to refresh with the same (still-cached-in-cookie)
-// token, the second one fails with an "already used" error — which
-// the block above then reads as an invalid session and deletes the
-// cookies for. That drops a perfectly valid, logged-in visitor back
-// to "logged out" mid-load, which on the home page shows up as a
-// redirect loop between "/" and "/dakiyboard" (i.e. the page
-// continuously reloading itself). Scoping the middleware to actual
-// page navigations — and skipping static assets, images, and other
-// non-page requests — means it only runs once per navigation, so
-// there's nothing left to race against.
+// Scoping the middleware to actual page navigations (excluding static assets, images, etc.)
 export const config = {
   matcher: [
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',

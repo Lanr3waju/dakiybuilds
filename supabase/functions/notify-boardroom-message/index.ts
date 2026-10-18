@@ -101,8 +101,8 @@ Deno.serve(async (req: Request) => {
       });
     }
 
-    const siteUrl = Deno.env.get("SITE_URL") ?? "https://dakiybuilds.vercel.app";
-    const fromAddress = Deno.env.get("RESEND_FROM_EMAIL") ?? "dakiyBuilds <onboarding@resend.dev>";
+    const siteUrl = Deno.env.get("SITE_URL") ?? "https://dakiybuilds.app";
+    const fromAddress = Deno.env.get("RESEND_FROM_EMAIL") ?? "dakiyBuilds <notifications@dakiybuilds.com>";
     const truncatedBody = (messageBody || "").slice(0, 200);
 
     const results = await Promise.all(

@@ -83,7 +83,7 @@ Deno.serve(async (req: Request) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!,
     );
 
-    const siteUrl = Deno.env.get("SITE_URL") ?? "https://dakiybuilds.vercel.app";
+    const siteUrl = Deno.env.get("SITE_URL") ?? "https://dakiybuilds.app";
     const redirectTo = `${siteUrl}/auth/set-password`;
 
     const rateLimitMessage =

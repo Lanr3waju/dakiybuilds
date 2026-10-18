@@ -1,11 +1,6 @@
-'use client'
-
-import { useState } from 'react'
 import RequestDemoForm from './RequestDemoForm'
 import ScrollRevealComponent from './ScrollRevealComponent'
-import HomePageLoginForm from './HomePageLoginForm'
 import {
-  ExpandMoreRounded,
   CheckCircleRounded,
   LoginRounded,
   SupportAgentSharp,
@@ -42,8 +37,6 @@ const onboardingSteps = [
 ]
 
 function GetStartedSection() {
-  const [showLogin, setShowLogin] = useState(false)
-
   return (
     <section
       id="get-started"
@@ -89,26 +82,21 @@ function GetStartedSection() {
           </ScrollRevealComponent>
 
           <ScrollRevealComponent delay={150}>
-            <button
-              id="login-signup"
-              onClick={() => setShowLogin(!showLogin)}
-              className="mt-7 flex items-center gap-2 rounded-lg border border-line bg-panel px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-concrete transition-colors hover:border-chalk hover:text-chalk"
-            >
-              <LoginRounded fontSize="small" />
-              Already have an account? Log in
-              <ExpandMoreRounded
-                fontSize="small"
-                className={`transition-transform duration-300 ${showLogin ? 'rotate-180' : ''}`}
-              />
-            </button>
-            <div
-              className={`grid transition-all duration-500 ease-in-out ${
-                showLogin ? 'mt-5 grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
-              }`}
-            >
-              <div className="overflow-hidden">
-                <HomePageLoginForm />
-              </div>
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <a
+                id="login-signup"
+                href="https://dakiybuilds.app/login"
+                className="flex items-center gap-2 rounded-lg border border-line bg-panel px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-concrete transition-colors hover:border-chalk hover:text-chalk"
+              >
+                <LoginRounded fontSize="small" />
+                Already have an account? Log in
+              </a>
+              <a
+                href="https://dakiybuilds.app/signup"
+                className="flex items-center gap-2 rounded-lg border border-line bg-canvas px-4 py-2.5 font-Roboto text-xs uppercase tracking-widest text-steel transition-colors hover:border-chalk hover:text-chalk"
+              >
+                Create Account →
+              </a>
             </div>
           </ScrollRevealComponent>
         </section>

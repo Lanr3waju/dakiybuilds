@@ -60,16 +60,12 @@ const HomePageFooter = () => (
           >
             How it works
           </ScrollLink>
-          <ScrollLink
-            to="login-signup"
-            spy={true}
-            smooth={true}
-            offset={-30}
-            duration={800}
+          <a
+            href="https://dakiybuilds.app/login"
             className="w-fit cursor-pointer hover:text-chalk"
           >
             Log in
-          </ScrollLink>
+          </a>
           <button
             className="w-fit cursor-pointer text-left hover:text-chalk"
             onClick={() =>

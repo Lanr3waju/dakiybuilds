@@ -1,4 +1,3 @@
-import { Link } from 'react-scroll'
 import Logo from '../utils/Logo'
 import { track } from '@vercel/analytics'
 
@@ -8,16 +7,12 @@ function HomePageHeader() {
       <Logo tone="light" />
 
       <div className="flex items-center gap-2 md:gap-3">
-        <Link
-          to="login-signup"
-          spy={true}
-          smooth={true}
-          offset={-30}
-          duration={1000}
+        <a
+          href="https://dakiybuilds.app/login"
           className="cursor-pointer rounded-lg border border-line px-3 py-2 font-Roboto text-xs uppercase tracking-widest text-steel transition-colors hover:border-chalk hover:text-chalk md:px-6 md:py-2.5"
         >
           Log in
-        </Link>
+        </a>
         <button
           className="cursor-pointer rounded-lg bg-safety px-4 py-2 font-Roboto text-xs uppercase tracking-widest text-white transition-transform hover:-translate-y-0.5 md:px-6 md:py-2.5"
           onClick={() => {

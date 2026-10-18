@@ -5,9 +5,9 @@ import { useRouter } from 'next/navigation'
 import InputField from './InputField'
 import FormHeader from './FormHeader'
 
-function HomePageLoginForm() {
+function HomePageLoginForm({ initialMode = 'login' }) {
   const router = useRouter()
-  const [createAccount, setCreateAccount] = useState(false)
+  const [createAccount, setCreateAccount] = useState(initialMode === 'signup')
   const [formData, setFormData] = useState({
     email: '',
     password: '',
