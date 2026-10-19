@@ -30,40 +30,41 @@ export default function RootLayout({ children }) {
     return () => window.removeEventListener('dakiy-theme-change', handleThemeChange)
   }, [])
   let title = removeForwardSlash(pathname)
-  let bodyClass
+
+  const isPermanentDarkRoute =
+    pathname === '/' ||
+    pathname === '/login' ||
+    pathname === '/signup' ||
+    Boolean(pathname?.startsWith('/auth')) ||
+    Boolean(pathname?.startsWith('/calculators'))
+
+  const isNoHeaderRoute =
+    isPermanentDarkRoute ||
+    pathname === '/create-profile' ||
+    pathname === '/add-job' ||
+    pathname === '/project-schedule/gantt-chart'
 
   if (pathname === '/') {
     title = 'Homepage'
-    bodyClass = 'bg-base-100'
-  } else if (pathname === '/project-schedule/gantt-chart') {
-    title = 'gantt-chart'
-    bodyClass = 'bg-canvas'
-  } else {
-    bodyClass = 'bg-base-100'
+  } else if (pathname === '/login') {
+    title = 'Sign In'
+  } else if (pathname === '/signup') {
+    title = 'Create Account'
   }
 
+  const effectiveTheme = isPermanentDarkRoute ? 'dakiy-dark' : theme
+  const bodyClass = isPermanentDarkRoute ? 'bg-canvas text-concrete' : 'bg-base-100'
+
   return (
-    <html data-theme={theme} id="app" lang="en" className={`${bodyClass} ${fontVariables}`}>
+    <html data-theme={effectiveTheme} id="app" lang="en" className={`${bodyClass} ${fontVariables}`}>
       <head>
         <title>{title}</title>
         <meta name="google-site-verification" content="bbtqEfiTeo-LGg_EzJ5UE-jPXO65wZh074_bkgVXZ0A" />
       </head>
       <Context>
-        <body
-          className="!scroll-smooth font-Jakarta text-concrete"
-        >
+        <body className="!scroll-smooth font-Jakarta text-concrete">
           <ToastProvider>
-            {pathname !== '/project-schedule/gantt-chart' &&
-
-              pathname !== '/' &&
-              pathname !== 'create-profile' &&
-              pathname !== '/add-job' &&
-              pathname !== '/create-profile' &&
-              pathname !== '/auth/set-password' ? (
-              <Header children={children} />
-            ) : (
-              children
-            )}
+            {!isNoHeaderRoute ? <Header>{children}</Header> : children}
           </ToastProvider>
           <Analytics />
           <SpeedInsights />

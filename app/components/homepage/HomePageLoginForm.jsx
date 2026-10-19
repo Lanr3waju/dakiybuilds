@@ -103,9 +103,7 @@ function HomePageLoginForm({ initialMode = 'login' }) {
   const { email, password, retypePassword } = formErrors
 
   return (
-    <section
-      className="mx-auto max-w-xl rounded-lg border border-line bg-canvas p-6 text-left leading-relaxed md:mx-0"
-    >
+    <section className="w-full text-left leading-relaxed">
       <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
         {createAccount ? 'Create account' : 'Log in'}
       </p>

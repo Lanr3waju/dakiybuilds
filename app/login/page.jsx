@@ -1,7 +1,6 @@
 import { redirect } from 'next/navigation'
 import userSession from '../components/utils/userSession'
 import HomePageLoginForm from '../components/homepage/HomePageLoginForm'
-import Logo from '../components/utils/Logo'
 import Link from 'next/link'
 
 export const metadata = {
@@ -18,25 +17,76 @@ export default async function LoginPage({ searchParams }) {
   const mode = searchParams?.mode === 'signup' || searchParams?.signup === 'true' ? 'signup' : 'login'
 
   return (
-    <div className="relative flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-12 text-concrete sm:px-6 lg:px-8">
+    <div className="relative flex h-[100dvh] max-h-screen w-full flex-col items-center justify-center overflow-hidden bg-canvas px-4 text-concrete sm:px-6">
       {/* Background blueprint grid styling */}
-      <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(#262626_1px,transparent_1px)] [background-size:16px_16px]" />
+      <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(#262626_1px,transparent_1px)] [background-size:20px_20px]" />
 
-      <div className="relative z-10 w-full max-w-md">
-        <div className="mb-8 flex flex-col items-center text-center">
-          <Link href="https://dakiybuilds.com" className="transition-transform hover:scale-105">
-            <Logo tone="light" />
+      <div className="relative z-10 flex w-full max-w-md flex-col items-center justify-center">
+        {/* Prominent Logo & Slogan Header */}
+        <div className="mb-6 flex flex-col items-center">
+          <Link
+            href="https://dakiybuilds.com"
+            className="group inline-flex flex-col items-end transition-transform hover:scale-[1.02]"
+            title="dakiyBuilds - Return to homepage"
+          >
+            <div className="flex items-center gap-3">
+              <svg
+                viewBox="0 0 48 48"
+                className="h-10 w-10 shrink-0 md:h-12 md:w-12"
+                role="img"
+                aria-label="dakiyBuilds Logo Mark"
+              >
+                <path
+                  d="M6 16V6h10"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M42 16V6H32"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M6 32v10h10"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <path
+                  d="M42 32v10H32"
+                  fill="none"
+                  stroke="#FFFFFF"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="24" cy="24" r="5" fill="#FF6A13" />
+              </svg>
+              <span className="font-Jakarta text-3xl font-black leading-none tracking-tight text-concrete md:text-4xl">
+                dakiy<span className="font-light text-safety">Builds</span>
+              </span>
+            </div>
+            <span className="mt-1.5 font-Roboto text-[11px] font-medium tracking-[0.22em] uppercase text-steel/80">
+              Build Smart. Build Great.
+            </span>
           </Link>
-          <p className="mt-3 font-Roboto text-xs uppercase tracking-widest text-steel">
-            Web Application Portal
-          </p>
         </div>
 
-        <div className="rounded-2xl border border-line bg-panel/95 p-6 shadow-2xl backdrop-blur-sm sm:p-8">
+        {/* Centralized Form Card */}
+        <div className="w-full rounded-2xl border border-line bg-panel/95 p-6 shadow-2xl backdrop-blur-md sm:p-8">
           <HomePageLoginForm initialMode={mode} />
         </div>
 
-        <div className="mt-6 text-center">
+        {/* Return Link */}
+        <div className="mt-4 text-center">
           <Link
             href="https://dakiybuilds.com"
             className="font-Roboto text-xs tracking-wider text-steel transition-colors hover:text-chalk"
