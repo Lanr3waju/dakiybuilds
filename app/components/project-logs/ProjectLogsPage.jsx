@@ -3,9 +3,9 @@ import LoadingScreen from '../utils/LoadingScreen'
 import { useContext, useEffect, useState } from 'react'
 import AddLogs from './AddLogs'
 import { getLogs } from './supabaseTables'
-import Link from 'next/link'
 import { DakiyStore } from '@/context/context'
 import ProjectLogByTitles from './ProjectLogByTitles'
+import ProjectEmptyState from '../utils/ProjectEmptyState'
 import { Add, Close } from '@mui/icons-material'
 
 function ProjectLogsPage() {
@@ -76,15 +76,10 @@ function ProjectLogsPage() {
           </div>
         </div>
       ) : (
-        <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
-          <h1 className="max-w-md rounded-xl border-2 border-safety bg-safety/10 p-6 text-center font-Jakarta text-lg font-bold text-safety">
-            Add and Select a Project{' '}
-            <Link className="underline" href="/all-jobs">
-              Here
-            </Link>{' '}
-            to access the Logs
-          </h1>
-        </div>
+        <ProjectEmptyState
+          title="No Daily Logs Selected"
+          description="Select or create a project to record daily site activities, track weather conditions and manpower, and review historical shifts."
+        />
       )}
     </>
   )

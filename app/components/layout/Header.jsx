@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { usePathname, useRouter } from 'next/navigation'
 import { ArrowBack, Close, ChevronLeft, Menu } from '@mui/icons-material'
 import { SidebarNav, ProjectSwitcher } from './ListItems.js'
+import TopProjectSelector from './TopProjectSelector'
 import Logo from '../utils/Logo'
 import removeForwardSlash from '../utils/removeForwardSlash.js'
 
@@ -26,25 +27,30 @@ export default function DashboardComponent({ children }) {
   return (
     <div className="min-h-screen">
       {/* ---------- Mobile top bar ---------- */}
-      <header className="sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-line bg-canvas px-4 py-3 md:hidden">
-        <button
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open menu"
-          className="rounded-lg border border-line bg-panel p-2 text-concrete shadow-sm"
-        >
-          <Menu />
-        </button>
-        <h1 className="truncate font-Jakarta text-sm font-bold text-concrete">
-          {title}
-        </h1>
-        <button
-          disabled={isDashboardHome}
-          onClick={() => router.back()}
-          aria-label="Go back"
-          className="rounded-lg border border-line bg-panel p-2 text-concrete shadow-sm disabled:opacity-30"
-        >
-          <ArrowBack fontSize="small" />
-        </button>
+      <header className="sticky top-0 z-40 flex items-center justify-between gap-2 border-b border-line bg-canvas px-3 py-2.5 md:hidden">
+        <div className="flex items-center gap-2 truncate">
+          <button
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open menu"
+            className="rounded-lg border border-line bg-panel p-2 text-concrete shadow-sm shrink-0"
+          >
+            <Menu fontSize="small" />
+          </button>
+          <h1 className="truncate font-Jakarta text-xs font-bold text-concrete">
+            {title}
+          </h1>
+        </div>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <TopProjectSelector isMobile={true} />
+          <button
+            disabled={isDashboardHome}
+            onClick={() => router.back()}
+            aria-label="Go back"
+            className="rounded-lg border border-line bg-panel p-2 text-concrete shadow-sm disabled:opacity-30 shrink-0"
+          >
+            <ArrowBack fontSize="small" />
+          </button>
+        </div>
       </header>
 
       {/* ---------- Mobile drawer ---------- */}
@@ -103,17 +109,22 @@ export default function DashboardComponent({ children }) {
           collapsed ? 'md:ml-[76px]' : 'md:ml-64'
         }`}
       >
-        <header className="sticky top-0 z-20 hidden items-center justify-between border-b border-line bg-canvas px-6 py-4 md:flex">
-          <h1 className="font-Jakarta text-lg font-bold uppercase tracking-wide text-concrete">
-            {title}
-          </h1>
-          <button
-            disabled={isDashboardHome}
-            onClick={() => router.back()}
-            className="flex items-center gap-2 rounded-lg border border-line bg-panel px-3.5 py-2 font-Roboto text-sm font-medium text-concrete shadow-sm transition-colors hover:border-chalk hover:text-chalk disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            <ArrowBack fontSize="small" /> Back
-          </button>
+        <header className="sticky top-0 z-20 hidden items-center justify-between border-b border-line bg-canvas px-6 py-3.5 md:flex">
+          <div>
+            <h1 className="font-Jakarta text-lg font-bold uppercase tracking-wide text-concrete">
+              {title}
+            </h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <TopProjectSelector isMobile={false} />
+            <button
+              disabled={isDashboardHome}
+              onClick={() => router.back()}
+              className="flex items-center gap-2 rounded-lg border border-line bg-panel px-3.5 py-2 font-Roboto text-sm font-medium text-concrete shadow-sm transition-colors hover:border-chalk hover:text-chalk disabled:cursor-not-allowed disabled:opacity-30"
+            >
+              <ArrowBack fontSize="small" /> Back
+            </button>
+          </div>
         </header>
         <main className="min-h-screen bg-base-100">{children}</main>
       </div>

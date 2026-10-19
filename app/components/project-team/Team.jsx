@@ -3,8 +3,8 @@ import { DakiyStore } from '@/context/context'
 import TeamMembers from './TeamMembers'
 import PermissionChecklist from './PermissionChecklist'
 import LoadingScreen from '../utils/LoadingScreen'
+import ProjectEmptyState from '../utils/ProjectEmptyState'
 import { useContext, useEffect, useState } from 'react'
-import Link from 'next/link'
 import { getTeamMembers, addTeamMember, sendTeamInviteEmail } from './supabaseTables'
 import { useToast } from '../utils/Toast'
 import { usePermissions } from '../utils/usePermissions'
@@ -163,15 +163,10 @@ function Team() {
       />
     </div>
   ) : (
-    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
-      <h1 className="max-w-md rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
-        Add and Select a Project{' '}
-        <Link className="underline" href="/all-jobs">
-          Here
-        </Link>{' '}
-        to access the project team members
-      </h1>
-    </div>
+    <ProjectEmptyState
+      title="No Project Team Selected"
+      description="Select or create a project to manage crew member permissions, invite subcontractors and clients, and assign project roles."
+    />
   )
 }
 

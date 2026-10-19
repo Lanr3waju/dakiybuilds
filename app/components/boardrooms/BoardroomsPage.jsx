@@ -6,6 +6,7 @@ import { usePermissions } from '../utils/usePermissions'
 import { getTeamMembers } from '../project-team/supabaseTables'
 import { getBoardrooms, createBoardroom, deleteBoardroom } from './supabaseTables'
 import { createClient } from '@/app/components/utils/supabase/client'
+import ProjectEmptyState from '../utils/ProjectEmptyState'
 import { ChatSharp, AddCircleOutline } from '@mui/icons-material'
 
 const supabase = createClient()
@@ -85,9 +86,10 @@ function BoardroomsPage() {
 
   if (!projectId) {
     return (
-      <main className="p-4">
-        <p className="text-center opacity-70">Select a project first.</p>
-      </main>
+      <ProjectEmptyState
+        title="No Project Boardroom Selected"
+        description="Select or create a project to open dedicated team communication channels, site supervisor boardrooms, and contractor chat."
+      />
     )
   }
 

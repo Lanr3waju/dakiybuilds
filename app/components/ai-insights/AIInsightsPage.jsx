@@ -7,6 +7,7 @@ import ForecastTab from './ForecastTab'
 import SummaryTab from './SummaryTab'
 import ChatTab from './ChatTab'
 import ReportGeneratorTab from './ReportGeneratorTab'
+import ProjectEmptyState from '../utils/ProjectEmptyState'
 import { AssessmentOutlined, Timeline, ChatBubbleOutline, Summarize } from '@mui/icons-material'
 
 const TABS = [
@@ -27,11 +28,10 @@ function AIInsightsPage() {
 
   if (!project?.id) {
     return (
-      <main className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
-        <p className="font-Jakarta text-sm text-steel">
-          Select a project to see its AI insights.
-        </p>
-      </main>
+      <ProjectEmptyState
+        title="No Project Selected for AI Analysis"
+        description="Select or create a project to generate predictive forecasts, daily site summaries, executive client reports, and chat with AI."
+      />
     )
   }
 

@@ -8,6 +8,7 @@ import { deleteProject } from './supabaseTables'
 import { useToast } from '../utils/Toast'
 import { usePermissions } from '../utils/usePermissions'
 import LoadingScreen from '../utils/LoadingScreen'
+import ProjectEmptyState from '../utils/ProjectEmptyState'
 
 function ProjectSettingsPage() {
   const router = useRouter()
@@ -17,6 +18,15 @@ function ProjectSettingsPage() {
   const { settings_manage, loading: permissionsLoading } = usePermissions()
   const [isDeleting, setIsDeleting] = useState(false)
   const [confirmText, setConfirmText] = useState('')
+
+  if (!project?.id) {
+    return (
+      <ProjectEmptyState
+        title="No Project Selected for Settings"
+        description="Select or create a project to configure project information, update client details, record variations, or manage settings."
+      />
+    )
+  }
 
   const handleDelete = async () => {
     if (!project?.id || confirmText !== project.name) return

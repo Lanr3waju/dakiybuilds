@@ -1,8 +1,9 @@
 'use client'
 import LoadingScreen from '../utils/LoadingScreen'
-import { useContext } from 'react'
-import Link from 'next/link'
+import { useContext, useState } from 'react'
 import Payments from './Payments'
+import ChangeOrdersRegister from './ChangeOrdersRegister'
+import ProjectEmptyState from '../utils/ProjectEmptyState'
 import { DakiyStore } from '@/context/context'
 import addCommasToMoney from '../utils/addCommasToNos'
 import ExpenditureRegistrationModal from './ExpenditureRegistrationModal'
@@ -10,11 +11,20 @@ import BudgetRegistrationModal from './BudgettingRegistrationModal'
 import BudgetExpenditureChart from './BudgetExpenditureChart.jsx.jsx'
 import Alert from '../utils/Alert'
 import { usePermissions } from '../utils/usePermissions'
-import { Add, Tune, AccountBalanceWallet, ReceiptLong, TrendingUp, Savings } from '@mui/icons-material'
+import {
+  Add,
+  Tune,
+  AccountBalanceWallet,
+  ReceiptLong,
+  TrendingUp,
+  Savings,
+  HistoryEdu,
+} from '@mui/icons-material'
 
 function ProjectFinancePage() {
-  const { loading, project, workingProjectSumAndDate, totalBudget, totalExpenditure } = useContext(DakiyStore)
+  const { loading, project, workingProjectSumAndDate, totalBudget, totalExpenditure, expenditures } = useContext(DakiyStore)
   const { expenditure_view, expenditure_add, budget_view, budget_edit, loading: permissionsLoading } = usePermissions()
+  const [activeFinanceTab, setActiveFinanceTab] = useState('expenditures')
   const currency = project?.currency || 'USD'
   const contractSum = workingProjectSumAndDate?.workingProjectContractSum || 0
   const spendPercent = contractSum > 0 ? Math.round((totalExpenditure / contractSum) * 100) : 0
@@ -148,16 +158,46 @@ function ProjectFinancePage() {
         </div>
       )}
 
-      {/* Itemized Payments Register */}
-      {expenditure_view && (
-        <section className="mt-8">
-          <p className="font-Jakarta text-xs font-semibold uppercase tracking-[0.2em] text-chalk">
-            Ledger
-          </p>
-          <h2 className="mt-0.5 font-Jakarta text-lg font-bold uppercase text-concrete">
-            Itemized Expenditures Log
-          </h2>
+      {/* Finance Navigation Tabs */}
+      <div className="mt-8 flex gap-2 border-b border-line">
+        {expenditure_view && (
+          <button
+            onClick={() => setActiveFinanceTab('expenditures')}
+            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 font-Jakarta text-xs font-bold uppercase tracking-wider transition-colors ${
+              activeFinanceTab === 'expenditures'
+                ? 'border-safety bg-safety/5 text-safety'
+                : 'border-transparent text-steel hover:bg-canvas/50 hover:text-concrete'
+            }`}
+          >
+            <ReceiptLong fontSize="small" />
+            Expenditures Log ({expenditures?.length || 0})
+          </button>
+        )}
+
+        <button
+          onClick={() => setActiveFinanceTab('variations')}
+          className={`inline-flex items-center gap-2 border-b-2 px-4 py-2.5 font-Jakarta text-xs font-bold uppercase tracking-wider transition-colors ${
+            activeFinanceTab === 'variations'
+              ? 'border-safety bg-safety/5 text-safety'
+              : 'border-transparent text-steel hover:bg-canvas/50 hover:text-concrete'
+          }`}
+        >
+          <HistoryEdu fontSize="small" />
+          Change Orders & Variations
+        </button>
+      </div>
+
+      {/* Tab 1: Itemized Expenditures Register */}
+      {activeFinanceTab === 'expenditures' && expenditure_view && (
+        <section className="mt-4">
           <Payments />
+        </section>
+      )}
+
+      {/* Tab 2: Change Orders Register */}
+      {activeFinanceTab === 'variations' && (
+        <section className="mt-4">
+          <ChangeOrdersRegister />
         </section>
       )}
 
@@ -168,15 +208,10 @@ function ProjectFinancePage() {
       )}
     </div>
   ) : (
-    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
-      <h1 className="max-w-md rounded-xl border-2 border-safety bg-safety/10 p-6 text-center font-Jakarta text-lg font-bold text-safety">
-        Add and Select a Project{' '}
-        <Link className="underline" href="/all-jobs">
-          Here
-        </Link>{' '}
-        to access the Project&apos;s Finances
-      </h1>
-    </div>
+    <ProjectEmptyState
+      title="No Project Finances Selected"
+      description="Select or create a project to track itemized expenditures, manage category budget burn, and audit client change orders."
+    />
   )
 }
 

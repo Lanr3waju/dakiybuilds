@@ -161,3 +161,35 @@ These are genuinely unresolved - not answered here, deliberately.
 - **AI provider / privacy strategy:** should the product continue on free-tier AI, or move to paid infrastructure? Should there be stronger privacy guarantees for some users? What project information is acceptable to send to an external AI service? Should users be able to opt out of AI processing?
 - **Offline support:** not currently available - whether it's worth building remains open.
 - **Multi-currency:** not currently supported - whether it's needed for the initial target market, or can be deferred, remains open.
+
+---
+
+## 12. Recommended Pricing Model & Commercial Strategy
+
+### A. Pre-Launch Strategy: The "Founding Contractor Pilot"
+* **Status**: In progress for initial user onboarding.
+* **Model**: 100% Free VIP 60-Day Pilot with white-glove onboarding directly by the founder.
+* **Offer**: The founder personally configures the contractor's first live job, inputs the schedule/Gantt chart, maps budget categories, and walks their site supervisor or crew through mobile logging.
+* **Exchange**: The contractor commits to running a real project on the platform and providing weekly feedback, usability hurdles, and a quote/case-study upon successful completion.
+
+### B. Commercial Subscription Tiers (Post-Launch)
+
+| Tier | Price | Target Audience | Limits & Features |
+| :--- | :--- | :--- | :--- |
+| **Free Public Tools** | **$0 / mo** (Free Forever) | Estimators, quantity surveyors, sub-trades | Unlimited calculations on `dakiybuilds.online` (concrete, rebar, masonry, drywall, excavation, cost), PDF & clipboard spec sheet exports. No account required. |
+| **Starter Contractor** | **$49 / mo**<br>($39/mo billed annually) | Independent subcontractors, trade specialists, single-crew builders | Up to 3 active projects, unlimited crew/team members, visual Gantt schedules, mobile daily site logs, budget vs. actual expense tracking, document storage. |
+| **Pro Builder** *(Recommended)* | **$99 / mo**<br>($79/mo billed annually) | Growing general contractors, commercial project managers | Up to 10 active projects, automated AI daily project briefings, predictive risk & delay forecasting, project boardroom chat with email dispatch, change order tracking. |
+| **Commercial GC** | **$199 / mo** | Mid-size general contracting firms, multi-site developers | Unlimited active projects, custom company branding on PDF reports, multi-tier granular permissions, priority founder WhatsApp support, client portal boardroom access. |
+
+### C. AI Data Privacy & Unit Economics Architecture
+* **The Privacy Requirement**: Construction clients and commercial builders treat budgets, site delay disputes, and contractor pricing as confidential business data. The Google AI Studio free tier carries terms allowing Google to log and review prompts for model training, creating customer friction.
+* **The Solution**: Enabling **Google Cloud / Google AI Studio Pay-As-You-Go** billing immediately triggers Google's commercial API terms:
+  1. **Strict Data Confidentiality**: Customer prompts, project logs, budget figures, and completions are **never used to train Google models**.
+  2. **Zero Ingestion Risk**: Data in transit is encrypted (TLS 1.3) and ephemeral at the inference layer.
+* **Unit Economics (Gemini Flash)**:
+  * Input tokens: ~$0.075 / 1,000,000 tokens.
+  * Output tokens: ~$0.30 / 1,000,000 tokens.
+  * A standard daily project summary consumes ~1,000 tokens ($0.0001 per summary).
+  * 30 daily summaries across a full month for an active job cost **~$0.003 (less than a third of one US cent)**.
+  * Running on paid billing costs less than $1/month across dozens of active projects while allowing DakiyBuilds to market full commercial data privacy compliance.
+

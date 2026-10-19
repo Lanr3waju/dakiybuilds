@@ -1,6 +1,5 @@
 'use client'
 import LoadingScreen from '../utils/LoadingScreen'
-import Link from 'next/link'
 import Greeting from './greeting/Greeting.jsx'
 import Weather from './getCurrentWeather/Weather.jsx'
 import GetDate from './greeting/GetDate.jsx'
@@ -21,6 +20,7 @@ import addCommasToMoney from '../utils/addCommasToNos.js'
 import Alert from '../utils/Alert.jsx'
 import getTimelineUrgency from '../utils/getTimelineUrgency.js'
 import { useToast } from '../utils/Toast.jsx'
+import ProjectEmptyState from '../utils/ProjectEmptyState.jsx'
 
 export default function DashboardComponent() {
   const {
@@ -119,14 +119,9 @@ export default function DashboardComponent() {
       </div>
     </div>
   ) : (
-    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
-      <h1 className="max-w-md rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
-        Add and Select a Project{' '}
-        <Link className="underline" href="/all-jobs">
-          Here
-        </Link>{' '}
-        to access the Dashboard
-      </h1>
-    </div>
+    <ProjectEmptyState
+      title="No Active Project Selected"
+      description="Select an existing job from your workspace or create a new project to open your project dashboard, KPIs, and live tracking."
+    />
   )
 }

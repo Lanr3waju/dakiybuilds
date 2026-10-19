@@ -8,6 +8,7 @@ import { DakiyStore } from '@/context/context'
 import Link from 'next/link'
 import extractDate from '../utils/extractDateFromTimestamp'
 import { getResources } from './supabaseTables'
+import ProjectEmptyState from '../utils/ProjectEmptyState'
 
 function ProjectSchedulePage() {
   const [resources, setResources] = useState([])
@@ -95,15 +96,10 @@ function ProjectSchedulePage() {
       </section>
     </div>
   ) : (
-    <div className="flex min-h-screen items-center justify-center bg-canvas p-4">
-      <h1 className="max-w-md rounded-lg border-2 border-safety bg-safety/10 p-6 text-center font-Roboto text-lg font-bold text-safety">
-        Add and Select a Project{' '}
-        <Link className="underline" href="/all-jobs">
-          Here
-        </Link>{' '}
-        to access the Schedules
-      </h1>
-    </div>
+    <ProjectEmptyState
+      title="No Schedule Available"
+      description="Select or create a project to manage task dependencies, view interactive Gantt charts, and track site material deliveries."
+    />
   )
 }
 
