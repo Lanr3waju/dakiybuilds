@@ -35,6 +35,8 @@ export default function RootLayout({ children }) {
     pathname === '/' ||
     pathname === '/login' ||
     pathname === '/signup' ||
+    pathname === '/analytics' ||
+    Boolean(pathname?.startsWith('/analytics')) ||
     Boolean(pathname?.startsWith('/auth')) ||
     Boolean(pathname?.startsWith('/calculators'))
 
@@ -50,6 +52,10 @@ export default function RootLayout({ children }) {
     title = 'Sign In'
   } else if (pathname === '/signup') {
     title = 'Create Account'
+  } else if (pathname === '/analytics' || pathname === '/calculators/analytics') {
+    title = 'Usage Telemetry & Analytics'
+  } else if (pathname === '/calculators') {
+    title = 'Free Construction Calculators'
   }
 
   const effectiveTheme = isPermanentDarkRoute ? 'dakiy-dark' : theme

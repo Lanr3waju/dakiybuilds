@@ -12,7 +12,13 @@ export async function POST(req) {
     } = body
 
     const userAgent = req.headers.get('user-agent') || 'unknown'
-    const referrer = req.headers.get('referer') || ''
+    // Prioritize client's actual document.referrer or UTM details over the internal API request URL
+    const referrer =
+      details.documentReferrer ||
+      details.referrer ||
+      body.referrer ||
+      req.headers.get('referer') ||
+      ''
     const country =
       req.headers.get('x-vercel-ip-country') ||
       req.headers.get('cf-ipcountry') ||
@@ -27,7 +33,7 @@ export async function POST(req) {
         unit_system: unitSystem,
         details: details,
         user_agent: userAgent.slice(0, 255),
-        referrer: referrer.slice(0, 255),
+        referrer: String(referrer).slice(0, 255),
         country: country,
       },
     ])

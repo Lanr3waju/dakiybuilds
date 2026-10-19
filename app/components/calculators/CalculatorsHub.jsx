@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import CalculatorNav from './CalculatorNav'
 import ConcreteCalculator from './ConcreteCalculator'
 import MasonryCalculator from './MasonryCalculator'
@@ -30,15 +30,20 @@ const TABS = [
 export default function CalculatorsHub() {
   const [unitSystem, setUnitSystem] = useState('metric')
   const [activeTab, setActiveTab] = useState('concrete')
+  const referralInfoRef = useRef(null)
 
   // Log events to Supabase via /api/calculator-event
   const logEvent = useCallback((eventType, calculatorType, details = {}) => {
     try {
+      const mergedDetails = {
+        ...(referralInfoRef.current || {}),
+        ...details,
+      }
       const payload = JSON.stringify({
         eventType,
         calculatorType,
         unitSystem,
-        details,
+        details: mergedDetails,
       })
 
       if (typeof window !== 'undefined' && navigator.sendBeacon) {
@@ -55,6 +60,55 @@ export default function CalculatorsHub() {
       // Safe non-blocking telemetry
     }
   }, [unitSystem])
+
+  // Track initial page arrival and external referrer (cached in sessionStorage for session lifetime)
+  useEffect(() => {
+    try {
+      if (typeof window !== 'undefined') {
+        const searchParams = new URLSearchParams(window.location.search)
+        let saved = null
+        try {
+          const raw = sessionStorage.getItem('dakiy_calc_referrer')
+          if (raw) saved = JSON.parse(raw)
+        } catch {
+          // ignore
+        }
+
+        const currentDocRef = document.referrer || ''
+        const currentUtmSource = searchParams.get('utm_source') || ''
+
+        if (!saved || (!saved.documentReferrer && currentDocRef) || (!saved.utm_source && currentUtmSource)) {
+          saved = {
+            documentReferrer: currentDocRef,
+            utm_source: currentUtmSource || saved?.utm_source || '',
+            utm_medium: searchParams.get('utm_medium') || saved?.utm_medium || '',
+            utm_campaign: searchParams.get('utm_campaign') || saved?.utm_campaign || '',
+            ref: searchParams.get('ref') || saved?.ref || '',
+          }
+          try {
+            sessionStorage.setItem('dakiy_calc_referrer', JSON.stringify(saved))
+          } catch {
+            // ignore
+          }
+        }
+
+        referralInfoRef.current = saved
+
+        // Log page view once per tab session
+        const hasLoggedView = sessionStorage.getItem('dakiy_calc_view_logged')
+        if (!hasLoggedView) {
+          logEvent('page_view', 'calculator_hub', saved)
+          try {
+            sessionStorage.setItem('dakiy_calc_view_logged', '1')
+          } catch {
+            // ignore
+          }
+        }
+      }
+    } catch {
+      // Non-blocking
+    }
+  }, [logEvent])
 
   const handleLogCalculation = useCallback((data) => {
     logEvent('calculation', data.type, { summary: data.summary, ...data.details })
@@ -266,11 +320,11 @@ export default function CalculatorsHub() {
         <footer className="mt-16 border-t border-line/60 bg-canvas px-4 py-8 text-center font-Roboto text-xs text-steel">
           <div className="flex flex-wrap items-center justify-center gap-6">
             <a href="https://dakiybuilds.com" className="hover:text-chalk">
-              dakiybuilds.com (Marketing Website)
+              dakiybuilds.com
             </a>
             <span>•</span>
             <a href="https://dakiybuilds.app/login" className="hover:text-chalk">
-              dakiybuilds.app (Web App Portal)
+              dakiybuilds.app
             </a>
             <span>•</span>
             <a href="/analytics" className="hover:text-chalk">
