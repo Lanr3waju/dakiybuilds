@@ -1,0 +1,63 @@
+'use client'
+
+import Logo from '../utils/Logo'
+import Link from 'next/link'
+import {
+  SquareFootRounded,
+  BarChartRounded,
+  LaunchRounded,
+  SwapHorizRounded,
+} from '@mui/icons-material'
+
+export default function CalculatorNav({ unitSystem, setUnitSystem, onTrackCta }) {
+  return (
+    <header className="sticky top-0 z-50 flex w-full flex-wrap items-center justify-between border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur md:px-10">
+      <div className="flex items-center gap-3">
+        <Link href="/" className="flex items-center gap-2">
+          <Logo tone="light" />
+        </Link>
+        <span className="hidden items-center gap-1.5 rounded-full border border-safety/30 bg-safety/10 px-2.5 py-0.5 font-Roboto text-[11px] font-semibold uppercase tracking-wider text-safety sm:flex">
+          <SquareFootRounded style={{ fontSize: 13 }} />
+          Online Tools
+        </span>
+      </div>
+
+      <div className="flex items-center gap-2 sm:gap-4">
+        {/* Unit Toggle Button */}
+        <button
+          onClick={() => {
+            const next = unitSystem === 'metric' ? 'imperial' : 'metric'
+            setUnitSystem(next)
+          }}
+          className="flex cursor-pointer items-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-1.5 font-Roboto text-xs font-medium text-concrete transition-colors hover:border-chalk hover:text-chalk"
+          title="Toggle Unit System"
+        >
+          <SwapHorizRounded fontSize="small" className="text-safety" />
+          <span className="capitalize">{unitSystem}</span>
+          <span className="text-[10px] text-steel">
+            ({unitSystem === 'metric' ? 'm / kg' : 'ft / lbs'})
+          </span>
+        </button>
+
+        {/* Analytics Link */}
+        <Link
+          href="/analytics"
+          className="hidden items-center gap-1.5 rounded-lg border border-line px-3 py-1.5 font-Roboto text-xs text-steel transition-colors hover:border-chalk hover:text-chalk md:flex"
+        >
+          <BarChartRounded fontSize="small" />
+          <span>Live Stats</span>
+        </Link>
+
+        {/* dakiyBuilds App Upsell CTA */}
+        <a
+          href="https://dakiybuilds.app/login"
+          onClick={() => onTrackCta?.('nav_login')}
+          className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-safety px-3.5 py-1.5 font-Roboto text-xs font-semibold uppercase tracking-wider text-white transition-all hover:brightness-110 md:px-5 md:py-2"
+        >
+          <span>Launch dakiyBuilds</span>
+          <LaunchRounded style={{ fontSize: 14 }} />
+        </a>
+      </div>
+    </header>
+  )
+}

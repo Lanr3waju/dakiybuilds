@@ -27,6 +27,18 @@ function HeroSection() {
             <span className="text-steel">Construction Project Management</span>
           </div>
 
+          {/* Online Calculator Hub Announcement Banner */}
+          <div className="mt-4">
+            <a
+              href="https://dakiybuilds.online"
+              className="group inline-flex items-center gap-2 rounded-lg border border-safety/40 bg-panel/90 px-3.5 py-1.5 font-Roboto text-xs text-concrete shadow-sm backdrop-blur transition-all hover:border-safety hover:bg-safety/10"
+            >
+              <span className="rounded bg-safety px-1.5 py-0.5 text-[9px] font-bold text-white uppercase">Free Tool</span>
+              <span className="text-steel group-hover:text-chalk">Need to estimate materials?</span>
+              <span className="font-semibold text-safety underline decoration-safety/50 underline-offset-2">Try Free Contractor Calculators →</span>
+            </a>
+          </div>
+
           <h1 className="mt-5 font-Jakarta text-4xl font-black uppercase leading-[1.04] tracking-tight text-concrete sm:text-5xl md:text-6xl xl:text-7xl">
             Run every job <br />
             <span className="text-safety">from one screen</span>

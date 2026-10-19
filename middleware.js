@@ -9,6 +9,7 @@ export async function middleware(req) {
 
   const isCom = host.includes('dakiybuilds.com')
   const isApp = host.includes('dakiybuilds.app')
+  const isOnline = host.includes('dakiybuilds.online')
 
   // Helper to construct a redirect while preserving refreshed Supabase session cookies
   const createRedirect = (targetUrl) => {
@@ -19,7 +20,44 @@ export async function middleware(req) {
     return redirectRes
   }
 
-  // 1. DOMAIN: dakiybuilds.com (Marketing website only)
+  // Helper to construct a rewrite while preserving refreshed Supabase session cookies
+  const createRewrite = (targetPath) => {
+    const rewriteRes = NextResponse.rewrite(new URL(targetPath, req.url))
+    sessionRes.cookies.getAll().forEach((c) => {
+      rewriteRes.cookies.set(c.name, c.value, c)
+    })
+    return rewriteRes
+  }
+
+  // 1. DOMAIN: dakiybuilds.online (Free Contractor Calculators & Telemetry)
+  if (isOnline) {
+    if (pathname === '/') {
+      return createRewrite('/calculators')
+    }
+    if (pathname === '/analytics') {
+      return createRewrite('/calculators/analytics')
+    }
+
+    const isAppRoute =
+      pathname === '/login' ||
+      pathname === '/signup' ||
+      pathname.startsWith('/auth') ||
+      pathname.startsWith('/dakiyboard') ||
+      pathname.startsWith('/all-jobs') ||
+      pathname.startsWith('/add-job') ||
+      pathname.startsWith('/project-') ||
+      pathname.startsWith('/boardrooms') ||
+      pathname.startsWith('/ai-insights') ||
+      pathname.startsWith('/portfolio') ||
+      pathname.startsWith('/account-settings') ||
+      pathname.startsWith('/create-profile')
+
+    if (isAppRoute) {
+      return createRedirect(`https://dakiybuilds.app${pathname}${search}`)
+    }
+  }
+
+  // 2. DOMAIN: dakiybuilds.com (Marketing website only)
   if (isCom) {
     // If a visitor attempts to access app/dashboard or login routes on .com, redirect to dakiybuilds.app
     const isAppRoute =
@@ -41,7 +79,7 @@ export async function middleware(req) {
     }
   }
 
-  // 2. DOMAIN: dakiybuilds.app (Web application only)
+  // 3. DOMAIN: dakiybuilds.app (Web application only)
   if (isApp) {
     // The web application root must start from the login screen (or dashboard if logged in)
     // The marketing website should never be displayed on .app

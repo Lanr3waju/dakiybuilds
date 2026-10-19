@@ -18,17 +18,18 @@ export const THEMES = [
   'demo_cta',
   'how_it_works',
   'behind_the_build',
+  'free_calculator',
   'fun_fact',
   'joke',
   'historical_fact',
 ]
 
-// Which posts should push toward a demo request vs. just be worth
+// Which posts should push toward a demo request or free calculator vs. just be worth
 // reading/sharing on its own. Hard-CTA-ing every single post reads as
 // spammy and works against the "aim for shareability" goal - real
 // accounts earn attention with content that isn't always selling
 // something, then convert on a smaller share of posts.
-const CTA_THEMES = new Set(['problem', 'feature_explainer', 'demo_cta', 'how_it_works'])
+const CTA_THEMES = new Set(['problem', 'feature_explainer', 'demo_cta', 'how_it_works', 'free_calculator'])
 
 // Maps each theme to a graphic style (see runSocialPostCycle.js) -
 // picking a style that actually fits the content is most of what
@@ -41,6 +42,7 @@ export const THEME_STYLES = {
   demo_cta: 'bold',
   how_it_works: 'blueprint',
   behind_the_build: 'quote',
+  free_calculator: 'bold',
   fun_fact: 'stat',
   joke: 'bold',
   historical_fact: 'quote',
@@ -53,6 +55,7 @@ const THEME_BRIEFS = {
   demo_cta: 'A direct call to action: dakiyBuilds project management tailored for construction teams - request a demo now to see how it brings calm and clarity to your crew and projects.',
   how_it_works: 'Walk through the friction-free reality of how dakiyBuilds changes daily site life: job created in 60 seconds with pre-built trade sequencing, crew logs in 30 seconds from their phones as work happens, and AI hands the manager a complete morning briefing with zero chasing. Tell the story of a smooth, dispute-free build.',
   behind_the_build: 'The founding philosophy of why we built dakiyBuilds: because traditional construction software was built by accountants for desks, not for builders in the mud. Built alongside real contractors and site supervisors who were fed up with bloated enterprise tools and fragile spreadsheets.',
+  free_calculator: 'We built a 100% free, no-login online construction calculator suite at https://dakiybuilds.online for contractors and estimators. Highlight how contractors waste hours with inaccurate guesswork on concrete slab volumes, rebar tonnage, brick & CMU block counts, or messy markup vs margin math. Announce that we made our precision calculators completely free to the building community with zero signup or paywall required. Emphasize that anyone worldwide can calculate and export PDF spec sheets in seconds.',
   fun_fact: 'A genuinely interesting, true, well-known fact about construction, architecture, engineering, or famous buildings/structures - NOT about dakiyBuilds at all. Something a person in the trade would want to share because it is surprising or cool, not because it sells anything. If unsure of an exact figure or date, say so qualitatively rather than inventing a precise number.',
   joke: 'A genuinely funny, good-natured joke, one-liner, or bit of relatable humor about construction/site life/contractor life - the kind of thing that makes someone in the trade laugh and tag a coworker. Not corporate, not cringe, not a pun forced onto the product. Keep it good-natured - never punch down at any trade, nationality, or group.',
   historical_fact: 'A true, verifiable historical fact about construction, architecture, or a famous engineering feat/structure - not about dakiyBuilds. If you are not confident of an exact date/figure, describe it in general terms ("centuries ago", "one of the tallest of its time") rather than stating a precise number or date you are not sure of.',
@@ -101,11 +104,18 @@ export async function buildSocialPrompt(theme, recentPosts) {
   // the only clickable path is the profile's bio link, so Instagram
   // captions point there by name instead of repeating a dead URL.
   const SITE_URL = 'https://dakiybuilds.com'
+  const CALCULATOR_URL = 'https://dakiybuilds.online'
   const LINKEDIN_CTA_URL = `${SITE_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=organic`
+  const LINKEDIN_CALC_URL = `${CALCULATOR_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=free_calculators`
 
-  const ctaInstruction = CTA_THEMES.has(theme)
-    ? `Both captions should end with a clear call to action pointing toward requesting a demo now - never mention early access, beta, free trials, self-serve signup, or pricing. For linkedinCaption specifically: the call to action MUST include this exact URL as plain text so it renders as a clickable link: ${LINKEDIN_CTA_URL} - e.g. "Request a demo now: ${LINKEDIN_CTA_URL}". For instagramCaption specifically: Instagram never makes links in captions clickable, so do NOT include a URL - instead say "link in bio" (or equivalent) to request a demo.`
-    : "This post is meant to be genuinely worth reading/sharing on its own, not a pitch - do NOT force a call to action onto it. A light, natural mention that this is from the dakiyBuilds team is fine (e.g. in a sign-off or hashtag), but the content itself should stand alone. No 'request a demo', URL, or 'link in bio' language here."
+  let ctaInstruction = ''
+  if (theme === 'free_calculator') {
+    ctaInstruction = `Both captions should urge contractors, estimators, and builders to use our 100% free construction calculators with zero signup. For linkedinCaption specifically: the call to action MUST include this exact URL as plain text so it renders as a clickable link: ${LINKEDIN_CALC_URL} - e.g. "Try the free construction calculators: ${LINKEDIN_CALC_URL}". For instagramCaption specifically: Instagram never makes links in captions clickable, so do NOT include a URL - instead say "link in bio" (or equivalent) to try the free calculators.`
+  } else if (CTA_THEMES.has(theme)) {
+    ctaInstruction = `Both captions should end with a clear call to action pointing toward requesting a demo now - never mention early access, beta, free trials, self-serve signup, or pricing. For linkedinCaption specifically: the call to action MUST include this exact URL as plain text so it renders as a clickable link: ${LINKEDIN_CTA_URL} - e.g. "Request a demo now: ${LINKEDIN_CTA_URL}". For instagramCaption specifically: Instagram never makes links in captions clickable, so do NOT include a URL - instead say "link in bio" (or equivalent) to request a demo.`
+  } else {
+    ctaInstruction = "This post is meant to be genuinely worth reading/sharing on its own, not a pitch - do NOT force a call to action onto it. A light, natural mention that this is from the dakiyBuilds team is fine (e.g. in a sign-off or hashtag), but the content itself should stand alone. No 'request a demo', URL, or 'link in bio' language here."
+  }
 
   return `You are writing social media content for dakiyBuilds, a construction project management app. 
 Marketing Philosophy: Write like Apple. Do not list dry technical specifications. Always tell THE WHY and walk through relatable builder pain points. Start with the emotional reality of job site friction—the late-night spreadsheet panic, the disputed change order, the stand-down time on site—then introduce the breakthrough of why dakiyBuilds was built to solve it.
