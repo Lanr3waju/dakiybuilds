@@ -35,6 +35,8 @@ export default function RootLayout({ children }) {
     pathname === '/' ||
     pathname === '/login' ||
     pathname === '/signup' ||
+    pathname === '/privacy' ||
+    pathname === '/terms' ||
     pathname === '/analytics' ||
     Boolean(pathname?.startsWith('/analytics')) ||
     Boolean(pathname?.startsWith('/auth')) ||
@@ -52,6 +54,10 @@ export default function RootLayout({ children }) {
     title = 'Sign In'
   } else if (pathname === '/signup') {
     title = 'Create Account'
+  } else if (pathname === '/privacy') {
+    title = 'Privacy Policy'
+  } else if (pathname === '/terms') {
+    title = 'Terms of Service'
   } else if (pathname === '/analytics' || pathname === '/calculators/analytics') {
     title = 'Usage Telemetry & Analytics'
   } else if (pathname === '/calculators') {

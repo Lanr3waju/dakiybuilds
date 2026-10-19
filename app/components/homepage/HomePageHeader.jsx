@@ -6,6 +6,22 @@ function HomePageHeader() {
     <header className="sticky top-0 z-50 flex w-full items-center justify-between border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur md:px-10">
       <Logo tone="light" />
 
+      {/* Desktop Blueprint Section Navigation */}
+      <nav className="hidden lg:flex items-center gap-6 font-Roboto text-xs font-semibold uppercase tracking-wider text-steel">
+        <a href="#product-showcase" className="hover:text-chalk transition-colors">
+          Product Tour
+        </a>
+        <a href="#sheet-01" className="hover:text-chalk transition-colors">
+          Field Sync
+        </a>
+        <a href="#comparison" className="hover:text-chalk transition-colors">
+          Why dakiyBuilds
+        </a>
+        <a href="#how-it-works" className="hover:text-chalk transition-colors">
+          How It Works
+        </a>
+      </nav>
+
       <div className="flex items-center gap-2 md:gap-3">
         <a
           href="https://dakiybuilds.online"

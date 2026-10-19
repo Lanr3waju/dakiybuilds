@@ -15,34 +15,26 @@ export default function ContinuousBlueprintRail() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-8 border-l border-line/70 pl-2">
-          <div className="flex items-center gap-1.5">
-            <span className="h-px w-2 bg-line" />
-            <span className="tabular-nums">EL +00.0</span>
-          </div>
+        <div className="flex flex-col gap-6 border-l border-line/70 pl-2">
           <div className="flex items-center gap-1.5 text-chalk/80">
             <span className="h-px w-2 bg-chalk/60" />
             <span className="tabular-nums">SHT 01</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <span className="h-px w-2 bg-line" />
-            <span className="tabular-nums">EL +02.4</span>
           </div>
           <div className="flex items-center gap-1.5 text-chalk/80">
             <span className="h-px w-2 bg-chalk/60" />
             <span className="tabular-nums">SHT 02</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="h-px w-2 bg-line" />
-            <span className="tabular-nums">EL +04.8</span>
-          </div>
           <div className="flex items-center gap-1.5 text-chalk/80">
             <span className="h-px w-2 bg-chalk/60" />
             <span className="tabular-nums">SHT 03</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <span className="h-px w-2 bg-line" />
-            <span className="tabular-nums">EL +07.2</span>
+          <div className="flex items-center gap-1.5 text-chalk/80">
+            <span className="h-px w-2 bg-chalk/60" />
+            <span className="tabular-nums">SHT 04</span>
+          </div>
+          <div className="flex items-center gap-1.5 text-chalk/80">
+            <span className="h-px w-2 bg-chalk/60" />
+            <span className="tabular-nums">SHT 05</span>
           </div>
         </div>
 

@@ -22,7 +22,7 @@ function HeroSection() {
           {/* Architectural Sheet Stamp */}
           <div className="flex items-center gap-2.5 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
             <span className="h-2 w-2 animate-pulse rounded-full bg-safety" />
-            <span>[ SHEET 00 / 03 ]</span>
+            <span>[ SHEET 00 / 05 ]</span>
             <span className="text-line">/</span>
             <span className="text-steel">Construction Project Management</span>
           </div>
@@ -39,7 +39,7 @@ function HeroSection() {
             </a>
           </div>
 
-          <h1 className="mt-5 font-Jakarta text-4xl font-black uppercase leading-[1.04] tracking-tight text-concrete sm:text-5xl md:text-6xl xl:text-7xl">
+          <h1 className="mt-5 font-Jakarta text-3xl font-black uppercase leading-[1.08] tracking-tight text-concrete sm:text-4xl md:text-5xl lg:text-5xl xl:text-6xl">
             Run every job <br />
             <span className="text-safety">from one screen</span>
           </h1>

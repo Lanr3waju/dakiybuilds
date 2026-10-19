@@ -50,6 +50,12 @@ const HomePageFooter = () => (
           Navigate
         </p>
         <nav className="mt-3 flex flex-col gap-2 font-Roboto text-sm text-concrete">
+          <a
+            href="#product-showcase"
+            className="w-fit cursor-pointer hover:text-chalk"
+          >
+            Product Tour
+          </a>
           <ScrollLink
             to="how-it-works"
             spy={true}
@@ -61,10 +67,16 @@ const HomePageFooter = () => (
             How it works
           </ScrollLink>
           <a
+            href="https://dakiybuilds.online"
+            className="w-fit cursor-pointer text-safety hover:underline"
+          >
+            Free Calculators Hub →
+          </a>
+          <a
             href="https://dakiybuilds.app/login"
             className="w-fit cursor-pointer hover:text-chalk"
           >
-            Log in
+            Log in to Web App
           </a>
           <button
             className="w-fit cursor-pointer text-left hover:text-chalk"
@@ -78,9 +90,24 @@ const HomePageFooter = () => (
       </div>
     </div>
 
-    <p className="mt-4 font-Roboto text-xs uppercase tracking-widest text-steel">
-      dakiyBuilds — Rev. {new Date().getFullYear()}
-    </p>
+    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-line/30 pt-4 font-Roboto text-xs uppercase tracking-widest text-steel">
+      <p>
+        dakiyBuilds — Rev. {new Date().getFullYear()} — Engineered for General Contractors &amp; Trades
+      </p>
+      <div className="flex items-center gap-4 text-steel">
+        <Link href="/privacy" className="hover:text-chalk">
+          Privacy Policy
+        </Link>
+        <span>/</span>
+        <Link href="/terms" className="hover:text-chalk">
+          Terms of Service
+        </Link>
+        <span>/</span>
+        <a href="https://dakiybuilds.app/login" className="hover:text-chalk">
+          App Login
+        </a>
+      </div>
+    </div>
   </footer>
 )
 

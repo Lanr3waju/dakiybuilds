@@ -3,7 +3,9 @@
 import HomePageHeader from './HomePageHeader'
 import HomePageFooter from './HomePageFooter'
 import HeroSection from './HeroSection'
+import ProductShowcaseSection from './ProductShowcaseSection'
 import WPMSPromoSection from './WPMSPromoSection'
+import ComparisonSection from './ComparisonSection'
 import DakiybuildsPromoSection from './DakiybuildsPromoSection'
 import HowItWorksSection from './HowItWorksSection'
 import GetStartedSection from './GetStartedSection'
@@ -21,7 +23,9 @@ const HomeComponent = () => {
       {/* Unrolling Continuous Blueprint Document */}
       <main className="relative z-10 xl:pl-16">
         <HeroSection />
+        <ProductShowcaseSection />
         <WPMSPromoSection />
+        <ComparisonSection />
         <DakiybuildsPromoSection />
         <HowItWorksSection />
         <GetStartedSection />

@@ -34,7 +34,7 @@ function HowItWorksSection() {
       {/* Title Block Header */}
       <div className="flex flex-wrap items-center justify-between border-b border-line/60 pb-3 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
         <div className="flex items-center gap-2">
-          <span>[ SHEET 03 / 03 ]</span>
+          <span>[ SHEET 05 / 05 ]</span>
           <span className="text-line">/</span>
           <span className="text-steel">WORKFLOW SPECIFICATION</span>
         </div>

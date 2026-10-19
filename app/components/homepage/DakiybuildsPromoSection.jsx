@@ -22,7 +22,7 @@ function DakiybuildsPromoSection() {
         {/* Title Block Header */}
         <div className="flex flex-wrap items-center justify-between border-b border-line/40 pb-4 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
           <div className="flex items-center gap-2">
-            <span>[ SHEET 02 / 03 ]</span>
+            <span>[ SHEET 04 / 05 ]</span>
             <span className="text-line">/</span>
             <span className="text-steel">FIELD &amp; TRADE EXECUTION // THE WHY</span>
           </div>
