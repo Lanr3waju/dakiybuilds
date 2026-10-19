@@ -54,21 +54,18 @@ function GetStartedSection() {
           </ScrollRevealComponent>
 
           <ScrollRevealComponent delay={150}>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div className="mt-8 flex flex-wrap items-center gap-4">
               <a
                 id="login-signup"
                 href="https://dakiybuilds.app/login"
-                className="flex items-center gap-2 rounded-lg border border-line bg-panel px-5 py-3 font-Roboto text-xs uppercase tracking-widest text-concrete transition-colors hover:border-chalk hover:text-chalk"
+                className="flex items-center gap-2 rounded-lg border border-line bg-panel px-5 py-3 font-Roboto text-xs uppercase tracking-widest text-steel transition-colors hover:border-chalk hover:text-chalk"
               >
                 <LoginRounded fontSize="small" />
-                Already have an account? Log in
+                Existing pilot user? Log in
               </a>
-              <a
-                href="https://dakiybuilds.app/signup"
-                className="flex items-center gap-2 rounded-lg border border-line bg-canvas px-5 py-3 font-Roboto text-xs uppercase tracking-widest text-steel transition-colors hover:border-chalk hover:text-chalk"
-              >
-                Create Account →
-              </a>
+              <span className="font-Roboto text-xs text-steel">
+                New to dakiyBuilds? Complete the form on the right to claim a founder setup slot.
+              </span>
             </div>
           </ScrollRevealComponent>
         </section>

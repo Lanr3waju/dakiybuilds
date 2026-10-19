@@ -59,18 +59,23 @@ function HeroSection() {
               }}
               className="flex cursor-pointer items-center gap-2 rounded-xl bg-safety px-8 py-4 font-Roboto text-sm font-bold uppercase tracking-widest text-white shadow-lg shadow-safety/25 transition-all hover:-translate-y-0.5 hover:bg-safety/90 hover:shadow-safety/40"
             >
-              Request a demo <EventAvailableRounded fontSize="small" />
+              Request 1-on-1 Founder Walkthrough <EventAvailableRounded fontSize="small" />
             </button>
             <a
-              href="#sheet-01"
+              href="#get-started"
               onClick={(e) => {
                 e.preventDefault()
-                document.getElementById('sheet-01')?.scrollIntoView({ behavior: 'smooth' })
+                document.getElementById('get-started')?.scrollIntoView({ behavior: 'smooth' })
               }}
               className="flex items-center gap-2 rounded-xl border border-line/60 bg-panel/80 px-6 py-4 font-Roboto text-xs font-semibold uppercase tracking-widest text-concrete shadow-md shadow-black/20 backdrop-blur-md transition-all hover:border-chalk hover:text-chalk"
             >
-              View Specification
+              Meet the Founder &amp; Free Setup
             </a>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2 font-Roboto text-xs text-steel">
+            <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span>Pre-Launch Founder Cohort · Free 1-on-1 Project Setup · Zero Credit Card Required</span>
           </div>
 
           <div className="mt-10 flex flex-wrap gap-3 font-Roboto text-xs uppercase tracking-widest text-steel">

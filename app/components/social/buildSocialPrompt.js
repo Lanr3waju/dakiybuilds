@@ -24,12 +24,7 @@ export const THEMES = [
   'historical_fact',
 ]
 
-// Which posts should push toward a demo request or free calculator vs. just be worth
-// reading/sharing on its own. Hard-CTA-ing every single post reads as
-// spammy and works against the "aim for shareability" goal - real
-// accounts earn attention with content that isn't always selling
-// something, then convert on a smaller share of posts.
-const CTA_THEMES = new Set(['problem', 'feature_explainer', 'demo_cta', 'how_it_works', 'free_calculator'])
+
 
 // Maps each theme to a graphic style (see runSocialPostCycle.js) -
 // picking a style that actually fits the content is most of what
@@ -103,19 +98,14 @@ export async function buildSocialPrompt(theme, recentPosts) {
   // (their platform rule, not something a caption can work around) -
   // the only clickable path is the profile's bio link, so Instagram
   // captions point there by name instead of repeating a dead URL.
-  const SITE_URL = 'https://dakiybuilds.com'
   const CALCULATOR_URL = 'https://dakiybuilds.online'
-  const LINKEDIN_CTA_URL = `${SITE_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=organic`
-  const LINKEDIN_CALC_URL = `${CALCULATOR_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=free_calculators`
+  const LINKEDIN_CALC_URL = `${CALCULATOR_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
 
-  let ctaInstruction = ''
-  if (theme === 'free_calculator') {
-    ctaInstruction = `Both captions should urge contractors, estimators, and builders to use our 100% free construction calculators with zero signup. For linkedinCaption specifically: the call to action MUST include this exact URL as plain text so it renders as a clickable link: ${LINKEDIN_CALC_URL} - e.g. "Try the free construction calculators: ${LINKEDIN_CALC_URL}". For instagramCaption specifically: Instagram never makes links in captions clickable, so do NOT include a URL - instead say "link in bio" (or equivalent) to try the free calculators.`
-  } else if (CTA_THEMES.has(theme)) {
-    ctaInstruction = `Both captions should end with a clear call to action pointing toward requesting a demo now - never mention early access, beta, free trials, self-serve signup, or pricing. For linkedinCaption specifically: the call to action MUST include this exact URL as plain text so it renders as a clickable link: ${LINKEDIN_CTA_URL} - e.g. "Request a demo now: ${LINKEDIN_CTA_URL}". For instagramCaption specifically: Instagram never makes links in captions clickable, so do NOT include a URL - instead say "link in bio" (or equivalent) to request a demo.`
-  } else {
-    ctaInstruction = "This post is meant to be genuinely worth reading/sharing on its own, not a pitch - do NOT force a call to action onto it. A light, natural mention that this is from the dakiyBuilds team is fine (e.g. in a sign-off or hashtag), but the content itself should stand alone. No 'request a demo', URL, or 'link in bio' language here."
-  }
+  // EVERY post must push the free construction calculator at dakiybuilds.online
+  const ctaInstruction = `CRITICAL MANDATORY REQUIREMENT: EVERY post must conclude with a call to action pushing our 100% free, no-login online construction calculator suite at https://dakiybuilds.online (covering concrete volume & bags, brick & block masonry, rebar tonnage, drywall/paint, excavation truck haul, and project markups).
+- For linkedinCaption specifically: You MUST include this exact plain URL at the end of the caption so it renders as a clickable link: ${LINKEDIN_CALC_URL} - e.g. "Try our 100% free construction calculators (zero signup required): ${LINKEDIN_CALC_URL}". If relevant to full job site tracking, you can also add: "Want full site management? Request a demo on dakiybuilds.com".
+- For instagramCaption specifically: Instagram never makes links in captions clickable, so do NOT include a URL - instead say "Try our 100% free construction calculators via the link in bio (no signup needed) 🛠️".
+- Make the transition into the free calculator feel natural and relevant to the post topic (e.g., after discussing concrete headaches, point to the concrete calculator; after discussing delays/budgets, point to the free budget & rebar estimators).`
 
   return `You are writing social media content for dakiyBuilds, a construction project management app. 
 Marketing Philosophy: Write like Apple. Do not list dry technical specifications. Always tell THE WHY and walk through relatable builder pain points. Start with the emotional reality of job site friction—the late-night spreadsheet panic, the disputed change order, the stand-down time on site—then introduce the breakthrough of why dakiyBuilds was built to solve it.
@@ -129,8 +119,8 @@ ${PRODUCT_FACTS}
 ${recentText}
 
 Write ONE post idea as JSON with these fields:
-- linkedinCaption: 60-150 words. Professional but with real voice - a strong opening line, not corporate throat-clearing. No hashtag spam - at most 3-5 relevant hashtags at the end.
-- instagramCaption: 30-100 words, punchier and more casual than LinkedIn, can use 1-2 emojis naturally (not excessive). At most 5-8 relevant hashtags at the end.
+- linkedinCaption: 60-150 words. Professional but with real voice - a strong opening line, not corporate throat-clearing. Must include the free calculator link (${LINKEDIN_CALC_URL}). No hashtag spam - at most 3-5 relevant hashtags at the end.
+- instagramCaption: 30-100 words, punchier and more casual than LinkedIn, can use 1-2 emojis naturally (not excessive). Must mention link in bio for free calculators. At most 5-8 relevant hashtags at the end.
 - imageHeadline: A short, punchy headline (under 8 words) for a graphic to accompany the post - this is NOT the caption, it's a big display line for a branded image card. Make it stand alone and grab attention even without reading the caption.
 - imageSubtext: One short supporting line (under 15 words) for the same graphic, or empty string if the headline stands alone.
 

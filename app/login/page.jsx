@@ -85,8 +85,14 @@ export default async function LoginPage({ searchParams }) {
           <HomePageLoginForm initialMode={mode} />
         </div>
 
-        {/* Return Link */}
-        <div className="mt-4 text-center">
+        {/* Founder Walkthrough & Return Links */}
+        <div className="mt-4 flex flex-col items-center gap-2 text-center">
+          <a
+            href="https://dakiybuilds.com/#get-started"
+            className="rounded-lg border border-safety/30 bg-safety/10 px-3.5 py-1.5 font-Roboto text-xs font-semibold text-safety transition-colors hover:bg-safety hover:text-white"
+          >
+            New here? Request a 1-on-1 founder walkthrough &amp; free project setup →
+          </a>
           <Link
             href="https://dakiybuilds.com"
             className="font-Roboto text-xs tracking-wider text-steel transition-colors hover:text-chalk"

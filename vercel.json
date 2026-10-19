@@ -6,7 +6,7 @@
     },
     {
       "path": "/api/cron/social-post",
-      "schedule": "0 12 * * *"
+      "schedule": "0 6,11,15,20 * * *"
     }
   ]
 }

@@ -48,13 +48,13 @@ export default function CalculatorNav({ unitSystem, setUnitSystem, onTrackCta })
           <span>Live Stats</span>
         </Link>
 
-        {/* dakiyBuilds App Upsell CTA */}
+        {/* dakiyBuilds Demo Walkthrough CTA */}
         <a
-          href="https://dakiybuilds.app/login"
-          onClick={() => onTrackCta?.('nav_login')}
+          href="https://dakiybuilds.com/#get-started"
+          onClick={() => onTrackCta?.('nav_request_demo')}
           className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-safety px-3.5 py-1.5 font-Roboto text-xs font-semibold uppercase tracking-wider text-white transition-all hover:brightness-110 md:px-5 md:py-2"
         >
-          <span>Launch dakiyBuilds</span>
+          <span>Request a Demo</span>
           <LaunchRounded style={{ fontSize: 14 }} />
         </a>
       </div>

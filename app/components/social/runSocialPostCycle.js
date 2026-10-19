@@ -98,7 +98,7 @@ function renderBlueprintCard(headline, subtext) {
             display: 'flex',
           },
         },
-        'Request a demo now'
+        'Free Calculators: dakiybuilds.online'
       )
     ),
     { width: 1080, height: 1080 }
