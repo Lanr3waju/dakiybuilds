@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { track } from '@vercel/analytics'
+import { WhatsApp } from '@mui/icons-material'
 
 function RequestDemoForm() {
   const [status, setStatus] = useState('idle') // idle | submitting | success | error
@@ -12,15 +13,22 @@ function RequestDemoForm() {
     setErrorMsg('')
 
     const form = e.target
-    const trade = form.trade?.value || 'Not specified'
-    const contactPref = form.contactPref?.value || 'WhatsApp/Call'
+    const name = form.name?.value?.trim()
+    const phone = form.phone?.value?.trim()
+    const email = form.email?.value?.trim()
     const docRef = typeof document !== 'undefined' ? document.referrer : ''
-    const fullSource = `[Trade: ${trade} | Contact: ${contactPref}] ${docRef ? `Referrer: ${docRef}` : 'Direct landing'}`.slice(0, 500)
+    const fullSource = `[Lead via WhatsApp Walkthrough Modal] ${docRef ? `Referrer: ${docRef}` : 'Direct'}`.slice(0, 500)
+
+    if (!name || !phone) {
+      setErrorMsg('Please enter your name and WhatsApp number.')
+      setStatus('error')
+      return
+    }
 
     const payload = {
-      name: form.name.value,
-      email: form.email.value,
-      phone: form.phone.value,
+      name,
+      phone,
+      email: email || '',
       interest: 'demo',
       source: fullSource,
     }
@@ -35,7 +43,7 @@ function RequestDemoForm() {
         const data = await res.json().catch(() => ({}))
         throw new Error(data.error || 'Something went wrong. Please try again.')
       }
-      track('demo_request_submitted', { trade, contactPref })
+      track('demo_request_submitted', { hasEmail: Boolean(email) })
       setStatus('success')
     } catch (err) {
       setErrorMsg(err.message || 'Something went wrong. Please try again.')
@@ -47,38 +55,38 @@ function RequestDemoForm() {
     return (
       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
         <div className="text-2xl">🎉</div>
-        <h4 className="mt-2 font-Jakarta text-lg font-bold text-concrete uppercase">
+        <h4 className="mt-2 font-Jakarta text-base sm:text-lg font-bold text-concrete">
           Walkthrough Request Received!
         </h4>
-        <p className="mt-2 font-Roboto text-sm text-steel leading-relaxed">
-          Thanks for reaching out! Our founder personally handles every onboarding session. We will review your project details and reach out within a few hours to schedule your 1-on-1 walkthrough.
+        <p className="mt-2 font-Roboto text-xs sm:text-sm text-steel leading-relaxed">
+          Thanks for reaching out! Our founder personally connects with every new team. We will message you on WhatsApp shortly to schedule your quick walkthrough and help set up your first build.
         </p>
       </div>
     )
   }
 
   return (
-    <>
+    <div>
       <div className="flex items-center gap-2">
         <span className="h-2 w-2 rounded-full bg-safety animate-pulse" />
-        <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
-          Pre-Launch Founder Onboarding
+        <p className="font-Roboto text-xs font-medium text-steel">
+          Founder Project Onboarding
         </p>
       </div>
-      <h3 className="mt-2 font-Jakarta text-xl font-bold uppercase text-concrete">
-        Get a 1-on-1 Founder Walkthrough
+      <h3 className="mt-2 font-Jakarta text-lg sm:text-xl font-bold text-concrete">
+        Get a 1-on-1 Walkthrough
       </h3>
-      <p className="mt-1 font-Roboto text-sm text-steel leading-relaxed">
-        Skip the trial-and-error. We will personally set up your first active project, load your schedule &amp; trades, and give you free VIP pilot access in a 15-minute call.
+      <p className="mt-1 font-Roboto text-xs sm:text-sm text-steel leading-relaxed">
+        We will personally set up your first active project, load your schedule &amp; trades, and give you a fast 15-minute walkthrough.
       </p>
 
       <form className="mt-5 flex flex-col" onSubmit={handleSubmit}>
-        <div className="mb-3">
-          <label htmlFor="name" className="mb-1 block font-Roboto text-[11px] font-semibold uppercase tracking-wider text-steel">
-            Your Name *
+        <div className="mb-3.5">
+          <label htmlFor="name" className="mb-1 block font-Roboto text-xs font-medium text-steel">
+            Your Name <span className="text-safety">*</span>
           </label>
           <input
-            className="w-full rounded-lg border border-line bg-canvas px-4 py-2.5 font-Roboto text-sm text-concrete placeholder:text-steel/60 focus:border-chalk focus:outline-none"
+            className="w-full rounded-lg border border-line/60 bg-canvas px-3.5 py-2.5 font-Roboto text-sm text-concrete placeholder:text-steel/50 focus:border-chalk focus:outline-none"
             id="name"
             type="text"
             name="name"
@@ -87,89 +95,54 @@ function RequestDemoForm() {
           />
         </div>
 
-        <div className="mb-3">
-          <label htmlFor="email" className="mb-1 block font-Roboto text-[11px] font-semibold uppercase tracking-wider text-steel">
-            Work Email *
+        <div className="mb-3.5">
+          <label htmlFor="phone" className="mb-1 block font-Roboto text-xs font-medium text-steel">
+            WhatsApp / Phone Number <span className="text-safety">*</span>
           </label>
           <input
-            className="w-full rounded-lg border border-line bg-canvas px-4 py-2.5 font-Roboto text-sm text-concrete placeholder:text-steel/60 focus:border-chalk focus:outline-none"
-            id="email"
-            type="email"
-            name="email"
-            placeholder="marcus@vancecontracting.com"
+            className="w-full rounded-lg border border-line/60 bg-canvas px-3.5 py-2.5 font-Roboto text-sm text-concrete placeholder:text-steel/50 focus:border-chalk focus:outline-none"
+            id="phone"
+            type="tel"
+            name="phone"
+            placeholder="e.g. +234 801 234 5678 or +1 (555) 019-2834"
             required
           />
         </div>
 
-        <div className="mb-3">
-          <label htmlFor="phone" className="mb-1 block font-Roboto text-[11px] font-semibold uppercase tracking-wider text-steel">
-            Phone / WhatsApp Number (Fastest site connection)
-          </label>
+        <div className="mb-4">
+          <div className="flex items-center justify-between mb-1">
+            <label htmlFor="email" className="block font-Roboto text-xs font-medium text-steel">
+              Work Email
+            </label>
+            <span className="font-Roboto text-[11px] text-steel/60">Optional</span>
+          </div>
           <input
-            className="w-full rounded-lg border border-line bg-canvas px-4 py-2.5 font-Roboto text-sm text-concrete placeholder:text-steel/60 focus:border-chalk focus:outline-none"
-            id="phone"
-            type="tel"
-            name="phone"
-            placeholder="+1 (555) 019-2834 or WhatsApp"
+            className="w-full rounded-lg border border-line/60 bg-canvas px-3.5 py-2.5 font-Roboto text-sm text-concrete placeholder:text-steel/50 focus:border-chalk focus:outline-none"
+            id="email"
+            type="email"
+            name="email"
+            placeholder="e.g. marcus@vancecontracting.com"
           />
         </div>
 
-        <div className="mb-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div>
-            <label htmlFor="trade" className="mb-1 block font-Roboto text-[11px] font-semibold uppercase tracking-wider text-steel">
-              Primary Trade / Role
-            </label>
-            <select
-              id="trade"
-              name="trade"
-              defaultValue="General Contractor"
-              className="w-full rounded-lg border border-line bg-canvas px-3 py-2.5 font-Roboto text-xs text-concrete focus:border-chalk focus:outline-none"
-            >
-              <option value="General Contractor">General Contractor</option>
-              <option value="Project Manager / Builder">Project Manager / Builder</option>
-              <option value="Electrician">Electrician</option>
-              <option value="Plumber">Plumber</option>
-              <option value="Concrete & Masonry">Concrete &amp; Masonry</option>
-              <option value="HVAC / Mechanical">HVAC / Mechanical</option>
-              <option value="Roofing & Framing">Roofing &amp; Framing</option>
-              <option value="Other Trade">Other Trade</option>
-            </select>
-          </div>
-
-          <div>
-            <label htmlFor="contactPref" className="mb-1 block font-Roboto text-[11px] font-semibold uppercase tracking-wider text-steel">
-              Preferred Format
-            </label>
-            <select
-              id="contactPref"
-              name="contactPref"
-              defaultValue="WhatsApp / Phone Call"
-              className="w-full rounded-lg border border-line bg-canvas px-3 py-2.5 font-Roboto text-xs text-concrete focus:border-chalk focus:outline-none"
-            >
-              <option value="WhatsApp / Phone Call">WhatsApp / Phone (Fastest)</option>
-              <option value="Google Meet Video">Google Meet / Video</option>
-              <option value="Email Setup">Direct Email Walkthrough</option>
-            </select>
-          </div>
-        </div>
-
         {status === 'error' && (
-          <p className="mb-3 font-Roboto text-xs text-red-500">{errorMsg}</p>
+          <p className="mb-3 font-Roboto text-xs text-red-400">{errorMsg}</p>
         )}
 
         <button
-          className="mt-2 flex cursor-pointer items-center justify-center gap-2 rounded-lg bg-safety px-4 py-3 font-Roboto text-xs font-bold uppercase tracking-widest text-white shadow-lg shadow-safety/20 transition-all hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+          className="flex cursor-pointer items-center justify-center gap-2 rounded-xl bg-safety px-4 py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-safety/20 transition-all hover:bg-safety/90 disabled:cursor-not-allowed disabled:opacity-50"
           type="submit"
           disabled={status === 'submitting'}
         >
-          {status === 'submitting' ? 'Booking your walkthrough…' : 'Lock in Founder Walkthrough →'}
+          <WhatsApp fontSize="small" />
+          <span>{status === 'submitting' ? 'Submitting…' : 'Connect on WhatsApp →'}</span>
         </button>
 
-        <p className="mt-3 text-center font-Roboto text-[11px] text-steel">
-          🔒 100% free pilot setup · Zero credit card · We personally set up your first job
+        <p className="mt-3 text-center font-Roboto text-[11px] text-steel/70">
+          🔒 100% free · Direct chat with the founder · No pushy sales calls
         </p>
       </form>
-    </>
+    </div>
   )
 }
 

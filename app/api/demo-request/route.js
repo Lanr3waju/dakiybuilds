@@ -14,16 +14,19 @@ export async function POST(request) {
   }
 
   const name = (body.name || '').trim()
-  const email = (body.email || '').trim()
   const phone = (body.phone || '').trim()
+  const email = (body.email || '').trim()
   const interest = 'demo'
   const source = (body.source || '').trim().slice(0, 500)
 
-  if (!name || !email) {
-    return NextResponse.json({ error: 'Name and email are required' }, { status: 400 })
+  if (!name) {
+    return NextResponse.json({ error: 'Please enter your name' }, { status: 400 })
   }
-  if (!EMAIL_PATTERN.test(email)) {
-    return NextResponse.json({ error: 'Enter a valid email address' }, { status: 400 })
+  if (!phone) {
+    return NextResponse.json({ error: 'Please enter your WhatsApp or phone number' }, { status: 400 })
+  }
+  if (email && !EMAIL_PATTERN.test(email)) {
+    return NextResponse.json({ error: 'Please enter a valid email address or leave it blank' }, { status: 400 })
   }
 
   // Service role: public lead-capture endpoint, no logged-in user for
@@ -35,8 +38,8 @@ export async function POST(request) {
 
   const { error: dbError } = await supabase.from('demo_requests').insert({
     name,
-    email,
-    phone: phone || null,
+    phone,
+    email: email || null,
     interest,
     source: source || null,
   })
@@ -53,7 +56,13 @@ export async function POST(request) {
     const formspreeRes = await fetch('https://formspree.io/f/mnqevqyv', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-      body: JSON.stringify({ name, email, phone, interest, source }),
+      body: JSON.stringify({
+        name,
+        phone,
+        email: email || `${phone.replace(/\D/g, '') || 'lead'}@whatsapp.dakiybuilds.com`,
+        interest,
+        source: `[WhatsApp: ${phone}] ${source}`,
+      }),
     })
     notified = formspreeRes.ok
   } catch (err) {
@@ -62,7 +71,7 @@ export async function POST(request) {
 
   if (dbError && !notified) {
     return NextResponse.json(
-      { error: 'Something went wrong on our end. Please try again or email us directly.' },
+      { error: 'Something went wrong on our end. Please try again or reach out directly on WhatsApp.' },
       { status: 500 }
     )
   }
