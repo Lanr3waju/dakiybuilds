@@ -3,48 +3,47 @@ import { track } from '@vercel/analytics'
 
 function HomePageHeader() {
   return (
-    <header className="sticky top-0 z-50 flex w-full items-center justify-between border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur md:px-10">
+    <header className="sticky top-0 z-50 flex w-full items-center justify-between border-b border-line/40 bg-canvas/95 px-4 py-3 backdrop-blur md:px-10">
       <Logo tone="light" />
 
-      {/* Desktop Blueprint Section Navigation */}
-      <nav className="hidden lg:flex items-center gap-6 font-Roboto text-xs font-semibold uppercase tracking-wider text-steel">
+      {/* Navigation Links */}
+      <nav className="hidden lg:flex items-center gap-8 font-Roboto text-xs font-medium text-steel">
         <a href="#product-showcase" className="hover:text-chalk transition-colors">
           Product Tour
         </a>
-        <a href="#sheet-01" className="hover:text-chalk transition-colors">
-          Field Sync
-        </a>
-        <a href="#comparison" className="hover:text-chalk transition-colors">
-          Why dakiyBuilds
-        </a>
         <a href="#how-it-works" className="hover:text-chalk transition-colors">
           How It Works
+        </a>
+        <a href="#comparison" className="hover:text-chalk transition-colors">
+          Why DakiyBuilds
         </a>
       </nav>
 
       <div className="flex items-center gap-2 md:gap-3">
         <a
           href="https://dakiybuilds.online"
-          className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-safety/40 bg-safety/10 px-3 py-2 font-Roboto text-xs font-semibold uppercase tracking-wider text-safety transition-colors hover:bg-safety hover:text-white md:px-4 md:py-2.5"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-line/60 bg-panel/80 px-3 py-2 font-Roboto text-xs font-medium text-concrete transition-colors hover:border-chalk hover:text-chalk md:px-3.5 md:py-2"
         >
           <span>DakiyCalculator</span>
-          <span className="rounded bg-safety px-1.5 py-0.5 text-[9px] font-bold text-white uppercase">Free</span>
+          <span className="rounded bg-safety/20 text-safety px-1.5 py-0.5 text-[9px] font-bold uppercase">Free</span>
         </a>
+
         <a
           href="https://dakiybuilds.app/login"
-          className="cursor-pointer rounded-lg border border-line px-3 py-2 font-Roboto text-xs uppercase tracking-widest text-steel transition-colors hover:border-chalk hover:text-chalk md:px-6 md:py-2.5"
+          className="rounded-lg border border-line/60 px-3.5 py-2 font-Roboto text-xs text-steel transition-colors hover:border-chalk hover:text-concrete md:px-4 md:py-2"
         >
           Log in
         </a>
-        <button
-          className="cursor-pointer rounded-lg bg-safety px-4 py-2 font-Roboto text-xs uppercase tracking-widest text-white transition-transform hover:-translate-y-0.5 md:px-6 md:py-2.5"
-          onClick={() => {
-            track('demo_modal_opened', { location: 'header' })
-            document.getElementById('request_demo_modal').showModal()
-          }}
+
+        <a
+          href="https://dakiybuilds.app/login?mode=signup"
+          onClick={() => track('header_start_free_clicked')}
+          className="rounded-lg bg-safety px-4 py-2 font-Roboto text-xs font-bold text-white shadow-sm shadow-safety/20 transition-all hover:bg-safety/90 md:px-5 md:py-2"
         >
-          Request a demo
-        </button>
+          Start Free
+        </a>
       </div>
     </header>
   )

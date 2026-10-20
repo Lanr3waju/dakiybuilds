@@ -103,12 +103,12 @@ export async function buildSocialPrompt(theme, recentPosts) {
 
   // EVERY post must push the free construction calculator at dakiybuilds.online
   const ctaInstruction = `CRITICAL MANDATORY REQUIREMENT: EVERY post must conclude with a call to action pushing our 100% free, no-login online construction calculator product, DakiyCalculator, at https://dakiybuilds.online (covering concrete volume & bags, brick & block masonry, rebar tonnage, drywall/paint, excavation truck haul, and project markups).
-- For linkedinCaption specifically: You MUST include this exact plain URL at the end of the caption so it renders as a clickable link: ${LINKEDIN_CALC_URL} - e.g. "Try DakiyCalculator (100% free construction calculators, zero signup required): ${LINKEDIN_CALC_URL}". If relevant to full job site tracking, you can also add: "Want full site management? Request a demo on dakiybuilds.com".
-- For instagramCaption specifically: Instagram never makes links in captions clickable, so do NOT include a URL - instead say "Try DakiyCalculator via the link in bio (no signup needed) 🛠️".
+- For linkedinCaption specifically: Include this exact plain URL at the end of the caption: ${LINKEDIN_CALC_URL} - e.g. "Try DakiyCalculator (100% free construction calculators, zero signup required): ${LINKEDIN_CALC_URL}". If relevant to full job site tracking, add: "Want full site management? Start free on dakiybuilds.com".
+- For instagramCaption specifically (NOTE: this cross-posts directly to Facebook!): Facebook makes plain links clickable while Instagram uses the bio link. ALWAYS include the direct URL AND the bio mention so both platforms convert: e.g. "🛠️ Try DakiyCalculator 100% free (zero signup needed): https://dakiybuilds.online (or tap link in bio on IG)".
 - Make the transition into DakiyCalculator feel natural and relevant to the post topic (e.g., after discussing concrete headaches, point to the concrete calculator; after discussing delays/budgets, point to the free budget & rebar estimators).`
 
   return `You are writing social media content for DakiyBuilds, a construction project management app, and DakiyCalculator, its free online contractor estimation suite. 
-Marketing Philosophy: Write like Apple. Do not list dry technical specifications. Always tell THE WHY and walk through relatable builder pain points. Start with the emotional reality of job site friction—the late-night spreadsheet panic, the disputed change order, the stand-down time on site—then introduce the breakthrough of why DakiyBuilds was built to solve it.
+Marketing Philosophy: Product-led growth — "Show, not tell". Do not shout or list corporate buzzwords. Start with a relatable job site moment or practical construction math (concrete waste, rebar overlap, schedule bottlenecks, change order headaches), then introduce the free tool or clean workflow. Be conversational, grounded, and relatable to contractors, site engineers, and subcontractors.
 
 Today's theme: ${theme} - ${THEME_BRIEFS[theme]}
 
@@ -120,7 +120,7 @@ ${recentText}
 
 Write ONE post idea as JSON with these fields:
 - linkedinCaption: 60-150 words. Professional but with real voice - a strong opening line, not corporate throat-clearing. Must include the free calculator link (${LINKEDIN_CALC_URL}). No hashtag spam - at most 3-5 relevant hashtags at the end.
-- instagramCaption: 30-100 words, punchier and more casual than LinkedIn, can use 1-2 emojis naturally (not excessive). Must mention link in bio for free calculators. At most 5-8 relevant hashtags at the end.
+- instagramCaption: 40-90 words. Punchy, scannable for mobile, formatted with short lines, 1-2 natural emojis. Cross-posts to Facebook, so include the plain URL (https://dakiybuilds.online) and link-in-bio callout. At most 4-6 relevant hashtags at the end.
 - imageHeadline: A short, punchy headline (under 8 words) for a graphic to accompany the post - this is NOT the caption, it's a big display line for a branded image card. Make it stand alone and grab attention even without reading the caption.
 - imageSubtext: One short supporting line (under 15 words) for the same graphic, or empty string if the headline stands alone.
 

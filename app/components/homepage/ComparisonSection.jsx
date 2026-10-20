@@ -105,28 +105,17 @@ export default function ComparisonSection() {
   return (
     <section id="comparison" className="relative w-full border-b border-line/20 px-4 py-20 text-left md:px-12 md:py-28 lg:py-32 shadow-[0_20px_45px_-20px_rgba(0,0,0,0.25)]">
       <div className="mx-auto w-full max-w-[1700px]">
-        {/* Title Block Header */}
-        <div className="flex flex-wrap items-center justify-between border-b border-line/40 pb-4 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
-          <div className="flex items-center gap-2">
-            <span>[ SHEET 03 / 05 ]</span>
-            <span className="text-line">/</span>
-            <span className="text-steel">FIELD COMPARISON MATRIX // WHY CONTRACTORS SWITCH</span>
-          </div>
-          <span className="text-[11px] text-steel/60">REV. 2026 // BENCHMARK</span>
-        </div>
-
         {/* Section Header */}
-        <div className="mt-10 max-w-4xl text-left">
-          <div className="inline-flex items-center gap-2 rounded-full border border-safety/30 bg-safety/10 px-4 py-1.5 font-Roboto text-xs font-semibold uppercase tracking-widest text-safety shadow-sm shadow-safety/10">
-            <span className="h-1.5 w-1.5 animate-ping rounded-full bg-safety" />
-            Clear Architectural Decision
+        <div className="text-left max-w-3xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-line/40 bg-panel/70 px-3 py-1 font-Roboto text-xs font-medium text-steel">
+            <span className="h-1.5 w-1.5 rounded-full bg-safety" />
+            <span>Why Contractors Switch</span>
           </div>
-          <h2 className="mt-5 font-Jakarta text-3xl font-black uppercase leading-[1.1] text-concrete md:text-5xl lg:text-6xl">
-            Why run your job on dakiyBuilds <br className="hidden md:inline" />
-            <span className="text-safety">instead of spreadsheets or $12k enterprise bloat?</span>
+          <h2 className="mt-4 font-Jakarta text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-concrete">
+            Built for the job site, not the accountant&apos;s desk.
           </h2>
-          <p className="mt-5 font-Roboto text-lg leading-relaxed text-steel md:text-xl">
-            Most software either does too little (WhatsApp chaos) or demands a 6-week training seminar before your crew can log a single bag of cement. Here is where dakiyBuilds stands.
+          <p className="mt-2.5 font-Roboto text-sm sm:text-base leading-relaxed text-steel">
+            Spreadsheets break when multiple trades get involved. Traditional enterprise tools charge thousands per year for 200 menus nobody uses.
           </p>
         </div>
 
@@ -193,19 +182,17 @@ export default function ComparisonSection() {
         <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line/40 bg-panel/40 p-4 text-xs text-steel">
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span className="font-semibold text-concrete">Zero Vendor Lock-In:</span>
-            <span>You can export all daily logs, budget ledgers, and site records to CSV &amp; PDF at any time.</span>
+            <span className="font-semibold text-concrete">Zero Lock-In:</span>
+            <span>Export all budgets, schedules, and site records to CSV and PDF at any time.</span>
           </div>
-          <button
-            onClick={() => {
-              track('comparison_demo_clicked')
-              document.getElementById('request_demo_modal')?.showModal()
-            }}
+          <a
+            href="https://dakiybuilds.app/login?mode=signup"
+            onClick={() => track('comparison_signup_clicked')}
             className="flex items-center gap-1.5 font-bold uppercase text-safety hover:underline"
           >
-            <span>See how it replaces your current setup</span>
+            <span>Start your first project free</span>
             <ArrowForwardRounded fontSize="inherit" />
-          </button>
+          </a>
         </div>
       </div>
     </section>

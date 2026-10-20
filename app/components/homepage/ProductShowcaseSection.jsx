@@ -63,28 +63,17 @@ export default function ProductShowcaseSection() {
   return (
     <section id="product-showcase" className="relative w-full border-b border-line/20 px-4 py-20 text-left md:px-12 md:py-28 lg:py-32 shadow-[0_20px_45px_-20px_rgba(0,0,0,0.25)]">
       <div className="mx-auto w-full max-w-[1700px]">
-        {/* Title Block Header */}
-        <div className="flex flex-wrap items-center justify-between border-b border-line/40 pb-4 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
-          <div className="flex items-center gap-2">
-            <span>[ SHEET 01 / 05 ]</span>
-            <span className="text-line">/</span>
-            <span className="text-steel">INTERACTIVE PRODUCT RUNTIME // LIVE INTERFACE PREVIEW</span>
-          </div>
-          <span className="text-[11px] text-steel/60">REV. 2026 // PRODUCTION BUILD</span>
-        </div>
-
         {/* Section Header */}
-        <div className="mt-10 max-w-4xl text-left">
-          <div className="inline-flex items-center gap-2 rounded-full border border-safety/30 bg-safety/10 px-4 py-1.5 font-Roboto text-xs font-semibold uppercase tracking-widest text-safety shadow-sm shadow-safety/10">
-            <span className="h-1.5 w-1.5 animate-ping rounded-full bg-safety" />
-            Interactive Live Tour
+        <div className="text-left max-w-3xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-line/40 bg-panel/70 px-3 py-1 font-Roboto text-xs font-medium text-steel">
+            <span className="h-1.5 w-1.5 rounded-full bg-safety" />
+            <span>Interactive Product Tour</span>
           </div>
-          <h2 className="mt-5 font-Jakarta text-3xl font-black uppercase leading-[1.1] text-concrete md:text-5xl lg:text-6xl">
-            See the actual screen <br className="hidden md:inline" />
-            <span className="text-safety">before you move a single piece of equipment.</span>
+          <h2 className="mt-4 font-Jakarta text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-concrete">
+            See how it works on site.
           </h2>
-          <p className="mt-5 font-Roboto text-lg leading-relaxed text-steel md:text-xl">
-            No vague stock graphics. Click below to explore the actual dakiyBuilds workspace designed for contractors, foremen, and project engineers who need clarity on site.
+          <p className="mt-2.5 font-Roboto text-sm sm:text-base leading-relaxed text-steel">
+            Explore the real workspace: live schedules, budget burn, mobile daily logs, and AI evening briefings.
           </p>
         </div>
 
@@ -592,29 +581,31 @@ export default function ProductShowcaseSection() {
         {/* Bottom CTA Strip */}
         <div className="mt-10 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-line/50 bg-panel/70 p-6 md:p-8 backdrop-blur">
           <div>
-            <h4 className="font-Jakarta text-xl font-bold uppercase text-concrete">
-              Ready to replace chaos with single-screen control?
+            <h4 className="font-Jakarta text-lg sm:text-xl font-bold text-concrete">
+              Ready to run your site on DakiyBuilds?
             </h4>
-            <p className="mt-1 font-Roboto text-sm text-steel">
-              Join the pre-launch cohort. We help you set up your first active project 1-on-1 for free.
+            <p className="mt-1 font-Roboto text-xs sm:text-sm text-steel">
+              Create an account in 60 seconds. Set up budgets, schedule trades, and invite your foremen.
             </p>
           </div>
-          <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="https://dakiybuilds.app/login?mode=signup"
+              onClick={() => track('showcase_start_free_clicked')}
+              className="flex items-center gap-2 rounded-xl bg-safety px-6 py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-safety/20 transition-all hover:bg-safety/90"
+            >
+              <span>Start Free Project</span>
+              <ArrowForwardRounded fontSize="small" />
+            </a>
             <button
               onClick={() => {
                 track('showcase_cta_demo_clicked')
                 document.getElementById('request_demo_modal')?.showModal()
               }}
-              className="flex cursor-pointer items-center gap-2 rounded-xl bg-safety px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-widest text-white shadow-lg shadow-safety/20 transition-all hover:bg-safety/90"
+              className="rounded-xl border border-line/60 bg-panel px-4 py-3 font-Roboto text-xs text-steel hover:border-chalk hover:text-concrete transition-all cursor-pointer"
             >
-              Book 1-on-1 Founder Walkthrough <ArrowForwardRounded fontSize="small" />
+              Request 1-on-1 Walkthrough
             </button>
-            <a
-              href="https://dakiybuilds.app/login"
-              className="rounded-xl border border-line/60 bg-panel px-5 py-3.5 font-Roboto text-xs font-semibold uppercase tracking-widest text-concrete hover:border-chalk hover:text-chalk transition-all"
-            >
-              Sign In to App
-            </a>
           </div>
         </div>
       </div>

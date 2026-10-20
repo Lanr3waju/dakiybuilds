@@ -31,23 +31,16 @@ const steps = [
 function HowItWorksSection() {
   return (
     <section id="how-it-works" className="relative px-4 py-16 md:px-12 md:py-24">
-      {/* Title Block Header */}
-      <div className="flex flex-wrap items-center justify-between border-b border-line/60 pb-3 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
-        <div className="flex items-center gap-2">
-          <span>[ SHEET 05 / 05 ]</span>
-          <span className="text-line">/</span>
-          <span className="text-steel">WORKFLOW SPECIFICATION</span>
+      <div className="max-w-2xl text-left">
+        <div className="inline-flex items-center gap-2 rounded-full border border-line/40 bg-panel/70 px-3 py-1 font-Roboto text-xs font-medium text-steel">
+          <span className="h-1.5 w-1.5 rounded-full bg-safety" />
+          <span>Simple Workflow</span>
         </div>
-        <span className="text-[11px] text-steel/60">REV. 03 // SECTION C</span>
-      </div>
-
-      <div className="mt-8 max-w-2xl text-left">
-        <h2 className="font-Jakarta text-3xl font-black uppercase leading-tight text-concrete md:text-4xl">
-          Three steps from spreadsheet <br className="hidden md:inline" />
-          <span className="text-safety">to site-wide visibility</span>
+        <h2 className="mt-4 font-Jakarta text-2xl sm:text-3xl lg:text-4xl font-bold tracking-tight text-concrete">
+          Three steps to complete site clarity
         </h2>
-        <p className="mt-4 font-Roboto text-base leading-relaxed text-steel">
-          Simple onboarding built for contractors on the move.
+        <p className="mt-2.5 font-Roboto text-sm sm:text-base leading-relaxed text-steel">
+          Built for rapid field adoption. No multi-week training seminars or complex IT setups required.
         </p>
       </div>
 

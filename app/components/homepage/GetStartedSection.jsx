@@ -1,84 +1,84 @@
-import RequestDemoForm from './RequestDemoForm'
-import ScrollRevealComponent from './ScrollRevealComponent'
-import { CheckCircleRounded, LoginRounded } from '@mui/icons-material'
+'use client'
 
-const included = [
-  'A short walkthrough on a real project, not a canned demo',
-  'Full platform access - budgets, schedule, logs, and AI insights',
-  'A direct line to us, not a support ticket queue',
+import { ArrowForwardRounded, CalculateRounded, CheckCircleRounded } from '@mui/icons-material'
+import { track } from '@vercel/analytics'
+
+const benefits = [
+  'Zero credit card required for setup',
+  'Real-time budget burn & change order tracking',
+  'Mobile field logs for site supervisors & crews',
+  'AI daily briefings sent with your morning coffee',
 ]
 
 function GetStartedSection() {
   return (
     <section
       id="get-started"
-      className="relative border-t border-line/60 bg-canvas px-4 py-16 text-concrete md:px-10 md:py-24 lg:px-12"
+      className="relative border-t border-line/40 bg-canvas px-6 py-20 text-concrete md:px-12 md:py-28"
     >
-      <div className="mx-auto max-w-7xl grid grid-cols-1 items-start gap-10 lg:grid-cols-12 lg:gap-12">
-        {/* =========================================================
-            COLUMN 1: NARRATIVE & ACCESS (7 COLS)
-            ========================================================= */}
-        <section className="text-left lg:col-span-7">
-          <ScrollRevealComponent>
-            <div className="flex items-center gap-2 font-Roboto text-xs font-semibold uppercase tracking-[0.22em] text-chalk">
-              <span>[ HANDOVER &amp; ACCESS ]</span>
-              <span className="text-line">/</span>
-              <span className="text-steel">PROJECT INITIATION</span>
+      <div className="mx-auto max-w-4xl text-center">
+        <div className="inline-flex items-center gap-2 rounded-full border border-line/40 bg-panel/70 px-3.5 py-1 font-Roboto text-xs font-medium text-steel">
+          <span className="h-1.5 w-1.5 rounded-full bg-safety" />
+          <span>Instant Setup</span>
+        </div>
+
+        <h2 className="mt-5 font-Jakarta text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-concrete">
+          Ready to run your site with total clarity?
+        </h2>
+
+        <p className="mx-auto mt-4 max-w-xl font-Roboto text-sm sm:text-base leading-relaxed text-steel">
+          Set up your first job in minutes. Add contract sums, track variations, and keep your crews aligned without spreadsheet chaos.
+        </p>
+
+        {/* 4 simple value bullets */}
+        <div className="mx-auto mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2.5 max-w-2xl text-left">
+          {benefits.map((b) => (
+            <div key={b} className="flex items-center gap-2 font-Roboto text-xs sm:text-sm text-steel">
+              <CheckCircleRounded fontSize="small" className="text-safety shrink-0" />
+              <span>{b}</span>
             </div>
-            <h2 className="mt-4 font-Jakarta text-3xl font-black uppercase leading-tight text-concrete md:text-5xl">
-              Let&apos;s get you on site
-            </h2>
-            <p className="mt-4 max-w-xl font-Roboto text-base leading-relaxed text-steel">
-              Tell us a bit about your work and we&apos;ll set up a tailored walkthrough
-              on your schedule.
-            </p>
-          </ScrollRevealComponent>
+          ))}
+        </div>
 
-          <ScrollRevealComponent delay={90}>
-            <ul className="mt-6 flex flex-col gap-3.5">
-              {included.map((item) => (
-                <li key={item} className="flex items-start gap-2.5 font-Roboto text-sm text-steel">
-                  <CheckCircleRounded fontSize="small" className="mt-0.5 shrink-0 text-safety" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </ScrollRevealComponent>
+        {/* Action Buttons */}
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <a
+            href="https://dakiybuilds.app/login?mode=signup"
+            onClick={() => track('get_started_signup_clicked')}
+            className="flex items-center gap-2 rounded-xl bg-safety px-8 py-4 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-safety/20 transition-all hover:bg-safety/90 hover:shadow-safety/30"
+          >
+            <span>Start Free on DakiyBuilds</span>
+            <ArrowForwardRounded fontSize="small" />
+          </a>
 
-          <ScrollRevealComponent delay={120}>
-            <p className="mt-8 max-w-xl border-l-2 border-safety/60 pl-4 font-Roboto text-sm italic leading-relaxed text-steel">
-              We&apos;re a small team, not a call center. When you request a demo,
-              one of us calls or emails you directly - there&apos;s no sales team
-              in between.
-            </p>
-          </ScrollRevealComponent>
+          <a
+            href="https://dakiybuilds.online"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center gap-2 rounded-xl border border-line bg-panel/80 px-6 py-4 font-Roboto text-xs font-medium tracking-wide text-concrete transition-all hover:border-chalk hover:text-chalk"
+          >
+            <CalculateRounded fontSize="small" className="text-safety" />
+            <span>Try Free Calculators</span>
+          </a>
+        </div>
 
-          <ScrollRevealComponent delay={150}>
-            <div className="mt-8 flex flex-wrap items-center gap-4">
-              <a
-                id="login-signup"
-                href="https://dakiybuilds.app/login"
-                className="flex items-center gap-2 rounded-lg border border-line bg-panel px-5 py-3 font-Roboto text-xs uppercase tracking-widest text-steel transition-colors hover:border-chalk hover:text-chalk"
-              >
-                <LoginRounded fontSize="small" />
-                Existing pilot user? Log in
-              </a>
-              <span className="font-Roboto text-xs text-steel">
-                New to dakiyBuilds? Complete the form on the right to claim a founder setup slot.
-              </span>
-            </div>
-          </ScrollRevealComponent>
-        </section>
-
-        {/* =========================================================
-            COLUMN 2: REQUEST DEMO FORM (5 COLS)
-            ========================================================= */}
-        <div className="text-left lg:col-span-5">
-          <ScrollRevealComponent delay={80}>
-            <div className="rounded-xl border border-line/80 bg-panel p-6 shadow-xl backdrop-blur-sm sm:p-8">
-              <RequestDemoForm />
-            </div>
-          </ScrollRevealComponent>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-4 font-Roboto text-xs text-steel">
+          <a
+            href="https://dakiybuilds.app/login"
+            className="hover:text-chalk transition-colors underline decoration-line underline-offset-4"
+          >
+            Already have an account? Sign in
+          </a>
+          <span>•</span>
+          <button
+            onClick={() => {
+              track('demo_modal_opened', { location: 'get_started_footer' })
+              document.getElementById('request_demo_modal')?.showModal()
+            }}
+            className="cursor-pointer hover:text-chalk transition-colors underline decoration-line underline-offset-4"
+          >
+            Need a personalized walkthrough?
+          </button>
         </div>
       </div>
     </section>
