@@ -1,0 +1,46 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="calcBgGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#141E34" />
+      <stop offset="70%" stop-color="#0A0F1D" />
+      <stop offset="100%" stop-color="#050811" />
+    </radialGradient>
+    <linearGradient id="safetyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FF8A3D" />
+      <stop offset="100%" stop-color="#FF6B00" />
+    </linearGradient>
+  </defs>
+
+  <!-- Full bleed circle background that fills Google's circular mask -->
+  <circle cx="256" cy="256" r="256" fill="url(#calcBgGrad)" />
+
+  <!-- Subtle blueprint circular grid -->
+  <circle cx="256" cy="256" r="236" fill="none" stroke="#1E2A42" stroke-width="2" stroke-dasharray="6 6" />
+
+  <!-- Bold Precision Corner Surveyor Brackets -->
+  <!-- Top-Left -->
+  <path d="M 88 168 V 88 H 168" fill="none" stroke="#4FC3E0" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Top-Right -->
+  <path d="M 424 168 V 88 H 344" fill="none" stroke="#4FC3E0" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Bottom-Left -->
+  <path d="M 88 344 V 424 H 168" fill="none" stroke="#4FC3E0" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Bottom-Right -->
+  <path d="M 424 344 V 424 H 344" fill="none" stroke="#4FC3E0" stroke-width="32" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Center Calculator / Estimator Module -->
+  <!-- Top-Left Key (+ Addition) -->
+  <rect x="156" y="156" width="90" height="90" rx="20" fill="#18233C" stroke="#2A3B5E" stroke-width="4" />
+  <path d="M 201 176 V 226 M 176 201 H 226" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+
+  <!-- Top-Right Key (− Subtraction) -->
+  <rect x="266" y="156" width="90" height="90" rx="20" fill="#18233C" stroke="#2A3B5E" stroke-width="4" />
+  <path d="M 286 201 H 336" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+
+  <!-- Bottom-Left Key (× Multiplication) -->
+  <rect x="156" y="266" width="90" height="90" rx="20" fill="#18233C" stroke="#2A3B5E" stroke-width="4" />
+  <path d="M 183 293 L 219 329 M 219 293 L 183 329" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+
+  <!-- Bottom-Right Key (= Total / Equal in Vibrant Safety Orange) -->
+  <rect x="266" y="266" width="90" height="90" rx="20" fill="url(#safetyGrad)" />
+  <path d="M 286 291 H 336 M 286 311 H 336" stroke="#FFFFFF" stroke-width="10" stroke-linecap="round" />
+</svg>

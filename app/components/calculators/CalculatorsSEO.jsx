@@ -44,8 +44,22 @@ export default function CalculatorsSEO({ onTrackCta }) {
     '@context': 'https://schema.org',
     '@graph': [
       {
+        '@type': 'WebSite',
+        name: 'DakiyCalculator',
+        alternateName: [
+          'Dakiy Calculator',
+          'DakiyCalculators',
+          'Dakiy Construction Calculator',
+          'dakiybuilds.online',
+        ],
+        url: 'https://dakiybuilds.online',
+        description:
+          'Free online construction calculators and material estimation suite for contractors, engineers, and quantity surveyors by DakiyBuilds.',
+      },
+      {
         '@type': 'WebApplication',
-        name: 'dakiyBuilds Online Contractor & Construction Calculators',
+        name: 'DakiyCalculator',
+        alternateName: ['Dakiy Calculator', 'DakiyCalculators'],
         url: 'https://dakiybuilds.online',
         applicationCategory: 'BusinessApplication',
         operatingSystem: 'All',
@@ -54,6 +68,15 @@ export default function CalculatorsSEO({ onTrackCta }) {
           price: '0',
           priceCurrency: 'USD',
         },
+        featureList: [
+          'Concrete Slab & Footing Volume Calculator',
+          'Rebar Steel Weight & Tonnage Estimator',
+          'Brick & CMU Block Wall Estimator',
+          'Mortar Cement & Sand Mix Calculator',
+          'Drywall Sheets & Paint Estimator',
+          'Excavation Earthwork & Haul Calculator',
+          'Contractor Labor & Material Budget Estimator',
+        ],
         description:
           'Free online construction estimation suite for contractors, engineers, and estimators. Calculate concrete slabs, rebar weight, masonry bricks/blocks, drywall, excavation earthwork, and project labor budgets with instant export.',
       },

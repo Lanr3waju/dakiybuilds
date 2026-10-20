@@ -49,28 +49,40 @@ export default function RootLayout({ children }) {
     pathname === '/project-schedule/gantt-chart'
 
   if (pathname === '/') {
-    title = 'Homepage'
+    title = 'DakiyBuilds — Run Every Job From One Screen'
   } else if (pathname === '/login') {
-    title = 'Sign In'
+    title = 'Sign In | DakiyBuilds'
   } else if (pathname === '/signup') {
-    title = 'Create Account'
+    title = 'Create Account | DakiyBuilds'
   } else if (pathname === '/privacy') {
-    title = 'Privacy Policy'
+    title = 'Privacy Policy | DakiyBuilds'
   } else if (pathname === '/terms') {
-    title = 'Terms of Service'
+    title = 'Terms of Service | DakiyBuilds'
   } else if (pathname === '/analytics' || pathname === '/calculators/analytics') {
-    title = 'Usage Telemetry & Analytics'
+    title = 'Usage Telemetry | DakiyCalculator'
   } else if (pathname === '/calculators') {
-    title = 'Free Construction Calculators'
+    title = 'DakiyCalculator — Free Construction & Contractor Calculators'
   }
 
   const effectiveTheme = isPermanentDarkRoute ? 'dakiy-dark' : theme
   const bodyClass = isPermanentDarkRoute ? 'bg-canvas text-concrete' : 'bg-base-100'
 
+  const isCalc = pathname.startsWith('/calculators') || pathname === '/analytics'
+
   return (
     <html data-theme={effectiveTheme} id="app" lang="en" className={`${bodyClass} ${fontVariables}`}>
       <head>
         <title>{title}</title>
+        <meta name="application-name" content={isCalc ? 'DakiyCalculator' : 'DakiyBuilds'} />
+        <meta name="apple-mobile-web-app-title" content={isCalc ? 'DakiyCalculator' : 'DakiyBuilds'} />
+        <meta property="og:site_name" content={isCalc ? 'DakiyCalculator' : 'DakiyBuilds'} />
+        <link rel="icon" type="image/svg+xml" href={isCalc ? '/dakiycalculator-icon.svg' : '/favicon.svg'} />
+        <link rel="icon" type="image/png" sizes="48x48" href={isCalc ? '/dakiycalculator-48x48.png' : '/favicon-48x48.png'} />
+        <link rel="icon" type="image/png" sizes="32x32" href={isCalc ? '/dakiycalculator-48x48.png' : '/favicon-32x32.png'} />
+        <link rel="icon" type="image/png" sizes="192x192" href={isCalc ? '/dakiycalculator-192x192.png' : '/android-chrome-192x192.png'} />
+        <link rel="apple-touch-icon" sizes="180x180" href={isCalc ? '/dakiycalculator-apple-touch-icon.png' : '/apple-touch-icon.png'} />
+        <link rel="manifest" href={isCalc ? '/dakiycalculator.webmanifest' : '/site.webmanifest'} />
+        <meta name="theme-color" content="#FF6B00" />
         <meta name="google-site-verification" content="bbtqEfiTeo-LGg_EzJ5UE-jPXO65wZh074_bkgVXZ0A" />
       </head>
       <Context>

@@ -27,8 +27,8 @@ function HomePageHeader() {
           href="https://dakiybuilds.online"
           className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-safety/40 bg-safety/10 px-3 py-2 font-Roboto text-xs font-semibold uppercase tracking-wider text-safety transition-colors hover:bg-safety hover:text-white md:px-4 md:py-2.5"
         >
-          <span>Free Calculators</span>
-          <span className="rounded bg-safety px-1.5 py-0.5 text-[9px] font-bold text-white uppercase">New</span>
+          <span>DakiyCalculator</span>
+          <span className="rounded bg-safety px-1.5 py-0.5 text-[9px] font-bold text-white uppercase">Free</span>
         </a>
         <a
           href="https://dakiybuilds.app/login"

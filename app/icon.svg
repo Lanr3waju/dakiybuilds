@@ -1,0 +1,46 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="bgGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#121B2F" />
+      <stop offset="70%" stop-color="#0A0F1D" />
+      <stop offset="100%" stop-color="#060913" />
+    </radialGradient>
+    <radialGradient id="pulseGrad" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FF8A3D" />
+      <stop offset="60%" stop-color="#FF6B00" />
+      <stop offset="100%" stop-color="#D95100" />
+    </radialGradient>
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Full bleed circle background that completely fills Google's circular frame -->
+  <circle cx="256" cy="256" r="256" fill="url(#bgGrad)" />
+
+  <!-- Subtle inner blueprint circular grid rings -->
+  <circle cx="256" cy="256" r="236" fill="none" stroke="#1E2A42" stroke-width="2" stroke-dasharray="6 6" />
+  <circle cx="256" cy="256" r="148" fill="none" stroke="#1E2A42" stroke-width="2" />
+  <circle cx="256" cy="256" r="64" fill="none" stroke="#FF6B00" stroke-width="3" stroke-opacity="0.35" />
+
+  <!-- Architectural Crosshair Axis Ticks (Surveyor Sight) -->
+  <line x1="256" y1="28" x2="256" y2="52" stroke="#4FC3E0" stroke-width="4" stroke-linecap="round" />
+  <line x1="256" y1="460" x2="256" y2="484" stroke="#4FC3E0" stroke-width="4" stroke-linecap="round" />
+  <line x1="28" y1="256" x2="52" y2="256" stroke="#4FC3E0" stroke-width="4" stroke-linecap="round" />
+  <line x1="460" y1="256" x2="484" y2="256" stroke="#4FC3E0" stroke-width="4" stroke-linecap="round" />
+
+  <!-- Bold Precision Corner Surveyor Brackets (occupying ~78% of diameter to fill circle) -->
+  <!-- Top-Left -->
+  <path d="M 88 188 V 88 H 188" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Top-Right -->
+  <path d="M 424 188 V 88 H 324" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Bottom-Left -->
+  <path d="M 88 324 V 424 H 188" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Bottom-Right -->
+  <path d="M 424 324 V 424 H 324" fill="none" stroke="#FFFFFF" stroke-width="36" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Center Target Pulse Marker in Safety Orange -->
+  <circle cx="256" cy="256" r="44" fill="url(#pulseGrad)" filter="url(#glow)" />
+  <circle cx="256" cy="256" r="16" fill="#FFFFFF" opacity="0.9" />
+</svg>

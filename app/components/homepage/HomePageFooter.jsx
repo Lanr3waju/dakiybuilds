@@ -70,7 +70,7 @@ const HomePageFooter = () => (
             href="https://dakiybuilds.online"
             className="w-fit cursor-pointer text-safety hover:underline"
           >
-            Free Calculators Hub →
+            DakiyCalculator Suite →
           </a>
           <a
             href="https://dakiybuilds.app/login"

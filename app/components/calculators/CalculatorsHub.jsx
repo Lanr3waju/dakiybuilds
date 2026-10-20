@@ -218,11 +218,14 @@ export default function CalculatorsHub() {
           {/* Hero Intro */}
           <div className="mb-8 text-center md:mb-12">
             <span className="rounded-full border border-safety/30 bg-safety/10 px-3 py-1 font-Roboto text-xs font-bold uppercase tracking-[0.2em] text-safety">
-              [ 100% FREE NO-STRINGS TOOLS ]
+              [ DAKIYCALCULATOR // OFFICIAL ESTIMATION SUITE ]
             </span>
-            <h1 className="mt-4 font-Jakarta text-3xl font-black uppercase tracking-tight text-concrete sm:text-4xl md:text-5xl">
-              Contractor &amp; Construction Calculators
+            <h1 className="mt-4 font-Jakarta text-3xl font-black uppercase tracking-tight text-concrete sm:text-4xl md:text-5xl lg:text-6xl">
+              Dakiy<span className="text-safety">Calculator</span>
             </h1>
+            <p className="mt-2 font-Roboto text-sm font-semibold uppercase tracking-widest text-chalk md:text-base">
+              Free Construction &amp; Contractor Calculators
+            </p>
             <p className="mx-auto mt-3 max-w-2xl font-Roboto text-sm leading-relaxed text-steel md:text-base">
               Calculate concrete slabs, rebar tonnage, brick &amp; block masonry, drywall sheets, and project costs in seconds. Accurate, instant, and ready to export.
             </p>

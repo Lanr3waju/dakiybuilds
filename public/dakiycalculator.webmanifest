@@ -1,0 +1,23 @@
+{
+  "name": "DakiyCalculator",
+  "short_name": "DakiyCalculator",
+  "description": "Free, instant online construction calculators for contractors, engineers, and estimators.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0A0F1D",
+  "theme_color": "#FF6B00",
+  "icons": [
+    {
+      "src": "/dakiycalculator-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/dakiycalculator-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

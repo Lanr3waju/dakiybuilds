@@ -11,7 +11,7 @@
 
 function LogoMark({ tone = 'dark', className = '' }) {
   const bracket = tone === 'light' ? '#FFFFFF' : '#112B49'
-  const pulse = '#C7510C'
+  const pulse = '#FF6B00'
 
   return (
     <svg
@@ -42,7 +42,7 @@ function Logo({ variant = 'full', tone = 'dark', className = '' }) {
     <div className={`flex items-center gap-2 ${className}`}>
       <LogoMark tone={tone} className="h-8 w-8 shrink-0 md:h-9 md:w-9" />
       <span className={`font-Jakarta text-xl font-black leading-none tracking-tight md:text-2xl ${textColor}`}>
-        dakiy<span className="font-normal">Builds</span>
+        Dakiy<span className="font-normal">Builds</span>
       </span>
     </div>
   )

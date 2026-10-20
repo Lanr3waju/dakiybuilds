@@ -35,7 +35,7 @@ function HeroSection() {
             >
               <span className="rounded bg-safety px-1.5 py-0.5 text-[9px] font-bold text-white uppercase">Free Tool</span>
               <span className="text-steel group-hover:text-chalk">Need to estimate materials?</span>
-              <span className="font-semibold text-safety underline decoration-safety/50 underline-offset-2">Try Free Contractor Calculators →</span>
+              <span className="font-semibold text-safety underline decoration-safety/50 underline-offset-2">Try Free DakiyCalculator Suite →</span>
             </a>
           </div>
 

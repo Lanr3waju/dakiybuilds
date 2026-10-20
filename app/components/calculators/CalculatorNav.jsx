@@ -1,6 +1,6 @@
 'use client'
 
-import Logo from '../utils/Logo'
+import CalculatorLogo from '../utils/CalculatorLogo'
 import Link from 'next/link'
 import {
   SquareFootRounded,
@@ -13,12 +13,12 @@ export default function CalculatorNav({ unitSystem, setUnitSystem, onTrackCta })
   return (
     <header className="sticky top-0 z-50 flex w-full flex-wrap items-center justify-between border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur md:px-10">
       <div className="flex items-center gap-3">
-        <Link href="/" className="flex items-center gap-2">
-          <Logo tone="light" />
+        <Link href="/" className="flex items-center gap-2" title="DakiyCalculator Home">
+          <CalculatorLogo />
         </Link>
-        <span className="hidden items-center gap-1.5 rounded-full border border-safety/30 bg-safety/10 px-2.5 py-0.5 font-Roboto text-[11px] font-semibold uppercase tracking-wider text-safety sm:flex">
+        <span className="hidden items-center gap-1.5 rounded-full border border-safety/30 bg-safety/10 px-2.5 py-0.5 font-Roboto text-[11px] font-semibold uppercase tracking-wider text-safety lg:flex">
           <SquareFootRounded style={{ fontSize: 13 }} />
-          Online Tools
+          Free Estimating Suite
         </span>
       </div>
 

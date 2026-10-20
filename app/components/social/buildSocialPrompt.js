@@ -102,13 +102,13 @@ export async function buildSocialPrompt(theme, recentPosts) {
   const LINKEDIN_CALC_URL = `${CALCULATOR_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
 
   // EVERY post must push the free construction calculator at dakiybuilds.online
-  const ctaInstruction = `CRITICAL MANDATORY REQUIREMENT: EVERY post must conclude with a call to action pushing our 100% free, no-login online construction calculator suite at https://dakiybuilds.online (covering concrete volume & bags, brick & block masonry, rebar tonnage, drywall/paint, excavation truck haul, and project markups).
-- For linkedinCaption specifically: You MUST include this exact plain URL at the end of the caption so it renders as a clickable link: ${LINKEDIN_CALC_URL} - e.g. "Try our 100% free construction calculators (zero signup required): ${LINKEDIN_CALC_URL}". If relevant to full job site tracking, you can also add: "Want full site management? Request a demo on dakiybuilds.com".
-- For instagramCaption specifically: Instagram never makes links in captions clickable, so do NOT include a URL - instead say "Try our 100% free construction calculators via the link in bio (no signup needed) 🛠️".
-- Make the transition into the free calculator feel natural and relevant to the post topic (e.g., after discussing concrete headaches, point to the concrete calculator; after discussing delays/budgets, point to the free budget & rebar estimators).`
+  const ctaInstruction = `CRITICAL MANDATORY REQUIREMENT: EVERY post must conclude with a call to action pushing our 100% free, no-login online construction calculator product, DakiyCalculator, at https://dakiybuilds.online (covering concrete volume & bags, brick & block masonry, rebar tonnage, drywall/paint, excavation truck haul, and project markups).
+- For linkedinCaption specifically: You MUST include this exact plain URL at the end of the caption so it renders as a clickable link: ${LINKEDIN_CALC_URL} - e.g. "Try DakiyCalculator (100% free construction calculators, zero signup required): ${LINKEDIN_CALC_URL}". If relevant to full job site tracking, you can also add: "Want full site management? Request a demo on dakiybuilds.com".
+- For instagramCaption specifically: Instagram never makes links in captions clickable, so do NOT include a URL - instead say "Try DakiyCalculator via the link in bio (no signup needed) 🛠️".
+- Make the transition into DakiyCalculator feel natural and relevant to the post topic (e.g., after discussing concrete headaches, point to the concrete calculator; after discussing delays/budgets, point to the free budget & rebar estimators).`
 
-  return `You are writing social media content for dakiyBuilds, a construction project management app. 
-Marketing Philosophy: Write like Apple. Do not list dry technical specifications. Always tell THE WHY and walk through relatable builder pain points. Start with the emotional reality of job site friction—the late-night spreadsheet panic, the disputed change order, the stand-down time on site—then introduce the breakthrough of why dakiyBuilds was built to solve it.
+  return `You are writing social media content for DakiyBuilds, a construction project management app, and DakiyCalculator, its free online contractor estimation suite. 
+Marketing Philosophy: Write like Apple. Do not list dry technical specifications. Always tell THE WHY and walk through relatable builder pain points. Start with the emotional reality of job site friction—the late-night spreadsheet panic, the disputed change order, the stand-down time on site—then introduce the breakthrough of why DakiyBuilds was built to solve it.
 
 Today's theme: ${theme} - ${THEME_BRIEFS[theme]}
 
