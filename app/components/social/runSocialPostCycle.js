@@ -330,13 +330,19 @@ export async function runSocialPostCycle(supabaseClient) {
   for (const [platform, channel] of [
     ['instagram', channels.instagram],
     ['linkedin', channels.linkedin],
+    ['facebook', channels.facebook],
   ]) {
     if (!channel) {
       results.push({ platform, status: 'skipped', reason: 'No channel connected' })
       continue
     }
 
-    const caption = platform === 'instagram' ? content.instagramCaption : content.linkedinCaption
+    const caption =
+      platform === 'instagram'
+        ? content.instagramCaption
+        : platform === 'facebook'
+          ? (content.facebookCaption || content.instagramCaption)
+          : content.linkedinCaption
 
     try {
       const post = await createBufferPost({

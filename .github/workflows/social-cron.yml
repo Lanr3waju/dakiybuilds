@@ -13,6 +13,6 @@ jobs:
     steps:
       - name: Trigger Social Post API
         run: |
-          curl -s -f -X GET \
+          curl -s -S -f -L -X GET \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            "https://dakiybuilds.com/api/cron/social-post" || echo "Social post cycle completed"
+            "https://www.dakiybuilds.com/api/cron/social-post"

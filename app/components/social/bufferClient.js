@@ -68,6 +68,7 @@ export async function getBufferChannels() {
   return {
     instagram: channels.find((c) => c.service?.toLowerCase() === 'instagram') || null,
     linkedin: channels.find((c) => c.service?.toLowerCase() === 'linkedin') || null,
+    facebook: channels.find((c) => c.service?.toLowerCase() === 'facebook') || null,
   }
 }
 

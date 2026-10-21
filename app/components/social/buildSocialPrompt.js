@@ -80,10 +80,11 @@ export const socialPostResponseSchema = {
   properties: {
     linkedinCaption: { type: 'STRING' },
     instagramCaption: { type: 'STRING' },
+    facebookCaption: { type: 'STRING' },
     imageHeadline: { type: 'STRING' },
     imageSubtext: { type: 'STRING' },
   },
-  required: ['linkedinCaption', 'instagramCaption', 'imageHeadline', 'imageSubtext'],
+  required: ['linkedinCaption', 'instagramCaption', 'facebookCaption', 'imageHeadline', 'imageSubtext'],
 }
 
 export async function buildSocialPrompt(theme, recentPosts) {
@@ -92,19 +93,16 @@ export async function buildSocialPrompt(theme, recentPosts) {
       ? `Recent posts (do not repeat these angles, jokes, facts, or phrasing):\n${recentPosts.map((p) => `- [${p.platform}/${p.theme}] ${p.caption.slice(0, 200)}`).join('\n')}`
       : 'No recent posts yet - this is one of the first.'
 
-  // Public URL used in post CTAs. LinkedIn renders a plain URL in post
-  // text as a live clickable link, so it's inserted directly into the
-  // caption there. Instagram never makes caption links clickable
-  // (their platform rule, not something a caption can work around) -
-  // the only clickable path is the profile's bio link, so Instagram
-  // captions point there by name instead of repeating a dead URL.
+  // Public URL used in post CTAs.
   const CALCULATOR_URL = 'https://dakiybuilds.online'
   const LINKEDIN_CALC_URL = `${CALCULATOR_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
+  const FACEBOOK_CALC_URL = `${CALCULATOR_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=daily_post`
 
   // EVERY post must push the free construction calculator at dakiybuilds.online
   const ctaInstruction = `CRITICAL MANDATORY REQUIREMENT: EVERY post must conclude with a call to action pushing our 100% free, no-login online construction calculator product, DakiyCalculator, at https://dakiybuilds.online (covering concrete volume & bags, brick & block masonry, rebar tonnage, drywall/paint, excavation truck haul, and project markups).
 - For linkedinCaption specifically: Include this exact plain URL at the end of the caption: ${LINKEDIN_CALC_URL} - e.g. "Try DakiyCalculator (100% free construction calculators, zero signup required): ${LINKEDIN_CALC_URL}". If relevant to full job site tracking, add: "Want full site management? Start free on dakiybuilds.com".
-- For instagramCaption specifically (NOTE: this cross-posts directly to Facebook!): Facebook makes plain links clickable while Instagram uses the bio link. ALWAYS include the direct URL AND the bio mention so both platforms convert: e.g. "🛠️ Try DakiyCalculator 100% free (zero signup needed): https://dakiybuilds.online (or tap link in bio on IG)".
+- For facebookCaption specifically: Tailor for contractors and builders scrolling Facebook feeds. Include direct clickable link: ${FACEBOOK_CALC_URL} - e.g. "🛠️ Try DakiyCalculator 100% free on any phone (zero signup needed): ${FACEBOOK_CALC_URL}".
+- For instagramCaption specifically: Instagram captions do not support clickable links, so direct them to the bio link: e.g. "🛠️ Try DakiyCalculator 100% free via link in our bio (no signup needed)".
 - Make the transition into DakiyCalculator feel natural and relevant to the post topic (e.g., after discussing concrete headaches, point to the concrete calculator; after discussing delays/budgets, point to the free budget & rebar estimators).`
 
   return `You are writing social media content for DakiyBuilds, a construction project management app, and DakiyCalculator, its free online contractor estimation suite. 
@@ -120,7 +118,8 @@ ${recentText}
 
 Write ONE post idea as JSON with these fields:
 - linkedinCaption: 60-150 words. Professional but with real voice - a strong opening line, not corporate throat-clearing. Must include the free calculator link (${LINKEDIN_CALC_URL}). No hashtag spam - at most 3-5 relevant hashtags at the end.
-- instagramCaption: 40-90 words. Punchy, scannable for mobile, formatted with short lines, 1-2 natural emojis. Cross-posts to Facebook, so include the plain URL (https://dakiybuilds.online) and link-in-bio callout. At most 4-6 relevant hashtags at the end.
+- facebookCaption: 40-90 words. Relatable, conversational, directly addressing contractors, builders, or engineers. Include the direct clickable link (${FACEBOOK_CALC_URL}). Include 3-4 natural hashtags at the end.
+- instagramCaption: 40-80 words. Punchy, scannable for mobile, formatted with short lines, 1-2 natural emojis. Point to link in bio. At most 4-6 relevant hashtags at the end.
 - imageHeadline: A short, punchy headline (under 8 words) for a graphic to accompany the post - this is NOT the caption, it's a big display line for a branded image card. Make it stand alone and grab attention even without reading the caption.
 - imageSubtext: One short supporting line (under 15 words) for the same graphic, or empty string if the headline stands alone.
 
