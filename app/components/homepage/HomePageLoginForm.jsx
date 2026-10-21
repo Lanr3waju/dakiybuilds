@@ -1,13 +1,13 @@
 'use client'
 import { useState } from 'react'
+import HorizontalLine from '../utils/HorizontalLine'
 import { useRouter } from 'next/navigation'
 import InputField from './InputField'
-import RequestDemoForm from './RequestDemoForm'
-import { WhatsAppRounded } from '@mui/icons-material'
+import FormHeader from './FormHeader'
 
 function HomePageLoginForm({ initialMode = 'login' }) {
   const router = useRouter()
-  const [activeTab, setActiveTab] = useState(initialMode === 'signup' ? 'signup' : 'login') // 'login' | 'signup' | 'walkthrough'
+  const [createAccount, setCreateAccount] = useState(initialMode === 'signup')
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -32,9 +32,9 @@ function HomePageLoginForm({ initialMode = 'login' }) {
     setShowPassword(!showPassword)
   }
 
-  const handleTabChange = (tab) => {
-    setActiveTab(tab)
-    setLoginResponse('')
+  const handleToggleMode = (nextMode) => {
+    const nextCreateAccount = typeof nextMode === 'boolean' ? nextMode : !createAccount
+    setCreateAccount(nextCreateAccount)
     setFormData({
       email: '',
       password: '',
@@ -51,17 +51,19 @@ function HomePageLoginForm({ initialMode = 'login' }) {
       password: '',
       retypePassword: '',
     })
+    setLoginResponse('')
   }
 
   async function handleSubmission(event) {
     event.preventDefault()
+
+    // Mark all relevant fields as touched
     setTouched({
       email: true,
       password: true,
-      retypePassword: true,
+      retypePassword: createAccount,
     })
 
-    // Pre-validate before submission
     const errors = {}
     const emailRegex = /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i
     if (!formData.email || !emailRegex.test(formData.email)) {
@@ -70,7 +72,7 @@ function HomePageLoginForm({ initialMode = 'login' }) {
     if (!formData.password || formData.password.length < 8) {
       errors.password = 'Password must be at least 8 characters'
     }
-    if (activeTab === 'signup' && formData.retypePassword !== formData.password) {
+    if (createAccount && formData.retypePassword !== formData.password) {
       errors.retypePassword = 'Passwords do not match'
     }
 
@@ -82,13 +84,13 @@ function HomePageLoginForm({ initialMode = 'login' }) {
     setIsLoading(true)
     setLoginResponse('')
 
-    const submitFormData = new FormData(event.target)
-    const value = activeTab === 'signup' ? 'sign-up' : 'login'
-    
+    const submitData = new FormData(event.target)
+    const value = createAccount ? 'sign-up' : 'login'
+
     try {
       const response = await fetch(`/auth/${value}`, {
         method: 'POST',
-        body: submitFormData,
+        body: submitData,
       })
 
       const { status, message } = await response.json()
@@ -99,14 +101,15 @@ function HomePageLoginForm({ initialMode = 'login' }) {
       } else if (status === 301) {
         setIsLoading(false)
         setFormData((prev) => ({ ...prev, status: 301 }))
+        setLoginResponse('A verification link has been sent to your email!')
       } else {
         setIsLoading(false)
         setFormData((prev) => ({ ...prev, status }))
-        setLoginResponse(message || 'Unable to sign in. Please check your credentials.')
+        setLoginResponse(message || 'Authentication failed. Please verify your details.')
       }
     } catch {
       setIsLoading(false)
-      setLoginResponse('Network error. Please check your connection and try again.')
+      setLoginResponse('Network error. Please try again.')
     }
   }
 
@@ -138,169 +141,109 @@ function HomePageLoginForm({ initialMode = 'login' }) {
         errors.password = ''
       }
 
-      if (activeTab === 'signup' && updatedFormData.retypePassword) {
+      if (createAccount && updatedFormData.retypePassword) {
         errors.retypePassword =
           updatedFormData.retypePassword !== value ? 'Passwords do not match' : ''
       }
     }
 
     if (name === 'retypePassword') {
-      if (activeTab === 'signup' && value !== updatedFormData.password) {
+      if (createAccount && value !== updatedFormData.password) {
         errors.retypePassword = 'Passwords do not match'
       } else {
         errors.retypePassword = ''
       }
     }
-
     setFormErrors(errors)
     setLoginResponse('')
   }
 
-  // If successfully requested signup with email verification
-  if (formData.status === 301) {
-    return (
-      <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-6 text-center">
-        <div className="text-3xl mb-2">✉️</div>
-        <h4 className="font-Jakarta text-base sm:text-lg font-bold text-concrete">
-          Verification Link Sent
-        </h4>
-        <p className="mt-2 font-Roboto text-xs sm:text-sm text-steel leading-relaxed">
-          We sent an activation link to <span className="font-semibold text-concrete">{formData.email}</span>. Click the link in your email to open your workspace.
-        </p>
-        <p className="mt-3 font-Roboto text-[11px] text-steel/70">
-          Be sure to check your Spam or Promotions folder if you don&apos;t see it within a minute.
-        </p>
-        <button
-          onClick={() => handleTabChange('login')}
-          className="mt-5 rounded-lg border border-line bg-panel px-4 py-2 font-Roboto text-xs text-chalk hover:border-chalk"
-        >
-          Return to Log In
-        </button>
-      </div>
-    )
-  }
+  const { email, password, retypePassword } = formErrors
 
   return (
     <section className="w-full text-left leading-relaxed">
-      {/* High-visibility Mode Switcher */}
-      <div className="mb-6 flex rounded-xl border border-line bg-canvas p-1">
-        <button
-          type="button"
-          onClick={() => handleTabChange('login')}
-          className={`flex-1 rounded-lg py-2 font-Roboto text-xs font-semibold tracking-wider transition-all ${
-            activeTab === 'login'
-              ? 'bg-panel text-concrete shadow-sm'
-              : 'text-steel hover:text-concrete'
-          }`}
-        >
-          LOG IN
-        </button>
-        <button
-          type="button"
-          onClick={() => handleTabChange('signup')}
-          className={`flex-1 rounded-lg py-2 font-Roboto text-xs font-semibold tracking-wider transition-all ${
-            activeTab === 'signup'
-              ? 'bg-safety text-white shadow-sm'
-              : 'text-steel hover:text-concrete'
-          }`}
-        >
-          CREATE ACCOUNT
-        </button>
-        <button
-          type="button"
-          onClick={() => handleTabChange('walkthrough')}
-          className={`flex-1 rounded-lg py-2 font-Roboto text-xs font-semibold tracking-wider transition-all flex items-center justify-center gap-1 ${
-            activeTab === 'walkthrough'
-              ? 'bg-emerald-600 text-white shadow-sm'
-              : 'text-steel hover:text-concrete'
-          }`}
-        >
-          <WhatsAppRounded sx={{ fontSize: 14 }} />
-          <span>DEMO</span>
-        </button>
-      </div>
+      <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
+        {createAccount ? 'Create account' : 'Log in'}
+      </p>
+      <HorizontalLine />
 
-      {activeTab === 'walkthrough' ? (
-        <RequestDemoForm />
-      ) : (
-        <form className="flex flex-col text-left" onSubmit={handleSubmission} noValidate>
-          <InputField
-            name="email"
-            type="email"
-            value={formData.email}
-            onChange={validateFormInput}
-            placeholder="Enter your email"
-            isError={touched.email && Boolean(formErrors.email)}
-            errorMessage={formErrors.email}
-          />
+      <FormHeader
+        createAccount={createAccount}
+        setCreateAccount={handleToggleMode}
+        setFormData={() => {}}
+      />
 
+      <form className="flex flex-col text-left" onSubmit={handleSubmission} noValidate>
+        <InputField
+          name="email"
+          type="email"
+          value={formData.email}
+          onChange={validateFormInput}
+          placeholder="Enter your email"
+          isError={touched.email && Boolean(email)}
+          errorMessage={email}
+        />
+        <InputField
+          name="password"
+          type={showPassword ? 'text' : 'password'}
+          value={formData.password}
+          onChange={validateFormInput}
+          placeholder="Enter your password"
+          isError={touched.password && Boolean(password)}
+          errorMessage={password}
+        />
+
+        {createAccount && (
           <InputField
-            name="password"
+            name="retypePassword"
             type={showPassword ? 'text' : 'password'}
-            value={formData.password}
+            value={formData.retypePassword}
             onChange={validateFormInput}
-            placeholder={activeTab === 'signup' ? 'Create a password (min 8 characters)' : 'Enter your password'}
-            isError={touched.password && Boolean(formErrors.password)}
-            errorMessage={formErrors.password}
+            placeholder="Retype your password"
+            isError={touched.retypePassword && Boolean(retypePassword)}
+            errorMessage={retypePassword}
           />
+        )}
 
-          {activeTab === 'signup' && (
-            <InputField
-              name="retypePassword"
-              type={showPassword ? 'text' : 'password'}
-              value={formData.retypePassword}
-              onChange={validateFormInput}
-              placeholder="Confirm your password"
-              isError={touched.retypePassword && Boolean(formErrors.retypePassword)}
-              errorMessage={formErrors.retypePassword}
-            />
-          )}
+        <label className="mt-2 flex cursor-pointer items-center gap-2 font-Roboto text-xs uppercase tracking-widest text-steel">
+          <input
+            onClick={togglePasswordVisibility}
+            type="checkbox"
+            className="h-4 w-4 accent-chalk"
+          />
+          Show password
+        </label>
 
-          <div className="mt-2 flex items-center justify-between">
-            <label className="flex cursor-pointer items-center gap-2 font-Roboto text-xs tracking-wider text-steel">
-              <input
-                onChange={togglePasswordVisibility}
-                checked={showPassword}
-                type="checkbox"
-                className="h-3.5 w-3.5 rounded border-line bg-canvas accent-safety"
-              />
-              Show password
-            </label>
-
-            {activeTab === 'login' && (
-              <button
-                type="button"
-                onClick={() => handleTabChange('walkthrough')}
-                className="font-Roboto text-xs text-steel hover:text-safety transition-colors"
-              >
-                Need help or a demo?
-              </button>
-            )}
-          </div>
-
+        {!createAccount ? (
           <button
             type="submit"
             disabled={isLoading}
-            className="mt-6 cursor-pointer rounded-lg bg-safety px-6 py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-safety/20 transition-all hover:bg-safety/90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-6 rounded-lg bg-safety px-6 py-3 font-Roboto text-sm uppercase tracking-widest text-white transition-opacity hover:bg-safety/90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isLoading
-              ? activeTab === 'signup'
-                ? 'Creating account…'
-                : 'Logging in…'
-              : activeTab === 'signup'
-                ? 'Create Free Account'
-                : 'Log In'}
+            {isLoading ? 'Logging in…' : 'Log in'}
           </button>
+        ) : (
+          <button
+            type="submit"
+            disabled={isLoading}
+            className="mt-6 rounded-lg bg-safety px-6 py-3 font-Roboto text-sm uppercase tracking-widest text-white transition-opacity hover:bg-safety/90 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            {isLoading ? 'Creating account…' : 'Create account'}
+          </button>
+        )}
 
+        <div className="my-2 h-fit">
           {loginResponse && (
-            <div className="mt-3 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-center">
-              <span className="font-Roboto text-xs text-red-400">
-                {loginResponse}
-              </span>
-            </div>
+            <span
+              className={`font-Roboto text-sm ${
+                formData.status === 301 ? 'text-chalk' : 'text-red-700'
+              }`}
+            >
+              {loginResponse}
+            </span>
           )}
-        </form>
-      )}
+        </div>
+      </form>
     </section>
   )
 }
