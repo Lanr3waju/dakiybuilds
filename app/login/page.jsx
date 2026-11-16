@@ -1,5 +1,5 @@
 import { redirect } from 'next/navigation'
-import userSession from '../components/utils/userSession'
+import { createClient } from '../components/utils/supabase/server'
 import HomePageLoginForm from '../components/homepage/HomePageLoginForm'
 import Link from 'next/link'
 
@@ -9,9 +9,19 @@ export const metadata = {
 }
 
 export default async function LoginPage({ searchParams }) {
-  const isLoggedIn = await userSession()
-  if (isLoggedIn) {
-    redirect('/dakiyboard')
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  if (user) {
+    if (user.email === 'dakiybuilds@gmail.com') {
+      // If the visitor was exploring the demo sandbox and clicked Sign Up or Log In,
+      // clear the demo session so they can create or access their personal account
+      await supabase.auth.signOut()
+    } else {
+      redirect('/dakiyboard')
+    }
   }
 
   const mode = searchParams?.mode === 'signup' || searchParams?.signup === 'true' ? 'signup' : 'login'

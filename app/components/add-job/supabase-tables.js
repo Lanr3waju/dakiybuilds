@@ -16,6 +16,16 @@ export const projectsTable = async (
 
   const supabase = await createClient()
   const user = await getUser()
+
+  if (user?.email === 'dakiybuilds@gmail.com') {
+    return {
+      error: {
+        message:
+          'Demo Sandbox is read-only. Please create an account or request a demo to set up your project.',
+      },
+    }
+  }
+
   // Get user organization id
   let { data: organizations } = await supabase
     .from('organizations')

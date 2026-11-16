@@ -9,6 +9,7 @@ import './styles/globals.css'
 import removeForwardSlash from './components/utils/removeForwardSlash'
 import Context from '@/context/context'
 import { ToastProvider } from './components/utils/Toast'
+import DemoGuardModal from './components/utils/DemoGuardModal'
 import { fontVariables } from './fonts'
 
 export const dynamic = 'force-dynamic'
@@ -88,6 +89,7 @@ export default function RootLayout({ children }) {
       <Context>
         <body className="!scroll-smooth font-Jakarta text-concrete">
           <ToastProvider>
+            <DemoGuardModal />
             {!isNoHeaderRoute ? <Header>{children}</Header> : children}
           </ToastProvider>
           <Analytics />

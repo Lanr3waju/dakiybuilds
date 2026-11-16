@@ -49,7 +49,17 @@ export default function DemoBanner() {
 
       <div className="flex items-center gap-2 sm:gap-3">
         <a
-          href="/login?mode=signup"
+          href="https://dakiybuilds.com/#get-started"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => track('demo_banner_walkthrough_clicked')}
+          className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-line bg-canvas px-3 py-1.5 font-Roboto text-xs font-semibold text-concrete transition-colors hover:border-chalk hover:text-chalk"
+        >
+          <span>Request Demo</span>
+        </a>
+
+        <a
+          href="/auth/logout?next=/login?mode=signup"
           onClick={handleCtaClick}
           className="flex items-center gap-1.5 rounded-lg bg-safety px-3 py-1.5 font-Roboto text-xs font-bold text-white shadow-md shadow-safety/20 transition-all hover:bg-safety/90"
         >

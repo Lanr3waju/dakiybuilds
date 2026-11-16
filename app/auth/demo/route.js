@@ -48,6 +48,12 @@ export async function GET(request) {
   }
 
   const response = NextResponse.redirect(new URL('/dakiyboard', request.url))
+  response.cookies.set('dakiy-is-demo', 'true', {
+    path: '/',
+    httpOnly: false,
+    sameSite: 'lax',
+    maxAge: 60 * 60 * 24 * 7, // 7 days
+  })
   return response
 }
 

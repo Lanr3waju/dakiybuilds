@@ -107,6 +107,16 @@ function ContextInner({ children }) {
     staleTime: Infinity,
   })
 
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const isDemo = Boolean(isDemoQuery.data)
+      window.__DAKIY_IS_DEMO = isDemo
+      if (isDemo) {
+        document.cookie = 'dakiy-is-demo=true; path=/; max-age=604800; SameSite=Lax'
+      }
+    }
+  }, [isDemoQuery.data])
+
   const expendituresQuery = useQuery({
     queryKey: ['expenditures', currentProjectId],
     queryFn: () => getExpendituresByProjectId(currentProjectId),
