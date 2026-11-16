@@ -107,6 +107,7 @@ export async function GET() {
     let totalCalculations = 0
     let totalExports = 0
     let totalCtaClicks = 0
+    let totalDemoSessions = 0
 
     const byCalculator = {
       concrete: 0,
@@ -115,6 +116,7 @@ export async function GET() {
       drywall: 0,
       excavation: 0,
       cost: 0,
+      demo_sandbox: 0,
     }
 
     const byUnitSystem = {
@@ -136,6 +138,11 @@ export async function GET() {
     for (const e of events || []) {
       if (e.event_type === 'page_view') {
         totalArrivals++
+      } else if (e.event_type === 'demo_session_started' || e.calculator_type === 'demo_sandbox') {
+        totalDemoSessions++
+        if (byCalculator.demo_sandbox !== undefined) {
+          byCalculator.demo_sandbox++
+        }
       } else if (e.event_type === 'calculation') {
         totalCalculations++
         if (e.calculator_type && byCalculator[e.calculator_type] !== undefined) {
@@ -235,6 +242,7 @@ export async function GET() {
         totalCalculations,
         totalExports,
         totalCtaClicks,
+        totalDemoSessions,
         byCalculator,
         byUnitSystem,
         topCountries,

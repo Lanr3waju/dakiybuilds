@@ -1,14 +1,35 @@
 'use client'
 
-import { useState, useContext } from 'react'
+import { useState, useEffect, useContext } from 'react'
 import { DakiyStore } from '@/context/context'
 import { RocketLaunchRounded, CloseRounded, AutoAwesomeRounded } from '@mui/icons-material'
+import { track } from '@vercel/analytics'
 
 export default function DemoBanner() {
   const { isDemo } = useContext(DakiyStore)
   const [dismissed, setDismissed] = useState(false)
 
+  useEffect(() => {
+    if (isDemo) {
+      track('demo_sandbox_active')
+    }
+  }, [isDemo])
+
   if (!isDemo || dismissed) return null
+
+  const handleCtaClick = () => {
+    track('demo_banner_signup_clicked')
+    // Log conversion attempt from demo to signup
+    fetch('/api/calculator-event', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        eventType: 'cta_click',
+        calculatorType: 'demo_sandbox',
+        details: { action: 'signup_from_demo_banner' },
+      }),
+    }).catch(() => {})
+  }
 
   return (
     <div className="relative z-30 mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-chalk/40 bg-panel/95 px-4 py-3 shadow-lg backdrop-blur-md">
@@ -29,6 +50,7 @@ export default function DemoBanner() {
       <div className="flex items-center gap-2 sm:gap-3">
         <a
           href="/login?mode=signup"
+          onClick={handleCtaClick}
           className="flex items-center gap-1.5 rounded-lg bg-safety px-3 py-1.5 font-Roboto text-xs font-bold text-white shadow-md shadow-safety/20 transition-all hover:bg-safety/90"
         >
           <RocketLaunchRounded style={{ fontSize: 14 }} />

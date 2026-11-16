@@ -17,6 +17,7 @@ import {
   TimelineRounded,
   HubRounded,
   CampaignRounded,
+  AutoAwesomeRounded,
 } from '@mui/icons-material'
 
 export default function CalculatorAnalyticsPage() {
@@ -55,6 +56,7 @@ export default function CalculatorAnalyticsPage() {
     excavation: 'Excavation & Haul',
     cost: 'Project Budget',
     calculator_hub: 'Calculators Hub',
+    demo_sandbox: 'Demo Sandbox',
   }
 
   const channelColors = {
@@ -129,7 +131,7 @@ export default function CalculatorAnalyticsPage() {
           </div>
 
           {/* Metric KPI Cards */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
             <div className="rounded-2xl border border-line bg-panel p-6 shadow-sm">
               <div className="flex items-center justify-between">
                 <span className="font-Roboto text-xs font-semibold uppercase tracking-wider text-steel">
@@ -161,6 +163,23 @@ export default function CalculatorAnalyticsPage() {
               </div>
               <p className="mt-1 font-Roboto text-xs text-steel">
                 Copied to clipboard &amp; PDF downloads
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-chalk/30 bg-panel p-6 shadow-sm">
+              <div className="flex items-center justify-between">
+                <span className="font-Roboto text-xs font-semibold uppercase tracking-wider text-chalk">
+                  ⚡ Demo Sandbox Visits
+                </span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-chalk/10 text-chalk">
+                  <AutoAwesomeRounded fontSize="small" />
+                </span>
+              </div>
+              <div className="mt-4 font-Jakarta text-3xl font-black text-concrete md:text-4xl">
+                {data ? (data.totalDemoSessions || data.byCalculator?.demo_sandbox || 0).toLocaleString() : '—'}
+              </div>
+              <p className="mt-1 font-Roboto text-xs text-steel">
+                Visitors exploring live demo projects
               </p>
             </div>
 

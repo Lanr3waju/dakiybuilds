@@ -36,7 +36,7 @@ function HeroSection() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
-              href="https://dakiybuilds.app/demo"
+              href="https://dakiybuilds.app/demo?from=hero_cta"
               onClick={() => track('hero_explore_demo_clicked')}
               className="flex items-center gap-2 rounded-xl bg-chalk/15 border border-chalk/50 px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-wider text-chalk shadow-md transition-all hover:bg-chalk hover:text-ink hover:shadow-chalk/20"
             >

@@ -418,7 +418,7 @@ Generated on: https://dakiybuilds.online`
 
             {/* Seamless dakiyBuilds App Upsell */}
             <a
-              href="https://dakiybuilds.app/demo"
+              href="https://dakiybuilds.app/demo?from=calc_export_concrete"
               onClick={() => onExportToDakiy?.('concrete', results)}
               className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-safety/15 border border-safety/40 py-2.5 font-Roboto text-xs font-bold uppercase tracking-wider text-safety transition-all hover:bg-safety hover:text-white"
             >

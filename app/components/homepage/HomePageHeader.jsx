@@ -21,7 +21,8 @@ function HomePageHeader() {
 
       <div className="flex items-center gap-2 md:gap-3">
         <a
-          href="https://dakiybuilds.app/demo"
+          href="https://dakiybuilds.app/demo?from=nav_header"
+          onClick={() => track('header_demo_clicked')}
           className="inline-flex items-center gap-1.5 rounded-lg border border-chalk/40 bg-chalk/10 px-3 py-2 font-Roboto text-xs font-semibold text-chalk transition-all hover:bg-chalk hover:text-ink md:px-3.5 md:py-2"
         >
           <span>Live Demo</span>

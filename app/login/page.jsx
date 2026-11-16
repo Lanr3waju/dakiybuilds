@@ -83,7 +83,7 @@ export default async function LoginPage({ searchParams }) {
         {/* Instant 1-Click Demo Sandbox Card */}
         <div className="mb-4 w-full">
           <a
-            href="/demo"
+            href="/demo?from=login"
             className="group flex w-full items-center justify-center gap-2 rounded-xl border border-chalk/40 bg-chalk/10 px-4 py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-chalk shadow-sm transition-all hover:bg-chalk hover:text-ink hover:shadow-chalk/20"
           >
             <span>⚡ Test-Drive Live Demo Project (No sign-up)</span>

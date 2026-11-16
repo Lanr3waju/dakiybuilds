@@ -50,7 +50,7 @@ export default function CalculatorNav({ unitSystem, setUnitSystem, onTrackCta })
 
         {/* dakiyBuilds Live Demo Sandbox CTA */}
         <a
-          href="https://dakiybuilds.app/demo"
+          href="https://dakiybuilds.app/demo?from=calc_nav"
           onClick={() => onTrackCta?.('nav_explore_demo')}
           className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-chalk/15 border border-chalk/40 px-3.5 py-1.5 font-Roboto text-xs font-bold uppercase tracking-wider text-chalk transition-all hover:bg-chalk hover:text-ink md:px-5 md:py-2"
         >

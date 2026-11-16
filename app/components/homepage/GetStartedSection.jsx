@@ -43,7 +43,7 @@ function GetStartedSection() {
         {/* Action Buttons */}
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
           <a
-            href="https://dakiybuilds.app/demo"
+            href="https://dakiybuilds.app/demo?from=get_started"
             onClick={() => track('get_started_demo_clicked')}
             className="flex items-center gap-2 rounded-xl bg-chalk px-8 py-4 font-Roboto text-xs font-bold uppercase tracking-wider text-canvas shadow-lg shadow-chalk/20 transition-all hover:bg-chalk/90 hover:shadow-chalk/30"
           >
