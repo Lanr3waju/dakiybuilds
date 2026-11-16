@@ -44,16 +44,16 @@ export const THEME_STYLES = {
 }
 
 const THEME_BRIEFS = {
-  problem: 'A visceral, relatable pain point of running a construction project: the chaotic 7 PM phone calls trying to verify if concrete was poured, client disputes over lost WhatsApp change orders, discovering a 15% budget overrun weeks after the slab, or trying to coordinate 5 trades on messy spreadsheets. Focus on the emotional frustration and financial cost of site chaos.',
-  feature_explainer: 'Apple-style storytelling for ONE specific feature: never explain the "what" (technical specs), always tell "THE WHY WE BUILT IT" and the specific human site headache it eliminates. Open with the raw builder/contractor frustration, explain the turning point of why dakiyBuilds engineered the solution, and end with the feeling of total operational clarity. Rotate across: 1) The 6:30 AM status chase vs. AI Daily Summaries waiting with your morning coffee; 2) The surprise material cost overrun vs. real-time planned vs. actual expenditure tracking; 3) Panicking over every minor site hiccup vs. 1-tap Critical Path bottleneck detection; 4) Spending entire Sundays building 100-line WBS charts vs. instant pre-sequenced templates on project creation; 5) The dreaded "I thought you approved that change order" argument vs. the permanent Project Boardroom audit trail; 6) Having an MPP file nobody on site can open on their phone vs. 1-click import into a live collaborative mobile Gantt chart; 7) Trades standing idle waiting on predecessor work vs. automated instant task notifications. Pick a different one than recent posts if possible.',
-  industry_fact: 'A genuinely true, well-known construction-industry fact or statistic relevant to project management, cost overruns, or scheduling delays. Frame it through the lens of why construction is so hard and why systems matter. Do not invent a statistic or a source - if unsure of an exact figure, speak qualitatively instead ("most construction projects run over budget") rather than stating a precise number you are not certain of.',
-  demo_cta: 'A direct call to action: dakiyBuilds project management tailored for construction teams - request a demo now to see how it brings calm and clarity to your crew and projects.',
-  how_it_works: 'Walk through the friction-free reality of how dakiyBuilds changes daily site life: job created in 60 seconds with pre-built trade sequencing, crew logs in 30 seconds from their phones as work happens, and AI hands the manager a complete morning briefing with zero chasing. Tell the story of a smooth, dispute-free build.',
-  behind_the_build: 'The founding philosophy of why we built dakiyBuilds: because traditional construction software was built by accountants for desks, not for builders in the mud. Built alongside real contractors and site supervisors who were fed up with bloated enterprise tools and fragile spreadsheets.',
-  free_calculator: 'We built a 100% free, no-login online construction calculator suite at https://dakiybuilds.online for contractors and estimators. Highlight how contractors waste hours with inaccurate guesswork on concrete slab volumes, rebar tonnage, brick & CMU block counts, or messy markup vs margin math. Announce that we made our precision calculators completely free to the building community with zero signup or paywall required. Emphasize that anyone worldwide can calculate and export PDF spec sheets in seconds.',
-  fun_fact: 'A genuinely interesting, true, well-known fact about construction, architecture, engineering, or famous buildings/structures - NOT about dakiyBuilds at all. Something a person in the trade would want to share because it is surprising or cool, not because it sells anything. If unsure of an exact figure or date, say so qualitatively rather than inventing a precise number.',
-  joke: 'A genuinely funny, good-natured joke, one-liner, or bit of relatable humor about construction/site life/contractor life - the kind of thing that makes someone in the trade laugh and tag a coworker. Not corporate, not cringe, not a pun forced onto the product. Keep it good-natured - never punch down at any trade, nationality, or group.',
-  historical_fact: 'A true, verifiable historical fact about construction, architecture, or a famous engineering feat/structure - not about dakiyBuilds. If you are not confident of an exact date/figure, describe it in general terms ("centuries ago", "one of the tallest of its time") rather than stating a precise number or date you are not sure of.',
+  problem: 'A visceral, relatable pain point of running a construction project: late-night phone calls chasing trade status, client arguments over lost WhatsApp change orders, surprise budget overruns discovered weeks too late, or coordinating multiple subcontractors on messy spreadsheets. Focus on the emotional frustration and financial cost of site chaos. Vary the specific trade and situation each time (concrete, framing, MEP, roofing, earthworks, or finishing).',
+  feature_explainer: 'Apple-style storytelling for ONE specific feature: never explain technical specs, always tell "THE WHY WE BUILT IT" and the specific human site headache it eliminates. Pick ONE distinct feature: 1) AI Daily Summaries waiting with your morning coffee; 2) Real-time planned vs. actual expenditure tracking with photo receipts; 3) 1-tap Critical Path bottleneck detection; 4) Pre-sequenced trade scheduling templates; 5) The permanent Project Boardroom audit trail; 6) Live mobile Gantt chart; or 7) Automated task assignment alerts.',
+  industry_fact: 'A genuinely true, well-known construction-industry fact or statistic relevant to project management, cost overruns, material waste, labor productivity, or scheduling delays. Frame it through the lens of why construction is so hard and why systems matter. Speak qualitatively or cite well-known industry dynamics.',
+  demo_cta: 'A direct invitation to explore the interactive DakiyBuilds live demo sandbox: test-drive real project budgets, trade Gantt schedules, daily logs, and AI summaries without having to sign up or create an account first.',
+  how_it_works: 'Walk through the friction-free reality of how DakiyBuilds changes daily site life: job set up in 60 seconds with pre-built trade sequencing, crew logs in 30 seconds from their phones as work happens, and AI hands the manager a complete morning briefing with zero chasing. Tell the story of a smooth, dispute-free build.',
+  behind_the_build: 'The founding philosophy of why we built DakiyBuilds: traditional construction software was built by accountants for desks, not for builders on the job site. Built alongside real contractors and site supervisors who were fed up with bloated enterprise tools and fragile spreadsheets.',
+  free_calculator: 'Highlight our 100% free online contractor estimation suite at https://dakiybuilds.online for fast field math (concrete slab volume & bags, rebar tonnage, block counts, or markup vs margin). Completely free to the building community with zero login required.',
+  fun_fact: 'A genuinely interesting, true fact about construction, architecture, engineering, or famous buildings/structures around the world - NOT a sales pitch. Something a builder or engineer would find cool and share with colleagues.',
+  joke: 'A genuinely funny, good-natured joke, one-liner, or bit of relatable humor about construction/site life/contractor life. The kind of observation tradespeople laugh at and tag coworkers in. Keep it good-natured - never punch down.',
+  historical_fact: 'A true, verifiable historical fact about ancient or historic construction, architecture, or famous engineering feats (e.g. Roman pozzolanic concrete, medieval cathedrals, early steel skyscrapers, ancient aqueducts). Focus on the timeless craft of building.',
 }
 
 // Hardcoded rather than pulled from BUSINESS.md at runtime - these
@@ -88,40 +88,49 @@ export const socialPostResponseSchema = {
 }
 
 export async function buildSocialPrompt(theme, recentPosts) {
-  const recentText =
-    recentPosts.length > 0
-      ? `Recent posts (do not repeat these angles, jokes, facts, or phrasing):\n${recentPosts.map((p) => `- [${p.platform}/${p.theme}] ${p.caption.slice(0, 200)}`).join('\n')}`
-      : 'No recent posts yet - this is one of the first.'
+  const recentCaptions = recentPosts && recentPosts.length > 0
+    ? recentPosts.slice(0, 10).map((p) => `- [${p.platform}/${p.theme}] ${p.caption.slice(0, 160)}`).join('\n')
+    : 'No recent posts found.'
 
-  // Public URL used in post CTAs.
-  const CALCULATOR_URL = 'https://dakiybuilds.online'
-  const LINKEDIN_CALC_URL = `${CALCULATOR_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
-  const FACEBOOK_CALC_URL = `${CALCULATOR_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=daily_post`
+  const recentText = `Recent posts (STRICT MANDATE: DO NOT REPEAT these exact angles, headlines, jokes, statistics, opening hooks, or phrasing):\n${recentCaptions}`
 
-  // EVERY post must push the free construction calculator at dakiybuilds.online
-  const ctaInstruction = `CRITICAL MANDATORY REQUIREMENT: EVERY post must conclude with a call to action pushing our 100% free, no-login online construction calculator product, DakiyCalculator, at https://dakiybuilds.online (covering concrete volume & bags, brick & block masonry, rebar tonnage, drywall/paint, excavation truck haul, and project markups).
-- For linkedinCaption specifically: Include this exact plain URL at the end of the caption: ${LINKEDIN_CALC_URL} - e.g. "Try DakiyCalculator (100% free construction calculators, zero signup required): ${LINKEDIN_CALC_URL}". If relevant to full job site tracking, add: "Want full site management? Start free on dakiybuilds.com".
-- For facebookCaption specifically: Tailor for contractors and builders scrolling Facebook feeds. Include direct clickable link: ${FACEBOOK_CALC_URL} - e.g. "🛠️ Try DakiyCalculator 100% free on any phone (zero signup needed): ${FACEBOOK_CALC_URL}".
-- For instagramCaption specifically: Instagram captions do not support clickable links, so direct them to the bio link: e.g. "🛠️ Try DakiyCalculator 100% free via link in our bio (no signup needed)".
-- Make the transition into DakiyCalculator feel natural and relevant to the post topic (e.g., after discussing concrete headaches, point to the concrete calculator; after discussing delays/budgets, point to the free budget & rebar estimators).`
+  // Public URLs
+  const DEMO_URL = 'https://dakiybuilds.com'
+  const LINKEDIN_DEMO_URL = `${DEMO_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
+  const FACEBOOK_DEMO_URL = `${DEMO_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=daily_post`
 
-  return `You are writing social media content for DakiyBuilds, a construction project management app, and DakiyCalculator, its free online contractor estimation suite. 
-Marketing Philosophy: Product-led growth — "Show, not tell". Do not shout or list corporate buzzwords. Start with a relatable job site moment or practical construction math (concrete waste, rebar overlap, schedule bottlenecks, change order headaches), then introduce the free tool or clean workflow. Be conversational, grounded, and relatable to contractors, site engineers, and subcontractors.
+  const CALC_URL = 'https://dakiybuilds.online'
+  const LINKEDIN_CALC_URL = `${CALC_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
+  const FACEBOOK_CALC_URL = `${CALC_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=daily_post`
+
+  // Tailor CTA based on theme: if about material calculations or estimating, push calculator; otherwise push the live interactive demo sandbox!
+  const isCalcTheme = theme === 'free_calculator'
+
+  const ctaInstruction = isCalcTheme
+    ? `CALL TO ACTION (Calculator focus): Conclude the post by inviting readers to try our free online construction calculator suite (concrete, rebar, blockwork, drywall) with zero signup required.
+- LinkedIn: End with: "Try DakiyCalculator (100% free, zero signup needed): ${LINKEDIN_CALC_URL}".
+- Facebook: End with: "🛠️ Try DakiyCalculator 100% free on any phone (no signup needed): ${FACEBOOK_CALC_URL}".
+- Instagram: Direct to link in bio: "🛠️ Try DakiyCalculator 100% free via link in our bio (no signup needed)".`
+    : `CALL TO ACTION (DakiyBuilds Live Interactive Demo Sandbox focus): Conclude the post by inviting builders to explore our live interactive demo projects on DakiyBuilds with NO signup required (they can test live budgets, trade Gantt schedules, and daily logs right in their browser).
+- LinkedIn: End with: "Test-drive our live interactive project demo (zero signup required): ${LINKEDIN_DEMO_URL}".
+- Facebook: End with: "🛠️ Explore our live interactive demo project (no signup needed): ${FACEBOOK_DEMO_URL}".
+- Instagram: Direct to link in bio: "🛠️ Test-drive our live interactive project sandbox via link in our bio (zero signup required)".`
+
+  return `You are writing authentic social media content for DakiyBuilds, a modern construction project management web app engineered for general contractors, site supervisors, and specialty trades.
+Voice & Tone: Grounded, conversational, respectful of the trades, showing not telling. Avoid corporate buzzwords, generic fluff, and robotic filler. Start with an arresting, relatable first line that immediately hooks someone in the building trades.
 
 Today's theme: ${theme} - ${THEME_BRIEFS[theme]}
-
-Write with real personality and a strong hook in the first line - something that makes someone in construction stop scrolling immediately. Aim for the kind of post people in the trades will nod along to, share, or tag a coworker in. That said, stay within these guardrails: never invent a statistic, date, customer, price, or fact you're not confident is true; never punch down at any trade, nationality, gender, or group; keep humor good-natured, not edgy or crude; nothing that could read as unsafe advice about an actual job site.
 
 ${PRODUCT_FACTS}
 
 ${recentText}
 
-Write ONE post idea as JSON with these fields:
-- linkedinCaption: 60-150 words. Professional but with real voice - a strong opening line, not corporate throat-clearing. Must include the free calculator link (${LINKEDIN_CALC_URL}). No hashtag spam - at most 3-5 relevant hashtags at the end.
-- facebookCaption: 40-90 words. Relatable, conversational, directly addressing contractors, builders, or engineers. Include the direct clickable link (${FACEBOOK_CALC_URL}). Include 3-4 natural hashtags at the end.
-- instagramCaption: 40-80 words. Punchy, scannable for mobile, formatted with short lines, 1-2 natural emojis. Point to link in bio. At most 4-6 relevant hashtags at the end.
-- imageHeadline: A short, punchy headline (under 8 words) for a graphic to accompany the post - this is NOT the caption, it's a big display line for a branded image card. Make it stand alone and grab attention even without reading the caption.
-- imageSubtext: One short supporting line (under 15 words) for the same graphic, or empty string if the headline stands alone.
+Write ONE fresh post idea as JSON with these fields:
+- linkedinCaption: 60-140 words. Professional, sharp opening hook, conversational body. Must include the designated link. At most 3-4 hashtags at the end.
+- facebookCaption: 40-80 words. Relatable, directly addressing contractors and site managers scrolling Facebook. Must include the designated link. At most 3 hashtags.
+- instagramCaption: 35-70 words. Punchy, mobile-optimized, short lines, 1-2 natural emojis. Point to link in bio. At most 4-5 relevant hashtags.
+- imageHeadline: A bold display headline (under 7 words) for a graphic card. Make it punchy and memorable.
+- imageSubtext: One short supporting line (under 12 words) for the graphic, or empty string.
 
 ${ctaInstruction}`
 }

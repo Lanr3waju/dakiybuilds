@@ -322,6 +322,10 @@ export default function CalculatorsHub() {
         {/* Footer */}
         <footer className="mt-16 border-t border-line/60 bg-canvas px-4 py-8 text-center font-Roboto text-xs text-steel">
           <div className="flex flex-wrap items-center justify-center gap-6">
+            <a href="https://dakiybuilds.app/demo" className="hover:text-chalk font-bold">
+              ⚡ Live Demo
+            </a>
+            <span>•</span>
             <a href="https://dakiybuilds.com" className="hover:text-chalk">
               dakiybuilds.com
             </a>

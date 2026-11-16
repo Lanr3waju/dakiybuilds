@@ -21,6 +21,7 @@ import Alert from '../utils/Alert.jsx'
 import getTimelineUrgency from '../utils/getTimelineUrgency.js'
 import { useToast } from '../utils/Toast.jsx'
 import ProjectEmptyState from '../utils/ProjectEmptyState.jsx'
+import DemoBanner from '../utils/DemoBanner.jsx'
 
 export default function DashboardComponent() {
   const {
@@ -72,6 +73,7 @@ export default function DashboardComponent() {
 
   return Object.keys(project).length > 0 ? (
     <div className="bg-blueprint-grid min-h-screen bg-canvas p-4 md:p-6">
+      <DemoBanner />
       {totalBudget > workingProjectSumAndDate?.workingProjectContractSum && (
         <Alert
           message={`Your budget exceeds the contract sum by ${currency} ${addCommasToMoney(totalBudget - workingProjectSumAndDate?.workingProjectContractSum)}.`}

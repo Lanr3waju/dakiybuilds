@@ -41,6 +41,7 @@ export async function middleware(req) {
     const isAppRoute =
       pathname === '/login' ||
       pathname === '/signup' ||
+      pathname === '/demo' ||
       pathname.startsWith('/auth') ||
       pathname.startsWith('/dakiyboard') ||
       pathname.startsWith('/all-jobs') ||
@@ -63,6 +64,7 @@ export async function middleware(req) {
     const isAppRoute =
       pathname === '/login' ||
       pathname === '/signup' ||
+      pathname === '/demo' ||
       pathname.startsWith('/auth') ||
       pathname.startsWith('/dakiyboard') ||
       pathname.startsWith('/all-jobs') ||

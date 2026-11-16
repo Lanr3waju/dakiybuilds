@@ -80,6 +80,22 @@ export default async function LoginPage({ searchParams }) {
           </Link>
         </div>
 
+        {/* Instant 1-Click Demo Sandbox Card */}
+        <div className="mb-4 w-full">
+          <a
+            href="/demo"
+            className="group flex w-full items-center justify-center gap-2 rounded-xl border border-chalk/40 bg-chalk/10 px-4 py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-chalk shadow-sm transition-all hover:bg-chalk hover:text-ink hover:shadow-chalk/20"
+          >
+            <span>⚡ Test-Drive Live Demo Project (No sign-up)</span>
+          </a>
+          <div className="relative my-4 flex items-center justify-center">
+            <div className="w-full border-t border-line/50" />
+            <span className="absolute bg-canvas px-3 font-Roboto text-[11px] font-medium uppercase tracking-wider text-steel">
+              or continue with account
+            </span>
+          </div>
+        </div>
+
         {/* Centralized Form Card */}
         <div className="w-full rounded-2xl border border-line bg-panel/95 p-6 shadow-2xl backdrop-blur-md sm:p-8">
           <HomePageLoginForm initialMode={mode} />

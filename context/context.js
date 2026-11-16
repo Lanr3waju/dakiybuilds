@@ -2,7 +2,7 @@
 
 import { createContext, useEffect, useRef, useState } from 'react'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
-import { fetchCurrentProjectId, getProjects } from './supabaseTables'
+import { fetchCurrentProjectId, getProjects, checkIsDemoUser } from './supabaseTables'
 import { getBudgetsByProjectId, getExpendituresByProjectId } from '@/app/components/project-finance/supabaseTables'
 import { getLogs } from '@/app/components/project-logs/supabaseTables'
 
@@ -98,6 +98,12 @@ function ContextInner({ children }) {
   const currentProjectIdQuery = useQuery({
     queryKey: ['currentProjectId'],
     queryFn: () => fetchCurrentProjectId(), // see projectsQuery above for why this can't be a bare reference
+    staleTime: Infinity,
+  })
+
+  const isDemoQuery = useQuery({
+    queryKey: ['isDemoUser'],
+    queryFn: () => checkIsDemoUser(),
     staleTime: Infinity,
   })
 
@@ -275,6 +281,7 @@ function ContextInner({ children }) {
         setTotalExpenditure,
         logs,
         setLogs,
+        isDemo: Boolean(isDemoQuery.data),
       }}
     >
       {children}

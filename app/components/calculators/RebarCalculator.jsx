@@ -379,11 +379,11 @@ Generated on: https://dakiybuilds.online`
             </div>
 
             <a
-              href={`https://dakiybuilds.app/all-jobs?import=rebar&weight=${results.weightKg}&bars=${results.stockBars12m}`}
+              href="https://dakiybuilds.app/demo"
               onClick={() => onExportToDakiy?.('rebar', results)}
               className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-safety/15 border border-safety/40 py-2.5 font-Roboto text-xs font-bold uppercase tracking-wider text-safety transition-all hover:bg-safety hover:text-white"
             >
-              <span>Import into dakiyBuilds Project Plan →</span>
+              <span>See in Live dakiyBuilds Project Plan →</span>
             </a>
           </div>
         </div>

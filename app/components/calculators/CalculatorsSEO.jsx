@@ -219,11 +219,11 @@ export default function CalculatorsSEO({ onTrackCta }) {
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <a
-              href="https://dakiybuilds.com/#get-started"
+              href="https://dakiybuilds.app/demo"
               onClick={() => onTrackCta?.('bottom_banner_demo')}
               className="cursor-pointer rounded-lg bg-safety px-6 py-3 font-Roboto text-xs font-bold uppercase tracking-widest text-white transition-all hover:brightness-110 shadow-lg"
             >
-              Request 1-on-1 Founder Walkthrough →
+              ⚡ Explore Live Demo Sandbox →
             </a>
             <a
               href="https://dakiybuilds.com"

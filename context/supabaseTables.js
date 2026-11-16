@@ -102,3 +102,9 @@ export const fetchCurrentProjectId = async () => {
   if (error || !profile) return null
   return profile.current_project_id
 }
+
+export const checkIsDemoUser = async () => {
+  const user = await getCurrentUser()
+  return user?.email === 'dakiybuilds@gmail.com'
+}
+

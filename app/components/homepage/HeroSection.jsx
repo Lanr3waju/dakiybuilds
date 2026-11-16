@@ -36,6 +36,14 @@ function HeroSection() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
+              href="https://dakiybuilds.app/demo"
+              onClick={() => track('hero_explore_demo_clicked')}
+              className="flex items-center gap-2 rounded-xl bg-chalk/15 border border-chalk/50 px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-wider text-chalk shadow-md transition-all hover:bg-chalk hover:text-ink hover:shadow-chalk/20"
+            >
+              <span>⚡ Explore Live Demo Sandbox</span>
+            </a>
+
+            <a
               href="https://dakiybuilds.app/login?mode=signup"
               onClick={() => track('hero_start_free_clicked')}
               className="flex items-center gap-2 rounded-xl bg-safety px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-safety/20 transition-all hover:bg-safety/90 hover:shadow-safety/30"
@@ -56,11 +64,11 @@ function HeroSection() {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2 font-Roboto text-xs text-steel/80">
-            <span>Free setup</span>
+            <span>Instant guest access</span>
             <span>•</span>
-            <span>Zero credit card required</span>
+            <span>Zero sign-up required</span>
             <span>•</span>
-            <span>Works on any mobile browser</span>
+            <span>Pre-populated budgets &amp; Gantt schedule</span>
           </div>
 
           <div className="mt-6 flex items-center gap-2 font-Roboto text-xs text-steel">

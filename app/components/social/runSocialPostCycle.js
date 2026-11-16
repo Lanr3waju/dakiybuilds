@@ -294,22 +294,39 @@ function renderCardImage(headline, subtext, style) {
 // function creating its own, so each caller's auth context stays
 // explicit at the call site.
 export async function runSocialPostCycle(supabaseClient) {
+  // Fetch a wider window of recent posts (up to 60) to accurately evaluate LRU across all themes
   const { data: recentPosts } = await supabaseClient
     .from('social_posts')
     .select('platform, theme, caption, created_at')
     .eq('status', 'posted')
     .order('created_at', { ascending: false })
-    .limit(12)
+    .limit(60)
 
-  const themeCounts = Object.fromEntries(THEMES.map((t) => [t, 0]))
   const posts = recentPosts || []
-  posts.forEach((p) => {
-    if (themeCounts[p.theme] !== undefined) themeCounts[p.theme]++
-  })
-  const theme = THEMES.reduce((least, t) => (themeCounts[t] < themeCounts[least] ? t : least))
 
-  const prompt = await buildSocialPrompt(theme, recentPosts || [])
-  const content = await generateContent({ prompt, responseSchema: socialPostResponseSchema })
+  // Track the most recent timestamp each theme was posted
+  const lastPostedAt = Object.fromEntries(THEMES.map((t) => [t, 0]))
+  for (const p of posts) {
+    if (p.theme && lastPostedAt[p.theme] === 0 && p.created_at) {
+      lastPostedAt[p.theme] = new Date(p.created_at).getTime()
+    }
+  }
+
+  // Find the minimum timestamp among all themes (0 means never posted in recent history, or oldest)
+  const minTime = Math.min(...THEMES.map((t) => lastPostedAt[t]))
+
+  // All themes that share the oldest post date
+  const candidateThemes = THEMES.filter((t) => lastPostedAt[t] === minTime)
+
+  // Pick randomly among candidate themes so there is never a static alphabetical tie-break
+  const theme = candidateThemes[Math.floor(Math.random() * candidateThemes.length)]
+
+  const prompt = await buildSocialPrompt(theme, posts)
+  const content = await generateContent({
+    prompt,
+    responseSchema: socialPostResponseSchema,
+    temperature: 0.85,
+  })
 
   const image = renderCardImage(content.imageHeadline, content.imageSubtext, THEME_STYLES[theme])
   const imageBuffer = await image.arrayBuffer()
@@ -351,7 +368,7 @@ export async function runSocialPostCycle(supabaseClient) {
         text: caption,
         imageUrl,
       })
-      await supabaseClient.from('social_posts').insert({
+      const { error: insertErr } = await supabaseClient.from('social_posts').insert({
         platform,
         theme,
         caption,
@@ -359,9 +376,12 @@ export async function runSocialPostCycle(supabaseClient) {
         buffer_post_id: post.id,
         status: 'posted',
       })
+      if (insertErr) {
+        console.error(`Failed to record posted status for ${platform}:`, insertErr)
+      }
       results.push({ platform, status: 'posted', bufferPostId: post.id })
     } catch (err) {
-      await supabaseClient.from('social_posts').insert({
+      const { error: insertErr } = await supabaseClient.from('social_posts').insert({
         platform,
         theme,
         caption,
@@ -369,6 +389,9 @@ export async function runSocialPostCycle(supabaseClient) {
         status: 'failed',
         error_message: err.message,
       })
+      if (insertErr) {
+        console.error(`Failed to record failed status for ${platform}:`, insertErr)
+      }
       results.push({ platform, status: 'failed', error: err.message })
     }
   }
