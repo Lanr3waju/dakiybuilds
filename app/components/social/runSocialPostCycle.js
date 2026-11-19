@@ -348,18 +348,26 @@ export async function runSocialPostCycle(supabaseClient) {
     ['instagram', channels.instagram],
     ['linkedin', channels.linkedin],
     ['facebook', channels.facebook],
+    ['twitter', channels.twitter],
   ]) {
     if (!channel) {
       results.push({ platform, status: 'skipped', reason: 'No channel connected' })
       continue
     }
 
-    const caption =
+    let caption =
       platform === 'instagram'
         ? content.instagramCaption
         : platform === 'facebook'
           ? (content.facebookCaption || content.instagramCaption)
-          : content.linkedinCaption
+          : platform === 'twitter'
+            ? (content.twitterCaption || content.linkedinCaption)
+            : content.linkedinCaption
+
+    // Safeguard: Ensure Twitter / X caption never exceeds 280 characters so Buffer doesn't reject it
+    if (platform === 'twitter' && caption && caption.length > 280) {
+      caption = caption.slice(0, 277) + '...'
+    }
 
     try {
       const post = await createBufferPost({
