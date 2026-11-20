@@ -114,12 +114,12 @@ export async function buildSocialPrompt(theme, recentPosts) {
 - LinkedIn: End with: "Try DakiyCalculator (100% free, zero signup needed): ${LINKEDIN_CALC_URL}".
 - Facebook: End with: "🛠️ Try DakiyCalculator 100% free on any phone (no signup needed): ${FACEBOOK_CALC_URL}".
 - Instagram: Direct to link in bio: "🛠️ Try DakiyCalculator 100% free via link in our bio (no signup needed)".
-- Twitter/X: Under 240 chars total. End with: "Try free contractor calculators (no signup): ${TWITTER_CALC_URL}".`
+- Twitter/X: Under 200 chars total. End with: "Try free contractor calculators (no signup): ${TWITTER_CALC_URL}".`
     : `CALL TO ACTION (DakiyBuilds Live Interactive Demo Sandbox focus): Conclude the post by inviting builders to explore our live interactive demo projects on DakiyBuilds with NO signup required (they can test live budgets, trade Gantt schedules, and daily logs right in their browser).
 - LinkedIn: End with: "Test-drive our live interactive project demo (zero signup required): ${LINKEDIN_DEMO_URL}".
 - Facebook: End with: "🛠️ Explore our live interactive demo project (no signup needed): ${FACEBOOK_DEMO_URL}".
 - Instagram: Direct to link in bio: "🛠️ Test-drive our live interactive project sandbox via link in our bio (zero signup required)".
-- Twitter/X: Under 240 chars total. End with: "Test-drive live interactive demo (no signup): ${TWITTER_DEMO_URL}".`
+- Twitter/X: Under 200 chars total. End with: "Test-drive live interactive demo (no signup): ${TWITTER_DEMO_URL}".`
 
   return `You are writing authentic social media content for DakiyBuilds, a modern construction project management web app engineered for general contractors, site supervisors, and specialty trades.
 Voice & Tone: Grounded, conversational, respectful of the trades, showing not telling. Avoid corporate buzzwords, generic fluff, and robotic filler. Start with an arresting, relatable first line that immediately hooks someone in the building trades.
@@ -134,7 +134,7 @@ Write ONE fresh post idea as JSON with these fields:
 - linkedinCaption: 60-140 words. Professional, sharp opening hook, conversational body. Must include the designated link. At most 3-4 hashtags at the end.
 - facebookCaption: 40-80 words. Relatable, directly addressing contractors and site managers scrolling Facebook. Must include the designated link. At most 3 hashtags.
 - instagramCaption: 35-70 words. Punchy, mobile-optimized, short lines, 1-2 natural emojis. Point to link in bio. At most 4-5 relevant hashtags.
-- twitterCaption: STRICT LIMIT: under 240 characters total including the link. Punchy, sharp 1-2 line observation or hook, the designated link, and 1-2 relevant hashtags (e.g. #ConstructionTech #BuildSmart).
+- twitterCaption: STRICT LIMIT: under 200 characters total including the link. Punchy, sharp 1-2 line observation or hook, the designated link, and 1-2 relevant hashtags (e.g. #ConstructionTech #BuildSmart).
 - imageHeadline: A bold display headline (under 7 words) for a graphic card. Make it punchy and memorable.
 - imageSubtext: One short supporting line (under 12 words) for the graphic, or empty string.
 

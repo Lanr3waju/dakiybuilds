@@ -62,7 +62,7 @@ export default function DemoGuardModal() {
     }).catch(() => {})
 
     // Logout from demo account and navigate cleanly to signup
-    window.location.href = '/auth/logout?next=/login?mode=signup'
+    window.location.href = '/auth/logout?next=%2Flogin%3Fmode%3Dsignup'
   }
 
   const handleWalkthroughClick = () => {

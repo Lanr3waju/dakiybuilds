@@ -293,6 +293,22 @@ function renderCardImage(headline, subtext, style) {
 // trigger action) construct one and pass it in, rather than this
 // function creating its own, so each caller's auth context stays
 // explicit at the call site.
+function fitTwitterCaption(caption, targetUrl) {
+  if (!caption) {
+    return `Track budgets, schedules, and daily logs on one screen with DakiyBuilds.\n\n${targetUrl || ''}`.trim()
+  }
+  if (caption.length <= 280) {
+    return caption
+  }
+  // If caption is longer than 280 chars, preserve targetUrl cleanly rather than slicing through it
+  if (targetUrl && caption.includes(targetUrl)) {
+    const textBefore = caption.replace(targetUrl, '').trim()
+    const maxTextLen = Math.max(40, 275 - targetUrl.length)
+    return `${textBefore.slice(0, maxTextLen).trim()}...\n${targetUrl}`
+  }
+  return caption.slice(0, 277) + '...'
+}
+
 export async function runSocialPostCycle(supabaseClient) {
   // Fetch a wider window of recent posts (up to 60) to accurately evaluate LRU across all themes
   const { data: recentPosts } = await supabaseClient
@@ -364,9 +380,13 @@ export async function runSocialPostCycle(supabaseClient) {
             ? (content.twitterCaption || content.linkedinCaption)
             : content.linkedinCaption
 
-    // Safeguard: Ensure Twitter / X caption never exceeds 280 characters so Buffer doesn't reject it
-    if (platform === 'twitter' && caption && caption.length > 280) {
-      caption = caption.slice(0, 277) + '...'
+    // Safeguard: Ensure Twitter / X caption never exceeds 280 characters and never corrupts the link
+    if (platform === 'twitter') {
+      const targetUrl =
+        theme === 'free_calculator'
+          ? 'https://dakiybuilds.online/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
+          : 'https://dakiybuilds.com/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
+      caption = fitTwitterCaption(caption, targetUrl)
     }
 
     try {
@@ -385,7 +405,7 @@ export async function runSocialPostCycle(supabaseClient) {
         status: 'posted',
       })
       if (insertErr) {
-        console.error(`Failed to record posted status for ${platform}:`, insertErr)
+        console.warn(`[social_posts] Failed to record posted row for ${platform}:`, insertErr.message)
       }
       results.push({ platform, status: 'posted', bufferPostId: post.id })
     } catch (err) {
@@ -398,7 +418,7 @@ export async function runSocialPostCycle(supabaseClient) {
         error_message: err.message,
       })
       if (insertErr) {
-        console.error(`Failed to record failed status for ${platform}:`, insertErr)
+        console.warn(`[social_posts] Failed to record failed row for ${platform}:`, insertErr.message)
       }
       results.push({ platform, status: 'failed', error: err.message })
     }

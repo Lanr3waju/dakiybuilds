@@ -59,7 +59,7 @@ export default function DemoBanner() {
         </a>
 
         <a
-          href="/auth/logout?next=/login?mode=signup"
+          href="/auth/logout?next=%2Flogin%3Fmode%3Dsignup"
           onClick={handleCtaClick}
           className="flex items-center gap-1.5 rounded-lg bg-safety px-3 py-1.5 font-Roboto text-xs font-bold text-white shadow-md shadow-safety/20 transition-all hover:bg-safety/90"
         >
