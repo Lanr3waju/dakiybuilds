@@ -20,6 +20,7 @@ async function bufferRequest(query, variables) {
       Authorization: `Bearer ${apiKey}`,
     },
     body: JSON.stringify({ query, variables }),
+    cache: 'no-store',
   })
 
   const json = await response.json()
@@ -65,16 +66,39 @@ export async function getBufferChannels() {
   )
 
   const channels = channelData?.channels || []
+
+  let twitterChannel =
+    channels.find((c) => {
+      const s = c.service?.toLowerCase()
+      return s === 'twitter' || s === 'x'
+    }) || null
+
+  // If Twitter wasn't in the organization's channel list, look it up directly by ID
+  if (!twitterChannel) {
+    const knownTwitterId = process.env.BUFFER_TWITTER_CHANNEL_ID || '6aff7487ece6dfde5f269cbe'
+    try {
+      const direct = await bufferRequest(`
+        query GetDirectTwitterChannel {
+          channel(input: { id: "${knownTwitterId}" }) {
+            id
+            service
+            displayName
+          }
+        }
+      `)
+      if (direct?.channel) {
+        twitterChannel = direct.channel
+      }
+    } catch (err) {
+      console.warn('[getBufferChannels] Direct twitter channel lookup failed:', err.message)
+    }
+  }
+
   return {
     instagram: channels.find((c) => c.service?.toLowerCase() === 'instagram') || null,
     linkedin: channels.find((c) => c.service?.toLowerCase() === 'linkedin') || null,
     facebook: channels.find((c) => c.service?.toLowerCase() === 'facebook') || null,
-    twitter:
-      channels.find((c) => {
-        const s = c.service?.toLowerCase()
-        return s === 'twitter' || s === 'x'
-      }) || null,
-    _rawChannels: channels,
+    twitter: twitterChannel,
   }
 }
 
