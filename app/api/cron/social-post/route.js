@@ -11,6 +11,17 @@ export async function GET(request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
+  if (request.nextUrl.searchParams.get('diagnose') === '1') {
+    const { getBufferChannels } = await import('@/app/components/social/bufferClient')
+    const channels = await getBufferChannels()
+    const apiKey = process.env.BUFFER_API_KEY || ''
+    return NextResponse.json({
+      bufferKeyPrefix: apiKey.slice(0, 8),
+      bufferKeyLength: apiKey.length,
+      channels,
+    })
+  }
+
   // Service role: intentional, same reasoning as the ai-summaries cron
   // - no logged-in user for RLS to key off, and this posts across a
   // single shared table with no per-project/per-user RLS angle.

@@ -74,6 +74,7 @@ export async function getBufferChannels() {
         const s = c.service?.toLowerCase()
         return s === 'twitter' || s === 'x'
       }) || null,
+    _rawChannels: channels,
   }
 }
 
