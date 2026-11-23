@@ -1,6 +1,5 @@
 'use client'
 import { useState } from 'react'
-import HorizontalLine from '../utils/HorizontalLine'
 import { useRouter } from 'next/navigation'
 import InputField from './InputField'
 import FormHeader from './FormHeader'
@@ -162,16 +161,22 @@ function HomePageLoginForm({ initialMode = 'login' }) {
 
   return (
     <section className="w-full text-left leading-relaxed">
-      <p className="font-Roboto text-xs uppercase tracking-widest text-chalk">
-        {createAccount ? 'Create account' : 'Log in'}
-      </p>
-      <HorizontalLine />
-
       <FormHeader
         createAccount={createAccount}
         setCreateAccount={handleToggleMode}
-        setFormData={() => {}}
+        setFormData={setFormData}
       />
+
+      <div className="mb-4">
+        <h3 className="font-Jakarta text-base font-bold text-concrete">
+          {createAccount ? 'Save Your Estimates & Track Live Rates' : 'Welcome Back'}
+        </h3>
+        <p className="mt-1 font-Roboto text-xs text-steel">
+          {createAccount
+            ? 'Store your project calculations, track local material prices, and manage schedules — 100% free.'
+            : 'Sign in to access your saved calculations, project schedules, and daily site logs.'}
+        </p>
+      </div>
 
       <form className="flex flex-col text-left" onSubmit={handleSubmission} noValidate>
         <InputField
@@ -218,18 +223,28 @@ function HomePageLoginForm({ initialMode = 'login' }) {
           <button
             type="submit"
             disabled={isLoading}
-            className="mt-6 rounded-lg bg-safety px-6 py-3 font-Roboto text-sm uppercase tracking-widest text-white transition-opacity hover:bg-safety/90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-6 w-full cursor-pointer rounded-xl bg-safety py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-safety/20 transition-all hover:bg-safety/90 hover:shadow-safety/30 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isLoading ? 'Logging in…' : 'Log in'}
+            {isLoading ? 'Signing in…' : 'Sign In to Workspace'}
           </button>
         ) : (
           <button
             type="submit"
             disabled={isLoading}
-            className="mt-6 rounded-lg bg-safety px-6 py-3 font-Roboto text-sm uppercase tracking-widest text-white transition-opacity hover:bg-safety/90 disabled:cursor-not-allowed disabled:opacity-40"
+            className="mt-6 w-full cursor-pointer rounded-xl bg-safety py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-safety/20 transition-all hover:bg-safety/90 hover:shadow-safety/30 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isLoading ? 'Creating account…' : 'Create account'}
+            {isLoading ? 'Creating account…' : 'Create Free Account →'}
           </button>
+        )}
+
+        {createAccount && (
+          <div className="mt-3 flex items-center justify-center gap-3 font-Roboto text-[11px] text-steel">
+            <span>✓ 100% Free</span>
+            <span>•</span>
+            <span>✓ No credit card</span>
+            <span>•</span>
+            <span>✓ Instant dashboard</span>
+          </div>
         )}
 
         <div className="my-2 h-fit">

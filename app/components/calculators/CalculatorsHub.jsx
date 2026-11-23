@@ -9,6 +9,7 @@ import DrywallCalculator from './DrywallCalculator'
 import ExcavationCalculator from './ExcavationCalculator'
 import ProjectCostEstimator from './ProjectCostEstimator'
 import CalculatorsSEO from './CalculatorsSEO'
+import CalculatorIntentPoll from './CalculatorIntentPoll'
 import {
   ViewInArRounded,
   FoundationRounded,
@@ -314,6 +315,12 @@ export default function CalculatorsHub() {
               />
             )}
           </div>
+
+          {/* 1-Click Visitor Intent Poll */}
+          <CalculatorIntentPoll
+            calculatorType={activeTab}
+            onLogEvent={(eventType, calcType, details) => logEvent(eventType, calcType, details)}
+          />
 
           {/* SEO Content, FAQs and Upsell */}
           <CalculatorsSEO onTrackCta={handleTrackCta} />

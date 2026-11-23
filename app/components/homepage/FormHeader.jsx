@@ -1,3 +1,5 @@
+'use client'
+
 export default function FormHeader({ createAccount, setCreateAccount, setFormData }) {
   const initialformData = {
     email: '',
@@ -5,19 +7,37 @@ export default function FormHeader({ createAccount, setCreateAccount, setFormDat
     retypePassword: '',
   }
 
-  const handleLoginOrSignupForm = () => {
-    setCreateAccount(!createAccount)
-    setFormData(initialformData)
+  const handleSelectMode = (isSignup) => {
+    if (createAccount !== isSignup) {
+      setCreateAccount(isSignup)
+      setFormData?.(initialformData)
+    }
   }
+
   return (
-    <h2 className="font-Roboto text-sm text-steel">
-      {createAccount ? 'Already have an account? ' : 'New here? '}
+    <div className="mb-6 flex rounded-xl border border-line bg-canvas p-1">
       <button
-        className="font-Roboto text-chalk underline underline-offset-4"
-        onClick={handleLoginOrSignupForm}
+        type="button"
+        onClick={() => handleSelectMode(true)}
+        className={`flex-1 rounded-lg py-2 font-Roboto text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+          createAccount
+            ? 'bg-safety text-white shadow-md shadow-safety/20'
+            : 'text-steel hover:text-concrete'
+        }`}
       >
-        {createAccount ? 'Log in instead' : 'Create an account'}
+        Create Free Account
       </button>
-    </h2>
+      <button
+        type="button"
+        onClick={() => handleSelectMode(false)}
+        className={`flex-1 rounded-lg py-2 font-Roboto text-xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
+          !createAccount
+            ? 'bg-safety text-white shadow-md shadow-safety/20'
+            : 'text-steel hover:text-concrete'
+        }`}
+      >
+        Sign In
+      </button>
+    </div>
   )
 }

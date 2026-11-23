@@ -7,7 +7,10 @@ import {
   CheckRounded,
   PictureAsPdfRounded,
   TrendingUpRounded,
+  BookmarkAddRounded,
+  InfoOutlined,
 } from '@mui/icons-material'
+import QuickCostEstimator from './QuickCostEstimator'
 
 export default function ConcreteCalculator({
   unitSystem = 'metric',
@@ -30,6 +33,7 @@ export default function ConcreteCalculator({
   const [quantity, setQuantity] = useState(1)
   const [wasteMargin, setWasteMargin] = useState(10) // percentage
   const [copied, setCopied] = useState(false)
+  const [costData, setCostData] = useState(null)
 
   // Recalibrate default values when unit system toggles
   useEffect(() => {
@@ -128,6 +132,12 @@ export default function ConcreteCalculator({
   }, [results, shape, unitSystem, onLogCalculation])
 
   const copyToClipboard = () => {
+    let costText = ''
+    if (costData?.totalCost > 0) {
+      costText = `
+Estimated Materials Cost: ${costData.currency}${costData.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} (≈ ${costData.currency}${costData.costPerM3} / ${isMetric ? 'm³' : 'yd³'})`
+    }
+
     const text = `--- dakiyBuilds Concrete Estimate ---
 Shape: ${shape.toUpperCase()}
 Quantity: ${quantity}
@@ -137,13 +147,37 @@ Cement (50kg bags): ${results.cementBags50kg} bags (${results.cementBags25kg} x 
 Sand: ${results.sandTonnes} Tonnes
 Gravel/Aggregate: ${results.gravelTonnes} Tonnes
 Water: ${results.waterLiters} Liters (${results.waterGallons} Gallons)
-Premix Ready Bags: ${results.premix80lb} bags (80lb) / ${results.premix60lb} bags (60lb)
+Premix Ready Bags: ${results.premix80lb} bags (80lb) / ${results.premix60lb} bags (60lb)${costText}
+Mix Note: Standard 1:2:4 batching (C20/C25, ~3,000 PSI) with +${wasteMargin}% waste buffer.
 Generated on: https://dakiybuilds.online`
 
     navigator.clipboard?.writeText(text)
     setCopied(true)
     setTimeout(() => setCopied(false), 2000)
     onCopySpecs?.('concrete', text)
+  }
+
+  const handleSaveCalculation = () => {
+    try {
+      if (typeof window !== 'undefined') {
+        const payload = {
+          type: 'concrete',
+          shape,
+          inputs: { length, width, thickness, diameter, height, quantity, wasteMargin, isMetric },
+          results,
+          costData,
+          savedAt: new Date().toISOString(),
+        }
+        localStorage.setItem('dakiy_saved_calculation', JSON.stringify(payload))
+      }
+    } catch {
+      // storage quota or unavailable
+    }
+
+    const targetVol = isMetric ? results.volumeM3 : results.volumeCuYd
+    const unit = isMetric ? 'm3' : 'cuyd'
+    // Clean redirect to signup preserving current calculation context in URL query params
+    window.location.href = `https://dakiybuilds.app/login?mode=signup&from=calc_save&calc=concrete&shape=${shape}&vol=${targetVol}&unit=${unit}`
   }
 
   return (
@@ -384,12 +418,43 @@ Generated on: https://dakiybuilds.online`
                 <span className="font-bold text-safety">{results.premix80lb} bags</span>
               </div>
             </div>
+
+            {/* Practical Mix & Waste Sanity Note */}
+            <div className="mt-3 rounded-lg border border-line/70 bg-panel/70 p-3 text-left font-Roboto text-[11px] leading-relaxed text-steel">
+              <div className="flex items-start gap-1.5">
+                <InfoOutlined style={{ fontSize: 15 }} className="mt-0.5 shrink-0 text-chalk" />
+                <div className="space-y-1">
+                  <p>
+                    <strong className="text-concrete">Waste Buffer (+{wasteMargin}%):</strong> Adds{' '}
+                    <span className="font-semibold text-safety">
+                      +{((results.volumeM3 * (wasteMargin / (100 + wasteMargin))) || 0).toFixed(2)} m³
+                    </span>{' '}
+                    (~{Math.ceil((results.volumeM3 * (wasteMargin / (100 + wasteMargin))) * 7)} cement bags) for trench irregularities, form deflection &amp; site spillage.
+                  </p>
+                  <p>
+                    <strong className="text-concrete">Mix Ratio:</strong> 1:2:4 standard batching (~20–25 MPa / 3,000 PSI) for foundations, slabs &amp; driveways.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Optional Inline Quick-Cost Estimator */}
+            <QuickCostEstimator
+              volumeM3={results.volumeM3}
+              volumeCuYd={results.volumeCuYd}
+              cementBags50kg={results.cementBags50kg}
+              sandTonnes={results.sandTonnes}
+              gravelTonnes={results.gravelTonnes}
+              isMetric={isMetric}
+              onCostChange={setCostData}
+            />
           </div>
 
           {/* Actions & Upsell */}
-          <div className="mt-6 space-y-2.5 border-t border-line pt-4">
+          <div className="mt-5 space-y-2.5 border-t border-line pt-4">
             <div className="flex gap-2">
               <button
+                type="button"
                 onClick={copyToClipboard}
                 className="flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-panel py-2.5 font-Roboto text-xs font-semibold text-concrete transition-colors hover:border-chalk hover:text-chalk"
               >
@@ -401,12 +466,13 @@ Generated on: https://dakiybuilds.online`
                 ) : (
                   <>
                     <ContentCopyRounded fontSize="small" />
-                    <span>Copy Specs</span>
+                    <span>Copy Formatted Summary</span>
                   </>
                 )}
               </button>
 
               <button
+                type="button"
                 onClick={() => onDownloadPdf?.('Concrete', results)}
                 className="flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-line bg-panel px-3 py-2.5 font-Roboto text-xs font-semibold text-steel transition-colors hover:border-chalk hover:text-chalk"
                 title="Download PDF Specification Sheet"
@@ -416,14 +482,28 @@ Generated on: https://dakiybuilds.online`
               </button>
             </div>
 
-            {/* Seamless dakiyBuilds App Upsell */}
-            <a
-              href="https://dakiybuilds.app/demo?from=calc_export_concrete"
-              onClick={() => onExportToDakiy?.('concrete', results)}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-safety/15 border border-safety/40 py-2.5 font-Roboto text-xs font-bold uppercase tracking-wider text-safety transition-all hover:bg-safety hover:text-white"
+            {/* Save Calculation Free CTA */}
+            <button
+              type="button"
+              onClick={handleSaveCalculation}
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-safety px-4 py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-safety/20 transition-all hover:bg-safety/90 hover:shadow-safety/30"
             >
-              <span>See in Live dakiyBuilds Project Plan →</span>
-            </a>
+              <BookmarkAddRounded fontSize="small" />
+              <span>Save Calculation Free →</span>
+            </button>
+            <p className="text-center font-Roboto text-[11px] text-steel">
+              Preserves this calculation &amp; tracks material prices in your free account.
+            </p>
+
+            <div className="pt-1 text-center">
+              <a
+                href="https://dakiybuilds.app/demo?from=calc_export_concrete"
+                onClick={() => onExportToDakiy?.('concrete', results)}
+                className="font-Roboto text-[11px] text-steel transition-colors hover:text-chalk underline underline-offset-4"
+              >
+                Test-drive live sample project in sandbox →
+              </a>
+            </div>
           </div>
         </div>
       </div>

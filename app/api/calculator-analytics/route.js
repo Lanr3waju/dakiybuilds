@@ -108,6 +108,13 @@ export async function GET() {
     let totalExports = 0
     let totalCtaClicks = 0
     let totalDemoSessions = 0
+    let totalPollResponses = 0
+
+    const intentCounts = {
+      checking_quantities: 0,
+      pricing_costs: 0,
+      just_exploring: 0,
+    }
 
     const byCalculator = {
       concrete: 0,
@@ -152,6 +159,12 @@ export async function GET() {
         totalExports++
       } else if (e.event_type === 'cta_click') {
         totalCtaClicks++
+      } else if (e.event_type === 'visitor_intent') {
+        totalPollResponses++
+        const intentKey = e.details?.intent
+        if (intentKey && intentCounts[intentKey] !== undefined) {
+          intentCounts[intentKey]++
+        }
       }
 
       if (e.unit_system === 'imperial') {
@@ -249,6 +262,8 @@ export async function GET() {
         topReferrers,
         topChannels,
         topCampaigns,
+        intentCounts,
+        totalPollResponses,
         funnel,
         recentActivity,
       },
