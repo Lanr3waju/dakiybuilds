@@ -3,7 +3,30 @@ import { createClient } from '@/app/components/utils/supabase/client'
 
 const supabase = createClient()
 
+function isDemoActive() {
+  if (typeof window === 'undefined') return false
+  return Boolean(
+    window.__DAKIY_IS_DEMO ||
+    document.cookie.includes('dakiy-is-demo=true') ||
+    window.localStorage?.getItem('dakiy-is-demo') === 'true'
+  )
+}
+
 export const updateProject = async (projectId, updates) => {
+  if (isDemoActive()) {
+    window.dispatchEvent(
+      new CustomEvent('dakiy-demo-guard', {
+        detail: {
+          action: 'update project settings',
+          trigger: 'mutation',
+        },
+      })
+    )
+    return {
+      error: 'Demo Sandbox is read-only. Please create an account or request a demo to save your changes.',
+    }
+  }
+
   const { data, error } = await supabase
     .from('projects')
     .update(updates)
@@ -13,12 +36,6 @@ export const updateProject = async (projectId, updates) => {
 
   if (error) return { error: error.message }
 
-  // .single() doesn't reliably error here: when RLS's WITH CHECK
-  // filters out the row being updated (no settings_manage permission
-  // for this project), Postgres can report 0 rows affected with no
-  // error at all - the update silently does nothing and the UI
-  // showed no feedback whatsoever. Treating an empty result as a
-  // failure surfaces that instead of pretending it succeeded.
   if (!data) {
     return {
       error:
@@ -29,12 +46,21 @@ export const updateProject = async (projectId, updates) => {
   return { data }
 }
 
-// Cascades to projects_plus, budgets, expenditures, logs, resources,
-// tasks, team_members, and documents automatically, since all of them
-// reference projects(id) with `on delete cascade` in the schema. The
-// uploaded storage files themselves (site picture, documents) are not
-// removed by this cascade and would need a follow-up cleanup pass.
 export const deleteProject = async (projectId) => {
+  if (isDemoActive()) {
+    window.dispatchEvent(
+      new CustomEvent('dakiy-demo-guard', {
+        detail: {
+          action: 'delete project',
+          trigger: 'mutation',
+        },
+      })
+    )
+    return {
+      error: 'Demo Sandbox is read-only. Please create an account or request a demo to save your changes.',
+    }
+  }
+
   const { error } = await supabase.from('projects').delete().eq('id', projectId)
   if (error) return { error: error.message }
   return { success: true }

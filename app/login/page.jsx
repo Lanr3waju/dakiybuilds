@@ -14,19 +14,22 @@ export default async function LoginPage({ searchParams }) {
     data: { user },
   } = await supabase.auth.getUser()
 
-  if (user) {
-    if (user.email === 'dakiybuilds@gmail.com') {
-      // If the visitor was exploring the demo sandbox and clicked Sign Up or Log In,
-      // clear the demo session so they can create or access their personal account
-      await supabase.auth.signOut()
-    } else {
-      redirect('/dakiyboard')
-    }
-  }
-
-  // Default to signup for calculator arrivals and new visitors, unless explicitly set to 'login'
+  // Default to signup for calculator arrivals, sandbox users, and new visitors, unless explicitly set to 'login'
   const isExplicitLogin = searchParams?.mode === 'login'
+  const isExplicitSignup = searchParams?.mode === 'signup'
   const mode = isExplicitLogin ? 'login' : 'signup'
+
+  const demoEmail = (process.env.DEMO_USER_EMAIL || 'dakiybuilds@gmail.com').toLowerCase()
+  const isDemo =
+    Boolean(user?.email && user.email.toLowerCase() === demoEmail) ||
+    searchParams?.from === 'demo'
+
+  // Only redirect an already authenticated user to the dashboard IF:
+  // 1. They are NOT the demo user (demo user is free to sign up / create their own account)
+  // 2. They did NOT explicitly navigate to sign up or log in
+  if (user && !isDemo && !isExplicitSignup && !isExplicitLogin) {
+    redirect('/dakiyboard')
+  }
 
   return (
     <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-y-auto bg-canvas px-4 py-8 text-concrete sm:px-6">

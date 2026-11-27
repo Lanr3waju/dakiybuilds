@@ -25,7 +25,7 @@ const initialFormData = {
 // for editing the project's static info (name, location, client
 // etc.) - that's the form above this one.
 function RecordVariationForm() {
-  const { project, setProject } = useContext(DakiyStore)
+  const { project, setProject, isDemo } = useContext(DakiyStore)
   const { showToast } = useToast()
   const [formData, setFormData] = useState(initialFormData)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -56,6 +56,19 @@ function RecordVariationForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+
+    if (isDemo) {
+      window.dispatchEvent(
+        new CustomEvent('dakiy-demo-guard', {
+          detail: {
+            action: 'record a contract variation',
+            trigger: 'mutation',
+          },
+        })
+      )
+      return
+    }
+
     const validationError = validate()
     if (validationError) {
       setError(validationError)

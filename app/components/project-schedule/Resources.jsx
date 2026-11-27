@@ -1,5 +1,7 @@
+import { useContext } from 'react'
 import addCommasToMoney from '../utils/addCommasToNos'
 import { deleteResource, endRental } from './supabaseTables'
+import { DakiyStore } from '@/context/context'
 
 const SECTIONS = [
   { key: 'Materials', label: 'Delivered Materials Consignments', empty: 'No material deliveries logged yet.' },
@@ -142,7 +144,21 @@ function ResourceTable({ section, resources, onDelete, onEndRental, showRate }) 
 }
 
 function Resources({ resources, setResources }) {
+  const { isDemo } = useContext(DakiyStore)
+
   const handleDelete = async (id) => {
+    if (isDemo) {
+      window.dispatchEvent(
+        new CustomEvent('dakiy-demo-guard', {
+          detail: {
+            action: 'remove a resource record',
+            trigger: 'mutation',
+          },
+        })
+      )
+      return
+    }
+
     if (!confirm('Are you sure you want to remove this site record?')) return
     const { success } = await deleteResource(id)
     if (success) {
@@ -151,6 +167,18 @@ function Resources({ resources, setResources }) {
   }
 
   const handleEndRental = async (id) => {
+    if (isDemo) {
+      window.dispatchEvent(
+        new CustomEvent('dakiy-demo-guard', {
+          detail: {
+            action: 'off-hire equipment',
+            trigger: 'mutation',
+          },
+        })
+      )
+      return
+    }
+
     const { data } = await endRental(id)
     if (data) {
       setResources(resources.map((r) => (r.id === id ? data : r)))

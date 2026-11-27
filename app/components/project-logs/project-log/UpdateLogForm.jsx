@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useState, useContext } from 'react'
 import { updateLog } from '../supabaseTables'
 import { useToast } from '../../utils/Toast'
+import { DakiyStore } from '@/context/context'
 
 function UpdateLogForm({
   setNewLog,
@@ -12,9 +13,23 @@ function UpdateLogForm({
 }) {
   const [isLoading, setIsLoading] = useState(false)
   const { showToast } = useToast()
+  const { isDemo } = useContext(DakiyStore)
 
   async function submitNewLog(e) {
     e.preventDefault()
+
+    if (isDemo) {
+      window.dispatchEvent(
+        new CustomEvent('dakiy-demo-guard', {
+          detail: {
+            action: 'update daily site log',
+            trigger: 'mutation',
+          },
+        })
+      )
+      return
+    }
+
     setIsLoading(true)
 
     const error = await updateLog(currentLogID, newLog)

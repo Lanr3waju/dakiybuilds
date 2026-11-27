@@ -101,6 +101,15 @@ function ContextInner({ children }) {
     staleTime: Infinity,
   })
 
+  const [isDemoActive, setIsDemoActive] = useState(() => {
+    if (typeof window === 'undefined') return false
+    return Boolean(
+      window.__DAKIY_IS_DEMO ||
+      document.cookie.includes('dakiy-is-demo=true') ||
+      window.localStorage?.getItem('dakiy-is-demo') === 'true'
+    )
+  })
+
   const isDemoQuery = useQuery({
     queryKey: ['isDemoUser'],
     queryFn: () => checkIsDemoUser(),
@@ -108,11 +117,17 @@ function ContextInner({ children }) {
   })
 
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (isDemoQuery.data !== undefined) {
       const isDemo = Boolean(isDemoQuery.data)
-      window.__DAKIY_IS_DEMO = isDemo
-      if (isDemo) {
-        document.cookie = 'dakiy-is-demo=true; path=/; max-age=604800; SameSite=Lax'
+      setIsDemoActive(isDemo)
+      if (typeof window !== 'undefined') {
+        window.__DAKIY_IS_DEMO = isDemo
+        if (isDemo) {
+          document.cookie = 'dakiy-is-demo=true; path=/; max-age=604800; SameSite=Lax'
+          try {
+            window.localStorage?.setItem('dakiy-is-demo', 'true')
+          } catch {}
+        }
       }
     }
   }, [isDemoQuery.data])
@@ -291,7 +306,7 @@ function ContextInner({ children }) {
         setTotalExpenditure,
         logs,
         setLogs,
-        isDemo: Boolean(isDemoQuery.data),
+        isDemo: isDemoActive || Boolean(isDemoQuery.data),
       }}
     >
       {children}

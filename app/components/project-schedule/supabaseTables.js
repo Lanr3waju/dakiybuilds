@@ -27,6 +27,24 @@ export const addResource = async (
     data: { user },
   } = await supabase.auth.getUser()
 
+  const demoEmail = (process.env.NEXT_PUBLIC_DEMO_USER_EMAIL || 'dakiybuilds@gmail.com').toLowerCase()
+  if (
+    (user?.email && user.email.toLowerCase() === demoEmail) ||
+    (typeof window !== 'undefined' && (window.__DAKIY_IS_DEMO || document.cookie.includes('dakiy-is-demo=true') || window.localStorage?.getItem('dakiy-is-demo') === 'true'))
+  ) {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('dakiy-demo-guard', {
+          detail: {
+            action: 'add equipment or material resource',
+            trigger: 'mutation',
+          },
+        })
+      )
+    }
+    return { error: 'Demo Sandbox is read-only. Please create an account or request a demo to save your changes.' }
+  }
+
   let addedByName = user?.email || null
   if (user?.id) {
     const { data: profile } = await supabase
@@ -60,12 +78,42 @@ export const addResource = async (
 }
 
 export const deleteResource = async (id) => {
+  if (
+    typeof window !== 'undefined' &&
+    (window.__DAKIY_IS_DEMO || document.cookie.includes('dakiy-is-demo=true') || window.localStorage?.getItem('dakiy-is-demo') === 'true')
+  ) {
+    window.dispatchEvent(
+      new CustomEvent('dakiy-demo-guard', {
+        detail: {
+          action: 'delete equipment or resource',
+          trigger: 'mutation',
+        },
+      })
+    )
+    return { error: 'Demo Sandbox is read-only. Please create an account or request a demo to save your changes.' }
+  }
+
   const { error } = await supabase.from('resources').delete().eq('id', id)
   if (error) return { error: error.message }
   return { success: true }
 }
 
 export const endRental = async (id) => {
+  if (
+    typeof window !== 'undefined' &&
+    (window.__DAKIY_IS_DEMO || document.cookie.includes('dakiy-is-demo=true') || window.localStorage?.getItem('dakiy-is-demo') === 'true')
+  ) {
+    window.dispatchEvent(
+      new CustomEvent('dakiy-demo-guard', {
+        detail: {
+          action: 'off-hire equipment',
+          trigger: 'mutation',
+        },
+      })
+    )
+    return { error: 'Demo Sandbox is read-only. Please create an account or request a demo to save your changes.' }
+  }
+
   const { data, error } = await supabase
     .from('resources')
     .update({ is_active: false, rental_end_date: new Date().toISOString().slice(0, 10) })

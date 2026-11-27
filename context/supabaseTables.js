@@ -51,6 +51,19 @@ export const getProjects = async () => {
 // here instead of relying on the keys to already match.
 export const insertProjectPlusTable = async (projectData, { id }) => {
   const supabase = await createClient()
+  const user = await getCurrentUser()
+
+  const demoEmail = (process.env.DEMO_USER_EMAIL || 'dakiybuilds@gmail.com').toLowerCase()
+  if (user?.email && user.email.toLowerCase() === demoEmail) {
+    return {
+      error: {
+        message: 'Demo Sandbox is read-only. Please create an account or request a demo to save your changes.',
+        code: 'DEMO_RESTRICTED',
+        isDemo: true,
+      },
+    }
+  }
+
   const { newFinishDate, newContractSum, subsequentPayments, description } =
     projectData
 
@@ -105,6 +118,7 @@ export const fetchCurrentProjectId = async () => {
 
 export const checkIsDemoUser = async () => {
   const user = await getCurrentUser()
-  return user?.email === 'dakiybuilds@gmail.com'
+  const demoEmail = (process.env.DEMO_USER_EMAIL || 'dakiybuilds@gmail.com').toLowerCase()
+  return Boolean(user?.email && user.email.toLowerCase() === demoEmail)
 }
 

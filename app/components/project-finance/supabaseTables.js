@@ -12,6 +12,29 @@ export const registerExpenditure = async (
     data: { user },
   } = await supabase.auth.getUser()
 
+  const demoEmail = (process.env.NEXT_PUBLIC_DEMO_USER_EMAIL || 'dakiybuilds@gmail.com').toLowerCase()
+  if (
+    (user?.email && user.email.toLowerCase() === demoEmail) ||
+    (typeof window !== 'undefined' && (window.__DAKIY_IS_DEMO || document.cookie.includes('dakiy-is-demo=true') || window.localStorage?.getItem('dakiy-is-demo') === 'true'))
+  ) {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('dakiy-demo-guard', {
+          detail: {
+            action: 'record an expenditure',
+            trigger: 'mutation',
+          },
+        })
+      )
+    }
+    return {
+      error: {
+        message: 'Demo Sandbox is read-only. Please create an account or request a demo to save your changes.',
+        code: 'DEMO_RESTRICTED',
+      },
+    }
+  }
+
   let addedByName = user?.email || null
   if (user?.id) {
     const { data: profile } = await supabase
@@ -88,6 +111,29 @@ export const setBudget = async (
   const {
     data: { user },
   } = await supabase.auth.getUser()
+
+  const demoEmail = (process.env.NEXT_PUBLIC_DEMO_USER_EMAIL || 'dakiybuilds@gmail.com').toLowerCase()
+  if (
+    (user?.email && user.email.toLowerCase() === demoEmail) ||
+    (typeof window !== 'undefined' && (window.__DAKIY_IS_DEMO || document.cookie.includes('dakiy-is-demo=true') || window.localStorage?.getItem('dakiy-is-demo') === 'true'))
+  ) {
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('dakiy-demo-guard', {
+          detail: {
+            action: 'update project budget',
+            trigger: 'mutation',
+          },
+        })
+      )
+    }
+    return {
+      error: {
+        message: 'Demo Sandbox is read-only. Please create an account or request a demo to save your changes.',
+        code: 'DEMO_RESTRICTED',
+      },
+    }
+  }
 
   const { data, error } = await supabase
     .from('budgets')

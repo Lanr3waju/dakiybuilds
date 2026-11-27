@@ -7,11 +7,30 @@ import { useToast } from '../../../utils/Toast'
 
 // Delete Job Modal
 export default function DeleteJobModal({ currentProject, setDeleteState }) {
-  const { setProjects, projects } = useContext(DakiyStore)
+  const { setProjects, projects, isDemo } = useContext(DakiyStore)
   const { showToast } = useToast()
   const router = useRouter()
 
-  const handleDeleteProject = async () => {
+  const handleDeleteProject = async (e) => {
+    if (e?.preventDefault) e.preventDefault()
+
+    if (isDemo) {
+      try {
+        document.getElementById('delete_job_modal')?.close?.()
+      } catch (err) {
+        void err
+      }
+      window.dispatchEvent(
+        new CustomEvent('dakiy-demo-guard', {
+          detail: {
+            action: 'delete project',
+            trigger: 'mutation',
+          },
+        })
+      )
+      return
+    }
+
     const { success, error } = await deleteProject(currentProject.id)
 
     if (error) {

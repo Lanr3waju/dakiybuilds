@@ -29,7 +29,7 @@ const AddLogs = ({ setAddLog, setLog, log }) => {
   const [weather, setWeather] = useState('Clear / Sunny')
   const [crewCount, setCrewCount] = useState('')
   const [selectedTags, setSelectedTags] = useState([])
-  const { project } = useContext(DakiyStore)
+  const { project, isDemo } = useContext(DakiyStore)
   const { showToast } = useToast()
 
   const handleTextAreaChange = ({ target }) => {
@@ -51,6 +51,19 @@ const AddLogs = ({ setAddLog, setLog, log }) => {
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (!validateForm()) return
+
+    if (isDemo) {
+      window.dispatchEvent(
+        new CustomEvent('dakiy-demo-guard', {
+          detail: {
+            action: 'record a daily site log',
+            trigger: 'mutation',
+          },
+        })
+      )
+      return
+    }
+
     setIsLoading(true)
 
     // Build structured site conditions header if weather/crew/tags are specified

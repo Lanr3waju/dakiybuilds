@@ -7,7 +7,7 @@ import { handleFileUpload } from '../add-job/FileUploader'
 const fieldLabel = 'mt-3 block font-Roboto text-xs uppercase tracking-widest text-steel'
 
 const EditableProjectForm = () => {
-  const { project, setProject } = useContext(DakiyStore)
+  const { project, setProject, isDemo } = useContext(DakiyStore)
   const [formData, setFormData] = useState({
     location: project?.location || '',
     summary: project?.project_description || '',
@@ -40,6 +40,18 @@ const EditableProjectForm = () => {
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (!project?.id) return
+
+    if (isDemo) {
+      window.dispatchEvent(
+        new CustomEvent('dakiy-demo-guard', {
+          detail: {
+            action: 'update project information',
+            trigger: 'mutation',
+          },
+        })
+      )
+      return
+    }
 
     setIsSubmitting(true)
     setStatus(null)

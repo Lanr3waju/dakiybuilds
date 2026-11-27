@@ -28,6 +28,21 @@ export const updateProjectTable = async (variation, currentProject) => {
   }
 
   const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+
+  const demoEmail = (process.env.DEMO_USER_EMAIL || 'dakiybuilds@gmail.com').toLowerCase()
+  if (user?.email && user.email.toLowerCase() === demoEmail) {
+    return {
+      error: {
+        message: 'Demo Sandbox is read-only. Please create an account or request a demo to save your changes.',
+        code: 'DEMO_RESTRICTED',
+        isDemo: true,
+      },
+    }
+  }
+
   const { newFinishDate, newContractSum, subsequentPayments } = variation
 
   const updates = {}

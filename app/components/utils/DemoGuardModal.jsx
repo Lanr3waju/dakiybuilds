@@ -10,6 +10,7 @@ import {
   ShieldRounded,
 } from '@mui/icons-material'
 import { track } from '@vercel/analytics'
+import { createClient } from './supabase/client'
 
 export default function DemoGuardModal() {
   const [isOpen, setIsOpen] = useState(false)
@@ -23,14 +24,14 @@ export default function DemoGuardModal() {
   useEffect(() => {
     const handleGuardEvent = (event) => {
       const detail = event?.detail || {}
-      const isMutation = detail.trigger === 'mutation' || detail.action
+      const isMutation = detail.trigger === 'mutation' || detail.action || detail.trigger === 'toast_error'
 
       setModalDetails({
         title: isMutation
-          ? 'Demo Sandbox is Sample-Only'
+          ? 'Demo Sandbox is Read-Only'
           : 'Ready to Run Your Own Construction Projects?',
         message: isMutation
-          ? 'You are exploring a shared demo environment. Changes, new records, and deletions are disabled to protect sample data. Create your free account or book a walkthrough to build your own workspace.'
+          ? 'You are exploring a shared demo sandbox. Creating, editing, and deleting records is disabled to protect sample data. Sign up for a free account or request a demo to set up your own project and save your data!'
           : 'You are currently exploring live sample projects. To create your own project, track real budgets, or schedule trades, start your free workspace or request a 1-on-1 walkthrough.',
         trigger: detail.trigger || 'unknown',
       })
@@ -48,7 +49,7 @@ export default function DemoGuardModal() {
 
   if (!isOpen) return null
 
-  const handleSignUpClick = () => {
+  const handleSignUpClick = async () => {
     track('demo_guard_signup_clicked', { from_trigger: modalDetails.trigger })
     // Log conversion event to telemetry
     fetch('/api/calculator-event', {
@@ -61,13 +62,32 @@ export default function DemoGuardModal() {
       }),
     }).catch(() => {})
 
-    // Logout from demo account and navigate cleanly to signup
-    window.location.href = '/auth/logout?next=%2Flogin%3Fmode%3Dsignup'
+    // 1. Client-side sign out from demo user
+    try {
+      const supabase = createClient()
+      await supabase.auth.signOut()
+    } catch (err) {
+      void err
+    }
+
+    // 2. Clear client-side demo markers
+    if (typeof window !== 'undefined') {
+      window.__DAKIY_IS_DEMO = false
+      document.cookie = 'dakiy-is-demo=; path=/; max-age=0'
+      try {
+        localStorage.removeItem('dakiy-is-demo')
+      } catch (err) {
+        void err
+      }
+
+      // 3. Logout from demo account and navigate cleanly to signup
+      window.location.href = '/auth/logout?next=' + encodeURIComponent('/login?mode=signup')
+    }
   }
 
   const handleWalkthroughClick = () => {
     track('demo_guard_walkthrough_clicked', { from_trigger: modalDetails.trigger })
-    window.open('https://dakiybuilds.com/#get-started', '_blank', 'noopener,noreferrer')
+    window.location.href = 'https://dakiybuilds.com/#get-started'
   }
 
   return (
@@ -105,7 +125,7 @@ export default function DemoGuardModal() {
 
         {/* Feature Highlights */}
         <div className="my-5 rounded-xl border border-line/60 bg-canvas/60 p-4 text-xs font-Roboto text-steel">
-          <p className="font-semibold text-concrete">What you get with your own account:</p>
+          <p className="font-semibold text-concrete">What you get when you set up your own project:</p>
           <ul className="mt-2 space-y-1.5 pl-4 list-disc marker:text-chalk">
             <li>Unlimited construction projects with interactive Gantt schedules</li>
             <li>Real-time budget tracking with category variance forecasting</li>
@@ -147,4 +167,3 @@ export default function DemoGuardModal() {
     </div>
   )
 }
-

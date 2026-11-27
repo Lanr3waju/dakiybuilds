@@ -7,7 +7,7 @@ const categories = ['Labor', 'Material', 'Equipment', 'Subcontractor', 'Others']
 const fieldLabel = 'mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel'
 
 function BudgetForm() {
-    const { setBudgets, project, budgets } = useContext(DakiyStore)
+    const { setBudgets, project, budgets, isDemo } = useContext(DakiyStore)
     const { showToast } = useToast()
     const [modifiedBudgets, setModifiedBudgets] = useState({})
     const [errors, setErrors] = useState({})
@@ -52,6 +52,19 @@ function BudgetForm() {
 
     const handleSubmitBudgets = async (e) => {
         e.preventDefault()
+
+        if (isDemo) {
+            window.dispatchEvent(
+                new CustomEvent('dakiy-demo-guard', {
+                    detail: {
+                        action: 'update project budget',
+                        trigger: 'mutation',
+                    },
+                })
+            )
+            return
+        }
+
         setIsLoading(true)
         const validationErrors = validateForm()
 
