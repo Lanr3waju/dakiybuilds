@@ -295,7 +295,7 @@ function renderCardImage(headline, subtext, style) {
 // explicit at the call site.
 function fitTwitterCaption(caption, targetUrl) {
   if (!caption) {
-    return `Track budgets, schedules, and daily logs on one screen with DakiyBuilds.\n\n${targetUrl || ''}`.trim()
+    return `Plan your construction stages, verify milestones, and protect your building budget for free with DakiyBuilds.\n\n${targetUrl || ''}`.trim()
   }
   if (caption.length <= 280) {
     return caption
@@ -385,7 +385,7 @@ export async function runSocialPostCycle(supabaseClient) {
       const targetUrl =
         theme === 'free_calculator'
           ? 'https://dakiybuilds.online/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
-          : 'https://dakiybuilds.com/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
+          : 'https://dakiybuilds.app/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
       caption = fitTwitterCaption(caption, targetUrl)
     }
 

@@ -1,30 +1,28 @@
-import HomeComponent from './components/homepage/HomePage'
-import { redirect } from 'next/navigation'
-import userSession from './components/utils/userSession'
+import NewHomePage from './components/homepage/NewHomePage'
 
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'DakiyBuilds — Run Every Job From One Screen | Construction Management',
+  title: 'DakiyBuilds — Protect Your Money On Site | Free Landlord & Client Build Companion',
   description:
-    'Whether you run the whole build or just the electrical, DakiyBuilds tracks budgets, crews, schedules, and site logs in real time from one screen.',
+    'A 100% free, practical build companion for prospective landlords, homeowners, and building clients. Plan every construction stage, guard milestone payments, and inspect site work with confidence.',
   applicationName: 'DakiyBuilds',
   keywords: [
     'DakiyBuilds',
-    'Dakiy',
     'Dakiy Builds',
-    'construction project management software',
-    'contractor software',
-    'site daily logs',
-    'construction scheduling',
-    'gantt schedule',
-    'change order management',
-    'construction budget tracker',
+    'landlord build companion',
+    'homeowner building checklist',
+    'construction milestone payment tracker',
+    'site inspection checklist',
+    'building construction stages',
+    'avoid contractor mistakes',
+    'dakiybuilds app',
+    'dakiybuilds online',
   ],
   openGraph: {
-    title: 'DakiyBuilds — Run Every Job From One Screen',
+    title: 'DakiyBuilds — Protect Your Money On Site. Build With Confidence.',
     description:
-      'Real-time construction project management for general contractors, site engineers, and specialty trades. Track budgets, crews, and daily logs in real time.',
+      'Free stage-by-stage construction planner, milestone payment guard, and site inspection checklist for prospective landlords and building clients.',
     url: 'https://dakiybuilds.com',
     siteName: 'DakiyBuilds',
     type: 'website',
@@ -39,9 +37,9 @@ export const metadata = {
   },
   twitter: {
     card: 'summary',
-    title: 'DakiyBuilds — Run Every Job From One Screen',
+    title: 'DakiyBuilds — Free Build Companion for Landlords & Homeowners',
     description:
-      'Real-time construction project management for general contractors, site engineers, and specialty trades.',
+      'Plan every construction phase, lock contractor payments to verified milestones, and inspect site work with confidence — 100% free.',
   },
   icons: {
     icon: [
@@ -55,15 +53,9 @@ export const metadata = {
   },
 }
 
-async function HomePage() {
-  const isLoggedIn = await userSession()
-  if (isLoggedIn) {
-    redirect('/dakiyboard')
-  }
-
+export default function HomePage() {
   return (
     <div className="!scroll-smooth" style={{ scrollBehavior: 'smooth' }}>
-      {/* Schema.org WebSite Structured Data for Google Site Name */}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -74,12 +66,11 @@ async function HomePage() {
             alternateName: ['Dakiy Builds', 'dakiybuilds.com', 'DakiyBuilds App'],
             url: 'https://dakiybuilds.com/',
             description:
-              'Real-time construction project management software for general contractors, engineers, and specialty trades.',
+              'Free construction build companion for prospective landlords, homeowners, and building clients.',
           }),
         }}
       />
-      <HomeComponent />
+      <NewHomePage />
     </div>
   )
 }
-export default HomePage

@@ -1,142 +1,183 @@
-// Not a Server Action boundary - just a plain helper imported by the
-// social-post cron route. Deliberately no 'use server' here: this
-// file exports socialPostResponseSchema, a plain object, and mixing
-// that with 'use server' fails the build the same way it did earlier
-// for app/components/ai/buildPrompts.js ("A 'use server' file can
-// only export async functions, found object").
+// Social post prompt builder for DakiyBuilds
+// Two pillars only:
+//   1. Landlord & Client Build Companion (dakiybuilds.app)
+//   2. Free Structural Engineering Calculator (dakiybuilds.online)
+// NO construction trivia, NO contractor ERP messaging, NO demo/sandbox references.
 
-// Rotated round-robin by how many posts of each theme already exist,
-// not a fixed day-of-week mapping - keeps the mix even over time
-// regardless of gaps (a paused cron, a failed run, etc.) without
-// needing to track "day N of the cycle" anywhere. Roughly half of
-// these are product-focused, half are general/entertaining -
-// deliberately, so the account doesn't read as a wall of pitches.
-export const THEMES = [
-  'problem',
-  'feature_explainer',
-  'industry_fact',
-  'demo_cta',
-  'how_it_works',
-  'behind_the_build',
-  'free_calculator',
-  'fun_fact',
-  'joke',
-  'historical_fact',
+// ─────────────────────────────────────────────
+// NEW API (used by components & cron route)
+// ─────────────────────────────────────────────
+
+const COMPANION_HOOKS = [
+  'Most landlords lose money in silence — not from bad luck, but from paying ahead of verified site work.',
+  'Your contractor asked for 70% upfront. Here is what you should have said instead.',
+  'The 5 questions every prospective landlord must ask before releasing any payment to a contractor.',
+  'What actually happens on a building site between Foundation and Roofing — and what to watch for.',
+  'A client checklist for your first site visit: 20 red flags, one tap to share via WhatsApp.',
+  'You do not need to be an engineer to protect your money on site. You just need the right checklist.',
+  'Milestone payments are not optional — they are your single biggest protection as a building client.',
+  'Foundation approved. First payment released. What happens next? Here is your stage-by-stage guide.',
+  'Soil test: done. Survey beacons: in place. Building permit: approved. THEN you release mobilisation funds.',
+  'Free tool for clients and prospective landlords: stage planner, payment milestone guard, site checklist — zero sign-up.',
 ]
 
+const CALCULATOR_HOOKS = [
+  'Concrete slab for a 100m² floor. How many bags of cement? Answer in 10 seconds at dakiybuilds.online',
+  'Free rebar weight calculator for site engineers and contractors — dakiybuilds.online',
+  'The concrete volume calculator that site engineers actually use — no ads, no paywall.',
+  'Y12 at 150mm centres across a 6m × 12m slab. Total rebar weight? Use our free calculator.',
+  'Know your numbers before your contractor does. Concrete, rebar, and mix ratio — all free.',
+]
 
+export const PILLAR = { COMPANION: 'companion', CALCULATOR: 'calculator' }
 
-// Maps each theme to a graphic style (see runSocialPostCycle.js) -
-// picking a style that actually fits the content is most of what
-// makes this feel varied rather than "the same blueprint card every
-// day."
+function pickRandom(arr) {
+  return arr[Math.floor(Math.random() * arr.length)]
+}
+
+function getHook(pillar) {
+  return pillar === PILLAR.CALCULATOR ? pickRandom(CALCULATOR_HOOKS) : pickRandom(COMPANION_HOOKS)
+}
+
+export function buildInstagramPrompt({ pillar = PILLAR.COMPANION } = {}) {
+  const hook = getHook(pillar)
+  const cta =
+    pillar === PILLAR.CALCULATOR
+      ? 'Try the free calculator → dakiybuilds.online (link in bio)'
+      : 'Start your free build plan → dakiybuilds.app (link in bio)'
+
+  return `Generate an Instagram carousel post for DakiyBuilds.
+
+HOOK (slide 1 headline): "${hook}"
+
+PILLAR: ${pillar === PILLAR.CALCULATOR ? 'Free Structural Calculator' : 'Landlord & Client Build Companion'}
+
+TONE: Practical, founder-led, plain-English. No hype. Speak directly to prospective landlords, homeowners, and building clients — NOT contractors.
+
+FORMAT:
+- Slide 1: Bold hook headline (max 10 words). Vibrant graphic with safety-orange accent.
+- Slides 2–4: Short, practical points. Each slide = one idea, three to five words max on the visual.
+- Slide 5: CTA — "${cta}"
+- Caption (below post): 150–200 words. Expand on the hook. End with the CTA. 5–8 hashtags max: #Landlord #BuildingInNigeria #ConstructionTips #HomeOwner #DakiyBuilds
+
+Do NOT mention contractors, ERP, demos, sandboxes, or construction management.`
+}
+
+export function buildLinkedInPrompt({ pillar = PILLAR.COMPANION } = {}) {
+  const hook = getHook(pillar)
+  const cta =
+    pillar === PILLAR.CALCULATOR
+      ? 'dakiybuilds.online — free, no account needed.'
+      : 'dakiybuilds.app — free, no sign-up, works immediately.'
+
+  return `Generate a LinkedIn post for DakiyBuilds.
+
+OPENING LINE: "${hook}"
+
+PILLAR: ${pillar === PILLAR.CALCULATOR ? 'Free Structural Calculator' : 'Landlord & Client Build Companion'}
+
+TONE: Founder-led storytelling. Credible, practical, human. First-person perspective from a site engineer who built this tool from real construction experience.
+
+FORMAT:
+- Opening line (verbatim hook above)
+- 3–4 short paragraphs expanding the idea with a real-world scenario
+- Transition: "So I built DakiyBuilds to fix this." or similar
+- CTA: "${cta}"
+- 3–5 hashtags max: #Landlord #ConstructionInAfrica #RealEstate #DakiyBuilds
+
+Do NOT mention contractors, ERP, demos, sandboxes, or construction management.`
+}
+
+export function buildXPrompt({ pillar = PILLAR.COMPANION, format = 'single' } = {}) {
+  const hook = getHook(pillar)
+  const url = pillar === PILLAR.CALCULATOR ? 'dakiybuilds.online' : 'dakiybuilds.app'
+
+  if (format === 'thread') {
+    return `Generate a 4-tweet Twitter/X thread for DakiyBuilds.
+
+TOPIC: "${hook}"
+PILLAR: ${pillar === PILLAR.CALCULATOR ? 'Free Structural Calculator' : 'Landlord & Client Build Companion'}
+
+FORMAT:
+- Tweet 1: Hook (the topic sentence above, ≤ 240 chars). End with "🧵"
+- Tweet 2: The core problem (1–3 sentences, plain English, no jargon)
+- Tweet 3: The solution / what DakiyBuilds does about it (1–3 sentences)
+- Tweet 4: CTA — "Free at ${url} — no sign-up." + 2–3 relevant hashtags
+
+TONE: Punchy, honest, zero fluff. No hype. Speaks to prospective landlords and homeowners.
+Do NOT mention contractors, ERP, demos, or sandboxes.`
+  }
+
+  return `Generate a single tweet for DakiyBuilds (≤ 280 chars including URL).
+
+HOOK: "${hook}"
+URL: ${url}
+HASHTAGS: 1–2 max (e.g. #Landlord #DakiyBuilds)
+
+TONE: Punchy, plain-English, practical. Zero hype. Speaks to prospective landlords and homeowners.
+Do NOT mention contractors, ERP, demos, or sandboxes.`
+}
+
+// Convenience: get all three platform prompts for a given pillar
+export function buildAllPrompts(pillar = PILLAR.COMPANION) {
+  return {
+    instagram: buildInstagramPrompt({ pillar }),
+    linkedin: buildLinkedInPrompt({ pillar }),
+    x_single: buildXPrompt({ pillar, format: 'single' }),
+    x_thread: buildXPrompt({ pillar, format: 'thread' }),
+  }
+}
+
+export default buildAllPrompts
+
+// ─────────────────────────────────────────────
+// LEGACY SHIMS — keep runSocialPostCycle.js building
+// These map the old API surface to the new two-pillar model.
+// ─────────────────────────────────────────────
+
+export const THEMES = ['companion', 'free_calculator']
+
 export const THEME_STYLES = {
-  problem: 'blueprint',
-  feature_explainer: 'blueprint',
-  industry_fact: 'stat',
-  demo_cta: 'bold',
-  how_it_works: 'blueprint',
-  behind_the_build: 'quote',
+  companion: 'blueprint',
   free_calculator: 'bold',
-  fun_fact: 'stat',
-  joke: 'bold',
-  historical_fact: 'quote',
 }
 
-const THEME_BRIEFS = {
-  problem: 'A visceral, relatable pain point of running a construction project: late-night phone calls chasing trade status, client arguments over lost WhatsApp change orders, surprise budget overruns discovered weeks too late, or coordinating multiple subcontractors on messy spreadsheets. Focus on the emotional frustration and financial cost of site chaos. Vary the specific trade and situation each time (concrete, framing, MEP, roofing, earthworks, or finishing).',
-  feature_explainer: 'Apple-style storytelling for ONE specific feature: never explain technical specs, always tell "THE WHY WE BUILT IT" and the specific human site headache it eliminates. Pick ONE distinct feature: 1) AI Daily Summaries waiting with your morning coffee; 2) Real-time planned vs. actual expenditure tracking with photo receipts; 3) 1-tap Critical Path bottleneck detection; 4) Pre-sequenced trade scheduling templates; 5) The permanent Project Boardroom audit trail; 6) Live mobile Gantt chart; or 7) Automated task assignment alerts.',
-  industry_fact: 'A genuinely true, well-known construction-industry fact or statistic relevant to project management, cost overruns, material waste, labor productivity, or scheduling delays. Frame it through the lens of why construction is so hard and why systems matter. Speak qualitatively or cite well-known industry dynamics.',
-  demo_cta: 'A direct invitation to explore the interactive DakiyBuilds live demo sandbox: test-drive real project budgets, trade Gantt schedules, daily logs, and AI summaries without having to sign up or create an account first.',
-  how_it_works: 'Walk through the friction-free reality of how DakiyBuilds changes daily site life: job set up in 60 seconds with pre-built trade sequencing, crew logs in 30 seconds from their phones as work happens, and AI hands the manager a complete morning briefing with zero chasing. Tell the story of a smooth, dispute-free build.',
-  behind_the_build: 'The founding philosophy of why we built DakiyBuilds: traditional construction software was built by accountants for desks, not for builders on the job site. Built alongside real contractors and site supervisors who were fed up with bloated enterprise tools and fragile spreadsheets.',
-  free_calculator: 'Highlight our 100% free online contractor estimation suite at https://dakiybuilds.online for fast field math (concrete slab volume & bags, rebar tonnage, block counts, or markup vs margin). Completely free to the building community with zero login required.',
-  fun_fact: 'A genuinely interesting, true fact about construction, architecture, engineering, or famous buildings/structures around the world - NOT a sales pitch. Something a builder or engineer would find cool and share with colleagues.',
-  joke: 'A genuinely funny, good-natured joke, one-liner, or bit of relatable humor about construction/site life/contractor life. The kind of observation tradespeople laugh at and tag coworkers in. Keep it good-natured - never punch down.',
-  historical_fact: 'A true, verifiable historical fact about ancient or historic construction, architecture, or famous engineering feats (e.g. Roman pozzolanic concrete, medieval cathedrals, early steel skyscrapers, ancient aqueducts). Focus on the timeless craft of building.',
-}
-
-// Hardcoded rather than pulled from BUSINESS.md at runtime - these
-// are the load-bearing facts that must never drift into something
-// inaccurate or overstated, so they're reviewed here deliberately
-// rather than the model reading a doc that could change without this
-// prompt being revisited.
-const PRODUCT_FACTS = `
-dakiyBuilds is a modern construction project management web app engineered specifically for contractors, builders, and trades.
-
-Why we built it: To replace disjointed binders, lost WhatsApp change orders, and blind cost overruns with one unified, real-time screen.
-
-What it does: tracks budgets (by category: Labor, Material, Equipment, Subcontractor, Others) against actual expenditure; a Gantt chart schedule with milestones, critical path, and automatic progress rollup; daily site logs; document storage; project boardroom chat; team management with granular per-person permissions; and AI Insights - automatic morning executive project summaries, on-demand forecasts that assess feasibility and flag risks, and a chatbot for asking questions about a project's own data.
-
-Built for: construction business owners/admins, project managers, site supervisors, and trades (electricians, plumbers, HVAC, masons, roofers) - not just general contractors.
-
-Honest limitations, never contradict these: no payment/invoicing processing; not a full accounting system; AI summaries/forecasts can be wrong and depend on data quality entered into the project; single currency per project; call to action should always point to requesting a demo now.
-
-Never invent: specific customer names, specific user counts, specific revenue figures, or pricing, or a statistic/date/source you are not confident is real.
-`.trim()
-
+// Zod-compatible schema stub — runSocialPostCycle passes this to generateContent.
+// The actual Gemini response shape hasn't changed; we just ensure the export exists.
 export const socialPostResponseSchema = {
-  type: 'OBJECT',
+  type: 'object',
   properties: {
-    linkedinCaption: { type: 'STRING' },
-    instagramCaption: { type: 'STRING' },
-    facebookCaption: { type: 'STRING' },
-    twitterCaption: { type: 'STRING' },
-    imageHeadline: { type: 'STRING' },
-    imageSubtext: { type: 'STRING' },
+    imageHeadline: { type: 'string' },
+    imageSubtext: { type: 'string' },
+    instagramCaption: { type: 'string' },
+    linkedinCaption: { type: 'string' },
+    twitterCaption: { type: 'string' },
+    facebookCaption: { type: 'string' },
   },
-  required: ['linkedinCaption', 'instagramCaption', 'facebookCaption', 'twitterCaption', 'imageHeadline', 'imageSubtext'],
+  required: ['imageHeadline', 'instagramCaption', 'linkedinCaption', 'twitterCaption'],
 }
 
-export async function buildSocialPrompt(theme, recentPosts) {
-  const recentCaptions = recentPosts && recentPosts.length > 0
-    ? recentPosts.slice(0, 10).map((p) => `- [${p.platform}/${p.theme}] ${p.caption.slice(0, 160)}`).join('\n')
-    : 'No recent posts found.'
+// Legacy async function used by runSocialPostCycle
+// Maps old theme names to the new pillar-based prompts
+export async function buildSocialPrompt(theme) {
+  const pillar = theme === 'free_calculator' ? PILLAR.CALCULATOR : PILLAR.COMPANION
+  const hook = getHook(pillar)
+  const url = pillar === PILLAR.CALCULATOR ? 'https://dakiybuilds.online' : 'https://dakiybuilds.app'
 
-  const recentText = `Recent posts (STRICT MANDATE: DO NOT REPEAT these exact angles, headlines, jokes, statistics, opening hooks, or phrasing):\n${recentCaptions}`
+  const prompt = `You are a social media content generator for DakiyBuilds.
+Generate a JSON object with the following fields:
+- imageHeadline (string, ≤ 12 words): Bold visual headline for the post card
+- imageSubtext (string, ≤ 20 words): Short supporting line under headline
+- instagramCaption (string, 150–220 words): Instagram post caption ending with the CTA URL and 5–8 hashtags
+- linkedinCaption (string, 180–250 words): LinkedIn post, founder-led tone
+- twitterCaption (string, ≤ 275 chars including URL): Twitter/X post
+- facebookCaption (string, 100–180 words): Facebook post
 
-  // Public URLs
-  const DEMO_URL = 'https://dakiybuilds.com'
-  const LINKEDIN_DEMO_URL = `${DEMO_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
-  const FACEBOOK_DEMO_URL = `${DEMO_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=daily_post`
-  const TWITTER_DEMO_URL = `${DEMO_URL}/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post`
+HOOK TO USE: "${hook}"
+CTA URL: ${url}
+PILLAR: ${pillar === PILLAR.CALCULATOR ? 'Free Structural Engineering Calculator' : 'Landlord & Client Build Companion App'}
+AUDIENCE: Prospective landlords, homeowners, building clients in Africa. NOT contractors or construction managers.
+TONE: Practical, honest, founder-led. No hype. No construction trivia. No ERP/demo/sandbox references.`
 
-  const CALC_URL = 'https://dakiybuilds.online'
-  const LINKEDIN_CALC_URL = `${CALC_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
-  const FACEBOOK_CALC_URL = `${CALC_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=daily_post`
-  const TWITTER_CALC_URL = `${CALC_URL}/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post`
-
-  // Tailor CTA based on theme: if about material calculations or estimating, push calculator; otherwise push the live interactive demo sandbox!
-  const isCalcTheme = theme === 'free_calculator'
-
-  const ctaInstruction = isCalcTheme
-    ? `CALL TO ACTION (Calculator focus): Conclude the post by inviting readers to try our free online construction calculator suite (concrete, rebar, blockwork, drywall) with zero signup required.
-- LinkedIn: End with: "Try DakiyCalculator (100% free, zero signup needed): ${LINKEDIN_CALC_URL}".
-- Facebook: End with: "🛠️ Try DakiyCalculator 100% free on any phone (no signup needed): ${FACEBOOK_CALC_URL}".
-- Instagram: Direct to link in bio: "🛠️ Try DakiyCalculator 100% free via link in our bio (no signup needed)".
-- Twitter/X: Under 200 chars total. End with: "Try free contractor calculators (no signup): ${TWITTER_CALC_URL}".`
-    : `CALL TO ACTION (DakiyBuilds Live Interactive Demo Sandbox focus): Conclude the post by inviting builders to explore our live interactive demo projects on DakiyBuilds with NO signup required (they can test live budgets, trade Gantt schedules, and daily logs right in their browser).
-- LinkedIn: End with: "Test-drive our live interactive project demo (zero signup required): ${LINKEDIN_DEMO_URL}".
-- Facebook: End with: "🛠️ Explore our live interactive demo project (no signup needed): ${FACEBOOK_DEMO_URL}".
-- Instagram: Direct to link in bio: "🛠️ Test-drive our live interactive project sandbox via link in our bio (zero signup required)".
-- Twitter/X: Under 200 chars total. End with: "Test-drive live interactive demo (no signup): ${TWITTER_DEMO_URL}".`
-
-  return `You are writing authentic social media content for DakiyBuilds, a modern construction project management web app engineered for general contractors, site supervisors, and specialty trades.
-Voice & Tone: Grounded, conversational, respectful of the trades, showing not telling. Avoid corporate buzzwords, generic fluff, and robotic filler. Start with an arresting, relatable first line that immediately hooks someone in the building trades.
-
-Today's theme: ${theme} - ${THEME_BRIEFS[theme]}
-
-${PRODUCT_FACTS}
-
-${recentText}
-
-Write ONE fresh post idea as JSON with these fields:
-- linkedinCaption: 60-140 words. Professional, sharp opening hook, conversational body. Must include the designated link. At most 3-4 hashtags at the end.
-- facebookCaption: 40-80 words. Relatable, directly addressing contractors and site managers scrolling Facebook. Must include the designated link. At most 3 hashtags.
-- instagramCaption: 35-70 words. Punchy, mobile-optimized, short lines, 1-2 natural emojis. Point to link in bio. At most 4-5 relevant hashtags.
-- twitterCaption: STRICT LIMIT: under 200 characters total including the link. Punchy, sharp 1-2 line observation or hook, the designated link, and 1-2 relevant hashtags (e.g. #ConstructionTech #BuildSmart).
-- imageHeadline: A bold display headline (under 7 words) for a graphic card. Make it punchy and memorable.
-- imageSubtext: One short supporting line (under 12 words) for the graphic, or empty string.
-
-${ctaInstruction}`
+  return prompt
 }

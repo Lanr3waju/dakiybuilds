@@ -1,0 +1,206 @@
+export const DEFAULT_STAGES = [
+  {
+    id: 'stage_due_diligence',
+    name: 'Land Due Diligence & Approvals',
+    phase: 'Stage 1',
+    duration: '2 - 6 Weeks',
+    budgetShare: '5% - 10%',
+    summary:
+      'Before digging a single trench, verify legal title, boundary beacons, soil bearing capacity, and local planning permits. Never release mobilization funds until the land is legally and physically verified.',
+    whatHappensOnSite:
+      'Licensed surveyor places boundary beacons, civil engineer takes soil samples, architect/structural engineer prepares permit drawings, and municipal authorities approve development.',
+    redFlags: [
+      'Unverified family or informal claims without registered survey and deed',
+      'Site sits in an undocumented drainage easement, flood basin, or road setback',
+      'Contractor encourages digging foundation before town planning endorsement',
+      'No soil test on waterlogged or reclaimed ground',
+    ],
+    checkpoints: [
+      { id: 'cd_1', text: 'Perimeter survey verified by a registered surveyor with coordinate beacons intact', done: false },
+      { id: 'cd_2', text: 'Soil test report completed (determining whether strip, raft, or pile foundation is required)', done: false },
+      { id: 'cd_3', text: 'Architectural, Structural, MEP drawings stamped by licensed professionals', done: false },
+      { id: 'cd_4', text: 'Municipal / State building planning permit received and displayed on site board', done: false },
+    ],
+    clientNote: '',
+  },
+  {
+    id: 'stage_foundation',
+    name: 'Foundation & Substructure',
+    phase: 'Stage 2',
+    duration: '3 - 6 Weeks',
+    budgetShare: '15% - 25%',
+    summary:
+      'The foundation carries 100% of the building weight. Mistakes buried here cannot be fixed later. Never allow concrete pouring until an independent engineer inspects the steel reinforcement cages.',
+    whatHappensOnSite:
+      'Excavation to firm soil, blinding layer of lean concrete, placement of reinforcement cages and starter columns, formwork erection, foundation slab/footing casting, and 7-day curing.',
+    redFlags: [
+      'Using unwashed dirty sand containing clay or organic matter',
+      'Skimming cement bags (using 1 bag for what should require 2 bags)',
+      'Placing steel bars directly on soil with no concrete spacer blocks (causes rebar corrosion)',
+      'Premature backfilling before concrete achieves 70% compressive strength',
+    ],
+    checkpoints: [
+      { id: 'cf_1', text: 'Excavation reached approved virgin bearing soil depth (no loose topsoil)', done: false },
+      { id: 'cf_2', text: 'Reinforcement bar sizes (Y12, Y16, Y20) match structural engineer schedules', done: false },
+      { id: 'cf_3', text: 'Concrete cover blocks (25mm - 40mm) positioned under and around all rebar cages', done: false },
+      { id: 'cf_4', text: 'Correct mix ratio batched with mechanical vibrator used during concrete pour', done: false },
+      { id: 'cf_5', text: 'Fresh concrete kept moist and cured with water for at least 7 consecutive days', done: false },
+    ],
+    clientNote: '',
+  },
+  {
+    id: 'stage_superstructure',
+    name: 'Blockwork, Lintel & Roofing',
+    phase: 'Stage 3',
+    duration: '4 - 8 Weeks',
+    budgetShare: '25% - 35%',
+    summary:
+      'Here the walls rise and the structure is sheltered from rain. Ensure solid vibration of lintels, proper damp proof membrane (DPC), and correct gauge of roofing materials.',
+    whatHappensOnSite:
+      'Damp proof course installation, wall blocklaying with plumb lines, reinforced lintel and tie-beam casting across all door/window openings, timber roof carcass truss erection, and roof covering.',
+    redFlags: [
+      'Weak crumbly blocks made with too little cement',
+      'Mortar joints exceeding 15mm thickness (weakens walls)',
+      'Window/door spans over 1.2m without reinforced concrete lintels',
+      'Thin, under-gauged roofing sheets that will rattle, tear, or leak in storms',
+      'Untreated roof timber prone to termite and borer attack',
+    ],
+    checkpoints: [
+      { id: 'cs_1', text: 'Damp proof course (DPC) membrane laid beneath first block courses', done: false },
+      { id: 'cs_2', text: 'Walls checked with spirit level and plumb bob for vertical accuracy', done: false },
+      { id: 'cs_3', text: 'Continuous lintel / ring beam cast over all wall openings with proper steel ties', done: false },
+      { id: 'cs_4', text: 'Hardwood roof trusses treated with anti-termite chemical and securely anchored to tie beam', done: false },
+      { id: 'cs_5', text: 'Roofing sheet gauge (e.g. 0.50mm / 0.55mm) verified with micrometer before fastening', done: false },
+    ],
+    clientNote: '',
+  },
+  {
+    id: 'stage_finishing',
+    name: 'MEP, Plastering & Finishing',
+    phase: 'Stage 4',
+    duration: '6 - 12 Weeks',
+    budgetShare: '30% - 40%',
+    summary:
+      'Finishing accounts for the largest budget variance. Test all concealed plumbing and electrical conduits before walls are plastered or tiled so leaks are not sealed in.',
+    whatHappensOnSite:
+      'Electrical conduit running, water supply piping with pressure testing, internal and external wall plastering/rendering, ceiling installation, floor tiling, painting, sanitary ware and fittings.',
+    redFlags: [
+      'Burying untested water pipe joints in wall screed (destroys paint/tiles later)',
+      'Substandard or counterfeit copper electrical cables (fire hazard)',
+      'Tiling bathroom or balcony floors with incorrect drainage slope toward gullies',
+      'Applying wall paint over wet, un-cured plaster (causes bubbling and peeling)',
+    ],
+    checkpoints: [
+      { id: 'cfin_1', text: 'Hydrostatic pressure test performed on plumbing lines for 24 hours with zero pressure drop', done: false },
+      { id: 'cfin_2', text: 'Genuine certified fire-resistant copper electrical cables verified (no copper-clad aluminum)', done: false },
+      { id: 'cfin_3', text: 'Plaster screeding smooth, straight, and cured before primer application', done: false },
+      { id: 'cfin_4', text: 'Floor tiles checked for 100% full mortar bedding (no hollow sound when tapped)', done: false },
+      { id: 'cfin_5', text: 'External windows and door frames caulked with weatherproof silicone seals', done: false },
+    ],
+    clientNote: '',
+  },
+]
+
+export const DEFAULT_MILESTONES = [
+  {
+    id: 'm_1',
+    name: 'Mobilization & Setting Out',
+    stage: 'Land Due Diligence & Approvals',
+    percent: 15,
+    amount: 15000,
+    deliverables: 'Site clearing, perimeter beacon setting out, town planning sign board mounted.',
+    verification: 'Physical site visit + surveyor confirmation of setback distances.',
+    status: 'approved',
+  },
+  {
+    id: 'm_2',
+    name: 'Foundation Substructure & Slab Pour',
+    stage: 'Foundation & Substructure',
+    percent: 25,
+    amount: 25000,
+    deliverables: 'Trench excavation, blinding, rebar cages with cover blocks, ground slab poured & cured.',
+    verification: 'Video inspection of rebar before pour + 7-day cube/curing confirmation.',
+    status: 'ready_for_inspection',
+  },
+  {
+    id: 'm_3',
+    name: 'Blockwork to Lintel & Roof Carcass',
+    stage: 'Blockwork, Lintel & Roofing',
+    percent: 25,
+    amount: 25000,
+    deliverables: 'All walls built to roof height, reinforced lintels cast, timber trusses erected & covered.',
+    verification: 'Water test on roof covering + plumb line check on walls.',
+    status: 'pending',
+  },
+  {
+    id: 'm_4',
+    name: 'Concealed MEP Rough-in & Plastering',
+    stage: 'MEP, Plastering & Finishing',
+    percent: 20,
+    amount: 20000,
+    deliverables: 'Conduits piped, pressure test passed on plumbing, walls rendered with sharp sand plaster.',
+    verification: 'Pressure gauge reading held for 24 hours + electrical continuity test.',
+    status: 'pending',
+  },
+  {
+    id: 'm_5',
+    name: 'Tiling, Fixtures, Painting & Handover',
+    stage: 'MEP, Plastering & Finishing',
+    percent: 15,
+    amount: 15000,
+    deliverables: 'All floor/wall tiles laid, sanitary ware installed, windows caulked, final 2 coats paint.',
+    verification: 'Final walkthrough snag list cleared + keys and keys handover certificate.',
+    status: 'pending',
+  },
+]
+
+export const DEFAULT_INSPECTIONS = [
+  {
+    id: 'chk_1',
+    category: 'Foundation & Rebar',
+    item: 'Rebar Cover Blocks in Position',
+    description: 'Ensure concrete biscuits/spacers lift steel bars off the ground by 30-40mm so concrete coats all sides.',
+    status: 'pass', // pass | fail | flagged
+    notes: 'Cover blocks installed on starter columns and edge beams.',
+  },
+  {
+    id: 'chk_2',
+    category: 'Foundation & Rebar',
+    item: 'Clean Sand & Cement Ratio',
+    description: 'Verify sand is sharp and free of clay or dirt balls. Cement should be stored dry off the ground.',
+    status: 'pass',
+    notes: 'Grade 42.5 cement stored on timber pallets under tarpaulin.',
+  },
+  {
+    id: 'chk_3',
+    category: 'Walls & Superstructure',
+    item: 'Plumb & Vertical Wall Alignment',
+    description: 'Use a plumb bob or 1.2m spirit level on exterior and corner walls to verify no leaning.',
+    status: 'pass',
+    notes: 'Corner pillars plumbed vertically.',
+  },
+  {
+    id: 'chk_4',
+    category: 'Roofing & Carcass',
+    item: 'Roof Truss Tie-Down & Anchoring',
+    description: 'Confirm timber rafters are tied into concrete ring beam with galvanized hoop iron straps, not loose wire.',
+    status: 'flagged',
+    notes: 'Two corner rafters need additional anchor straps before sheet fixing.',
+  },
+  {
+    id: 'chk_5',
+    category: 'Plumbing & Concealed Works',
+    item: '24-Hour Pipe Pressure Test',
+    description: 'All supply lines capped and pressurized with a water gauge before walls are covered.',
+    status: 'flagged',
+    notes: 'Schedule pressure gauge test on Wednesday before screeding starts.',
+  },
+  {
+    id: 'chk_6',
+    category: 'Finishes & Tiling',
+    item: 'Bathroom Floor Slope & Waste Fall',
+    description: 'Pour half a bucket of water on bathroom and balcony floor. Water must flow immediately into floor drain without ponding.',
+    status: 'pass',
+    notes: 'Checked master bathroom shower base — fall is adequate.',
+  },
+]

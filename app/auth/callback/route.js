@@ -11,5 +11,5 @@ export async function GET(request) {
   }
 
   // URL to redirect to after sign in process complete
-  return NextResponse.redirect(`${requestUrl.origin}/create-profile`)
+  return NextResponse.redirect(`${requestUrl.origin}/companion`)
 }

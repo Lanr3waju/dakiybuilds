@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import InputField from './InputField'
 import FormHeader from './FormHeader'
@@ -7,19 +7,6 @@ import FormHeader from './FormHeader'
 function HomePageLoginForm({ initialMode = 'login' }) {
   const router = useRouter()
   const [createAccount, setCreateAccount] = useState(initialMode === 'signup')
-
-  useEffect(() => {
-    // If arriving from demo sandbox, ensure client demo state is cleanly wiped
-    if (typeof window !== 'undefined') {
-      window.__DAKIY_IS_DEMO = false
-      document.cookie = 'dakiy-is-demo=; path=/; max-age=0'
-      try {
-        window.localStorage?.removeItem('dakiy-is-demo')
-      } catch (err) {
-        void err
-      }
-    }
-  }, [])
   const [formData, setFormData] = useState({
     email: '',
     password: '',
@@ -108,7 +95,7 @@ function HomePageLoginForm({ initialMode = 'login' }) {
       const { status, message } = await response.json()
 
       if (status === 200) {
-        router.push('/dakiyboard')
+        router.push('/companion')
         setFormData((prev) => ({ ...prev, status }))
       } else if (status === 301) {
         setIsLoading(false)
@@ -182,12 +169,12 @@ function HomePageLoginForm({ initialMode = 'login' }) {
 
       <div className="mb-4">
         <h3 className="font-Jakarta text-base font-bold text-concrete">
-          {createAccount ? 'Save Your Estimates & Track Live Rates' : 'Welcome Back'}
+          {createAccount ? 'Save & Sync Your Build Plan' : 'Welcome Back'}
         </h3>
         <p className="mt-1 font-Roboto text-xs text-steel">
           {createAccount
-            ? 'Store your project calculations, track local material prices, and manage schedules — 100% free.'
-            : 'Sign in to access your saved calculations, project schedules, and daily site logs.'}
+            ? 'Back up your build stages, milestone payment guard, and site inspection checklists across devices — 100% free.'
+            : 'Sign in to load your saved build plan, milestone guard, and site checklists.'}
         </p>
       </div>
 
@@ -238,7 +225,7 @@ function HomePageLoginForm({ initialMode = 'login' }) {
             disabled={isLoading}
             className="mt-6 w-full cursor-pointer rounded-xl bg-safety py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-safety/20 transition-all hover:bg-safety/90 hover:shadow-safety/30 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isLoading ? 'Signing in…' : 'Sign In to Workspace'}
+            {isLoading ? 'Signing in…' : 'Sign In & Open Plan'}
           </button>
         ) : (
           <button
@@ -256,7 +243,7 @@ function HomePageLoginForm({ initialMode = 'login' }) {
             <span>•</span>
             <span>✓ No credit card</span>
             <span>•</span>
-            <span>✓ Instant dashboard</span>
+            <span>✓ Cloud backup</span>
           </div>
         )}
 

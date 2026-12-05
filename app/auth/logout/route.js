@@ -19,20 +19,17 @@ async function handleSignOut(request) {
     status: 303,
   })
 
-  // Exhaustively remove all Supabase auth tokens and demo cookies on the outbound response
+  // Exhaustively remove all Supabase auth tokens on the outbound response
   const allCookies = request.cookies.getAll()
   allCookies.forEach((cookie) => {
     if (
       cookie.name.startsWith('sb-') ||
-      cookie.name.startsWith('dakiy-') ||
       cookie.name.includes('auth-token')
     ) {
       response.cookies.delete(cookie.name)
       response.cookies.set(cookie.name, '', { path: '/', maxAge: 0, expires: new Date(0) })
     }
   })
-  response.cookies.delete('dakiy-is-demo')
-  response.cookies.set('dakiy-is-demo', '', { path: '/', maxAge: 0, expires: new Date(0) })
 
   return response
 }

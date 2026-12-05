@@ -78,7 +78,7 @@ function SetPasswordForm() {
     setIsSubmitting(true)
     setError('')
 
-    const { data, error: updateError } = await supabase.auth.updateUser({ password })
+    const { error: updateError } = await supabase.auth.updateUser({ password })
 
     setIsSubmitting(false)
 
@@ -87,12 +87,7 @@ function SetPasswordForm() {
       return
     }
 
-    // Invited users (identified by the metadata the invite email set)
-    // still need to finish their profile. Anyone else setting a
-    // password this way (e.g. a future "forgot password" flow) just
-    // goes straight to their dashboard.
-    const isInvitedUser = !!data.user?.user_metadata?.invited_project_id
-    router.push(isInvitedUser ? '/create-profile' : '/dakiyboard')
+    router.push('/companion')
   }
 
   return (
