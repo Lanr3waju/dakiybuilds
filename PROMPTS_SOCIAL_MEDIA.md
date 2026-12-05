@@ -1,129 +1,73 @@
-# DakiyBuilds — Social Media Post Prompts
+# DakiyBuilds — Social Media Themes & Anti-Repetition Guide
 
-> **Two pillars only. No construction trivia, no ERP/contractor messaging, no demo/sandbox references.**
+> **Two Pillars Only — Zero contractor ERP SaaS, zero demo/sandbox pitches, zero generic construction trivia.**
 >
-> - **Pillar 1 — Landlord & Client Build Companion:** `dakiybuilds.app`
-> - **Pillar 2 — Free Structural Calculator:** `dakiybuilds.online`
+> - **Pillar 1 — Landlord & Client Build Companion (`dakiybuilds.app`):** Stages, milestone payment protection, red-flag site checklists.
+> - **Pillar 2 — Free Structural & Material Calculator (`dakiybuilds.online`):** Concrete, rebar, blocks, mortar, drywall, excavation, and local price estimating.
 
 ---
 
-## Instagram Prompts
+## Automated 8-Theme Rotation (Built for 3–4 Posts/Day)
 
-### Pillar 1 — Build Companion (Carousel/Reel)
+Automated runs via `runSocialPostCycle` rotate across **8 distinct sub-themes** using Least-Recently-Used selection, excluding the last 3 cycles' themes, deduplicating the last ~30 cycles from `social_posts`, scoring 10 scenario angles per theme, and running an automated similarity check + regeneration loop if a draft overlaps recent posts:
 
-```
-HOOK (Slide 1): "Your contractor asked for 70% upfront. Here's what you should have said instead."
+### Pillar 1 — Landlord & Client Companion (`dakiybuilds.app`)
+1. **`landlord_pain_point`** *(Card: Blueprint)* — Real site financial mistakes (front-loading 60–70% mobilization, skipped soil tests, diaspora remote blindspots, unverified steel, concealed pipe coverups).
+2. **`milestone_payment_guard`** *(Card: Bold)* — Keeping mobilization ≤ 20%, tying tranches strictly to inspected physical deliverables, logging scope variations upfront, retention snags.
+3. **`stage_clarity`** *(Card: Blueprint)* — What happens in each build phase (Due Diligence → Foundation/DPC → Blockwork/Lintel/Roofing → MEP/Finishing) and why shortcuts hurt later.
+4. **`site_inspection_red_flags`** *(Card: Site Inspection Check)* — Practical physical checks clients can verify themselves (cover blocks, sharp sand silt test, plumb lines, galvanized roof straps, 24hr pipe pressure test, bathroom floor slope bucket test, hollow tile tap test).
+5. **`founder_story`** *(Card: Quote)* — Site engineer perspective (`Abass Olanrewaju`) on why everyday building clients needed a free, zero-login companion.
+6. **`client_mindset_myth`** *(Card: Bold)* — Busting common building myths ("My family referred the builder so we don't need written milestones", "Visiting every Saturday catches defects", "Lowest quote saves money").
 
-Slides 2–4: Short practical points (one idea per slide):
-  → Always split payments against verified milestones
-  → Foundation approved? Then—and only then—release Stage 2 funds
-  → Get every milestone in writing before work starts
-
-Slide 5 CTA: "Protect your money on site — start free at dakiybuilds.app (link in bio)"
-
-Caption (150–200 words): Expand on front-loading risks. Real example. End with CTA.
-Hashtags (5–8 max): #Landlord #HomeOwner #BuildingInNigeria #ConstructionTips #DakiyBuilds #ProspectiveLandlord
-```
-
-### Pillar 2 — Calculator (Single Post or Reel)
-
-```
-HOOK: "Concrete slab for 100m² floor. How many bags of cement? Answer in 10 seconds."
-
-Visual: Calculator UI screenshot + result. Safety-orange accent.
-
-CTA: "Free at dakiybuilds.online — no account, no ads (link in bio)"
-
-Caption: 100 words. Explain how quick the calculation is. 
-Hashtags: #SiteEngineer #ConcreteCalculator #DakiyCalculator #ConstructionNigeria
-```
+### Pillar 2 — Free Structural & Material Calculator (`dakiybuilds.online`)
+7. **`concrete_rebar_math`** *(Card: Check Your Numbers)* — Slab cement bag counts, Y10–Y20 rebar weights, column volumes, strip footings, realistic waste margins.
+8. **`estimating_and_waste`** *(Card: Blueprint)* — CMU block & mortar counts, drywall sheets, excavation haulage swell, and catching inflated supplier quotes before paying.
 
 ---
 
-## LinkedIn Prompts
+## Manual Prompt Rules (3–4 Posts/Day Without Repeating)
 
-### Pillar 1 — Build Companion (Founder-led storytelling)
+When posting 3–4 times a day manually or via `buildInstagramPrompt`, `buildLinkedInPrompt`, `buildXPrompt`:
 
-```
-Opening: "Most landlords don't lose money because of bad contractors. They lose it because they paid ahead of the work."
+1. **Slot 1 (Morning):** `landlord_pain_point` OR `client_mindset_myth` → `dakiybuilds.app`
+2. **Slot 2 (Midday):** `concrete_rebar_math` OR `estimating_and_waste` → `dakiybuilds.online`
+3. **Slot 3 (Afternoon):** `site_inspection_red_flags` OR `stage_clarity` → `dakiybuilds.app`
+4. **Slot 4 (Evening):** `milestone_payment_guard` OR `founder_story` → `dakiybuilds.app`
 
-Body (3–4 paragraphs):
-  → Real scenario: client wired 60% mobilisation, work stopped at DPC level
-  → What milestone payment protection looks like in practice
-  → "So I built DakiyBuilds to fix this for clients who don't have an engineer in their corner."
-
-CTA: "Free at dakiybuilds.app — no sign-up, works immediately."
-
-Hashtags (3–5): #Landlord #ConstructionInAfrica #RealEstate #DakiyBuilds
-```
-
-### Pillar 2 — Calculator
-
-```
-Opening: "Every site engineer I know has wasted 10 minutes calculating rebar weight by hand. Here's a faster way."
-
-Body: What the calculator does. Quick example (Y16 bars, 6m length, 50 pieces → X kg). 
-Built for site use — mobile-friendly, free.
-
-CTA: "dakiybuilds.online — free, no account."
-
-Hashtags: #SiteEngineering #Structural #ConcreteDesign #DakiyBuilds
-```
+Never repeat the same opening sentence structure, scenario, or numeric example twice in the same week.
 
 ---
 
-## X / Twitter Prompts
+## Example Manual Prompts
 
-### Single Tweets — Pillar 1 (Build Companion)
-
-Use any of these as a standalone tweet (≤ 280 chars):
-
+### Instagram (Pillar 1 — Build Companion)
 ```
-1. Your contractor wants 70% upfront before breaking ground.
-   The correct answer is no.
-   Here's how milestone payments protect you → dakiybuilds.app #Landlord
-
-2. Most building clients don't visit site until something goes wrong.
-   Here's a 20-point red-flag checklist for your next site visit — free.
-   dakiybuilds.app #HomeOwner #DakiyBuilds
-
-3. You don't need to be a site engineer to protect your money on a building project.
-   You just need the right checklist.
-   dakiybuilds.app — free, no sign-up. #Landlord
+Generate an original Instagram carousel for DakiyBuilds.
+Theme: site_inspection_red_flags (or stage_clarity / milestone_payment_guard)
+Angle: [Pick one specific concrete site check, e.g., 24-hour pipe pressure test before tiling]
+- Slide 1: Bold hook under 7 words (never reuse old hooks)
+- Slides 2–4: What to check, why contractors skip it, and what to require before paying
+- Slide 5: "Start your free build checklist at dakiybuilds.app (link in bio)"
+- Caption: 80–130 words, plain English, max 6 hashtags (#Landlord #HomeOwner #BuildingTips #DakiyBuilds)
 ```
 
-### Single Tweets — Pillar 2 (Calculator)
-
+### LinkedIn (Founder-Led Storytelling)
 ```
-1. Concrete volume for a 150mm slab on a 100m² floor: 15m³
-   That's ~75 bags of cement at a 1:2:4 mix.
-   Check your numbers → dakiybuilds.online #ConcreteCalculator
-
-2. Free rebar weight calculator. No ads. No paywall. No account.
-   dakiybuilds.online #SiteEngineering
-```
-
-### Thread Template — Pillar 1
-
-```
-Tweet 1 (hook): "The 3 payments that every building client must NEVER make — 🧵"
-
-Tweet 2 (problem): Front-loading. Explain what it is in 2 sentences.
-
-Tweet 3 (solution): Milestone payment guard — what it looks like, how it protects you.
-
-Tweet 4 (CTA): "Track your milestones free at dakiybuilds.app — no sign-up needed. #Landlord #DakiyBuilds"
+Generate an original LinkedIn post from the founder's site-engineer perspective.
+Theme: founder_story (or landlord_pain_point / milestone_payment_guard)
+Angle: [Pick a specific moment on site you observed]
+- Opening line: One concrete moment or blunt observation (no clichés)
+- 3 short paragraphs: What goes wrong -> What protects the client -> Free link
+- CTA: "Use the free Client Build Companion (no sign-up): dakiybuilds.app"
+- 3–5 hashtags max: #Landlord #RealEstate #Construction #DakiyBuilds
 ```
 
----
-
-## Posting Cadence (Suggested)
-
-| Platform  | Frequency  | Mix                                         |
-|-----------|------------|---------------------------------------------|
-| Instagram | 3–4×/week  | 70% Companion, 30% Calculator               |
-| LinkedIn  | 2–3×/week  | 80% Founder-led Companion, 20% Calculator   |
-| X/Twitter | Daily      | Alternate single posts; thread 1–2×/week    |
-
-> **Rule:** Every post must end with either `dakiybuilds.app` or `dakiybuilds.online`.
-> Never post without a CTA. Never mention demo, sandbox, ERP, or contractor management.
+### X / Twitter (Punchy Single or 4-Tweet Thread)
+```
+Single (≤ 230 chars): One sharp safeguard or material-check math tip + URL (dakiybuilds.app or dakiybuilds.online) + 1–2 hashtags.
+Thread:
+1/ Bold specific observation or mistake (end with 🧵)
+2/ Why it costs clients money on site
+3/ The exact checkpoint or formula to verify first
+4/ "Free at dakiybuilds.app (or dakiybuilds.online) — no sign-up."
+```
