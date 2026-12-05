@@ -28,7 +28,7 @@ export default function FounderBadge({ onMessageClick, variant = 'bar' }) {
           <div>
             <span className="text-xs text-steel">Built by </span>
             <span className="text-xs font-semibold font-Jakarta text-concrete">{FOUNDER.name}</span>
-            <span className="text-xs text-steel"> · Site Engineer</span>
+            <span className="text-xs text-steel"> · {FOUNDER.title.split('/')[0].trim()}</span>
           </div>
         </div>
 

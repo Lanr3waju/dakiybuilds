@@ -44,7 +44,7 @@ export const THEME_LABELS = {
   milestone_payment_guard: 'Milestone Payment Protection & Variation Control',
   stage_clarity: 'Phase-by-Phase Construction Clarity',
   site_inspection_red_flags: 'Site Visit Red Flags & Inspection Checkpoints',
-  founder_story: 'Site Engineer Founder Perspective',
+  founder_story: 'Builder & Ground-Up Project Management Perspective',
   client_mindset_myth: 'Common Building Client Myths Busted',
   concrete_rebar_math: 'Free Concrete & Rebar Quantity Verification',
   estimating_and_waste: 'Blocks, Drywall, Excavation & Cost-Padding Checks',
@@ -103,7 +103,7 @@ export const THEME_ANGLES = {
   ],
   founder_story: [
     { key: 'why_free_forever', focus: `Why ${FOUNDER.shortName} made DakiyBuilds 100% free with zero login walls — clients should verify before paying, not face another paywall.` },
-    { key: 'site_engineer_lens', focus: 'What watching real disputes between homeowners and contractors on site taught a civil/structural engineer about information asymmetry.' },
+    { key: 'site_engineer_lens', focus: 'What managing construction projects from the ground up taught a builder about real disputes between homeowners and contractors on site.' },
     { key: 'spreadsheets_fail_clients', focus: 'Why prospective landlords need plain-English checkpoints and red flags, not intimidating engineering textbooks or complex contractor software.' },
     { key: 'whatsapp_chaos_cost', focus: 'How important site approvals and cost changes get buried in months of WhatsApp voice notes and why a structured companion prevents amnesia.' },
     { key: 'calculator_plus_companion', focus: 'How building free structural math tools at dakiybuilds.online naturally led to building the full client protection companion at dakiybuilds.app.' },
@@ -237,7 +237,7 @@ export function pickFreshAngle(theme, uniqueCycles = [], excludeKeys = []) {
 }
 
 const PRODUCT_FACTS = `
-DakiyBuilds is a 100% free ecosystem protecting homeowners, prospective landlords, and building clients — backed by real civil & structural site engineering experience (built by ${FOUNDER.name}).
+DakiyBuilds is a 100% free ecosystem protecting homeowners, prospective landlords, and building clients — built from hands-on ground-up construction and project management experience (by ${FOUNDER.name}).
 
 Two free tools (zero login wall, zero paywalls):
 1. Landlord & Client Build Companion (https://dakiybuilds.app):
@@ -393,7 +393,7 @@ export function buildLinkedInPrompt({ pillar = PILLAR.COMPANION } = {}) {
       ? 'dakiybuilds.online — free, no account needed.'
       : 'dakiybuilds.app — free, no sign-up, works immediately.'
 
-  return `Generate an original LinkedIn post for DakiyBuilds from a site engineer's perspective (${FOUNDER.name}).
+  return `Generate an original LinkedIn post for DakiyBuilds from the perspective of a builder who has managed construction projects from the ground up (${FOUNDER.name}).
 
 THEME: ${THEME_LABELS[theme]}
 SCENARIO SEED: ${angle.focus}

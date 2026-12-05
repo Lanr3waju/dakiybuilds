@@ -16,7 +16,7 @@ Automated runs via `runSocialPostCycle` rotate across **8 distinct sub-themes** 
 2. **`milestone_payment_guard`** *(Card: Bold)* — Keeping mobilization ≤ 20%, tying tranches strictly to inspected physical deliverables, logging scope variations upfront, retention snags.
 3. **`stage_clarity`** *(Card: Blueprint)* — What happens in each build phase (Due Diligence → Foundation/DPC → Blockwork/Lintel/Roofing → MEP/Finishing) and why shortcuts hurt later.
 4. **`site_inspection_red_flags`** *(Card: Site Inspection Check)* — Practical physical checks clients can verify themselves (cover blocks, sharp sand silt test, plumb lines, galvanized roof straps, 24hr pipe pressure test, bathroom floor slope bucket test, hollow tile tap test).
-5. **`founder_story`** *(Card: Quote)* — Site engineer perspective (`Abass Olanrewaju`) on why everyday building clients needed a free, zero-login companion.
+5. **`founder_story`** *(Card: Quote)* — Builder & ground-up project management perspective (`Abass Olanrewaju`) on why everyday building clients needed a free, zero-login companion.
 6. **`client_mindset_myth`** *(Card: Bold)* — Busting common building myths ("My family referred the builder so we don't need written milestones", "Visiting every Saturday catches defects", "Lowest quote saves money").
 
 ### Pillar 2 — Free Structural & Material Calculator (`dakiybuilds.online`)
@@ -53,7 +53,7 @@ Angle: [Pick one specific concrete site check, e.g., 24-hour pipe pressure test 
 
 ### LinkedIn (Founder-Led Storytelling)
 ```
-Generate an original LinkedIn post from the founder's site-engineer perspective.
+Generate an original LinkedIn post from a builder & ground-up project manager perspective.
 Theme: founder_story (or landlord_pain_point / milestone_payment_guard)
 Angle: [Pick a specific moment on site you observed]
 - Opening line: One concrete moment or blunt observation (no clichés)
