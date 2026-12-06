@@ -5,7 +5,7 @@ import { ArrowBackRounded, GavelRounded, VerifiedUserRounded } from '@mui/icons-
 export const metadata = {
   title: 'Terms of Service | dakiyBuilds',
   description:
-    'dakiyBuilds terms of service: Free client build companion terms, structural calculator disclaimers, and user data ownership.',
+    'dakiyBuilds terms of service: Master SaaS agreement, contractor data ownership, software licensing, and operational disclaimers.',
 }
 
 export default function TermsOfServicePage() {

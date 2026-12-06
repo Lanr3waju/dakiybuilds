@@ -4,9 +4,12 @@ import { Analytics } from '@vercel/analytics/react'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
+import Header from './components/layout/Header'
 import './styles/globals.css'
 import removeForwardSlash from './components/utils/removeForwardSlash'
+import Context from '@/context/context'
 import { ToastProvider } from './components/utils/Toast'
+import DemoGuardModal from './components/utils/DemoGuardModal'
 import { fontVariables } from './fonts'
 
 export const dynamic = 'force-dynamic'
@@ -27,13 +30,10 @@ export default function RootLayout({ children }) {
     window.addEventListener('dakiy-theme-change', handleThemeChange)
     return () => window.removeEventListener('dakiy-theme-change', handleThemeChange)
   }, [])
-
   let title = removeForwardSlash(pathname)
 
   const isPermanentDarkRoute =
     pathname === '/' ||
-    pathname === '/companion' ||
-    Boolean(pathname?.startsWith('/companion')) ||
     pathname === '/login' ||
     pathname === '/signup' ||
     pathname === '/privacy' ||
@@ -43,14 +43,18 @@ export default function RootLayout({ children }) {
     Boolean(pathname?.startsWith('/auth')) ||
     Boolean(pathname?.startsWith('/calculators'))
 
+  const isNoHeaderRoute =
+    isPermanentDarkRoute ||
+    pathname === '/create-profile' ||
+    pathname === '/add-job' ||
+    pathname === '/project-schedule/gantt-chart'
+
   if (pathname === '/') {
-    title = 'DakiyBuilds — Protect Your Money On Site | Free Client Build Companion'
-  } else if (pathname === '/companion') {
-    title = 'DakiyBuilds — Free Landlord & Client Build Companion'
+    title = 'DakiyBuilds — Run Every Job From One Screen'
   } else if (pathname === '/login') {
-    title = 'Save & Sync Plan | DakiyBuilds'
+    title = 'Sign In | DakiyBuilds'
   } else if (pathname === '/signup') {
-    title = 'Create Free Account | DakiyBuilds'
+    title = 'Create Account | DakiyBuilds'
   } else if (pathname === '/privacy') {
     title = 'Privacy Policy | DakiyBuilds'
   } else if (pathname === '/terms') {
@@ -58,11 +62,12 @@ export default function RootLayout({ children }) {
   } else if (pathname === '/analytics' || pathname === '/calculators/analytics') {
     title = 'Usage Telemetry | DakiyCalculator'
   } else if (pathname === '/calculators') {
-    title = 'DakiyCalculator — Free Construction & Structural Calculators'
+    title = 'DakiyCalculator — Free Construction & Contractor Calculators'
   }
 
   const effectiveTheme = isPermanentDarkRoute ? 'dakiy-dark' : theme
   const bodyClass = isPermanentDarkRoute ? 'bg-canvas text-concrete' : 'bg-base-100'
+
   const isCalc = pathname.startsWith('/calculators') || pathname === '/analytics'
 
   return (
@@ -81,11 +86,16 @@ export default function RootLayout({ children }) {
         <meta name="theme-color" content="#FF6B00" />
         <meta name="google-site-verification" content="bbtqEfiTeo-LGg_EzJ5UE-jPXO65wZh074_bkgVXZ0A" />
       </head>
-      <body className="!scroll-smooth font-Jakarta text-concrete">
-        <ToastProvider>{children}</ToastProvider>
-        <Analytics />
-        <SpeedInsights />
-      </body>
+      <Context>
+        <body className="!scroll-smooth font-Jakarta text-concrete">
+          <ToastProvider>
+            <DemoGuardModal />
+            {!isNoHeaderRoute ? <Header>{children}</Header> : children}
+          </ToastProvider>
+          <Analytics />
+          <SpeedInsights />
+        </body>
+      </Context>
     </html>
   )
 }

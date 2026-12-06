@@ -5,7 +5,7 @@ import { ArrowBackRounded, ShieldRounded, VerifiedUserRounded } from '@mui/icons
 export const metadata = {
   title: 'Privacy Policy & Data Protection | dakiyBuilds',
   description:
-    'dakiyBuilds privacy policy: How client build plans, milestone notes, inspection checklists, and optional account backups are handled.',
+    'dakiyBuilds privacy policy: Contractor project data, blueprints, financial ledgers, and site records confidentiality. Zero AI training on proprietary customer data.',
 }
 
 export default function PrivacyPolicyPage() {

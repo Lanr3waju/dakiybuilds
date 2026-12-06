@@ -4,8 +4,8 @@ import HomePageLoginForm from '../components/homepage/HomePageLoginForm'
 import Link from 'next/link'
 
 export const metadata = {
-  title: 'Save & Sync Your Build Plan | dakiyBuilds',
-  description: 'Create a free account or sign in to save and sync your client build plan, milestone guard, and site checklists across devices.',
+  title: 'Sign In or Create Account | dakiyBuilds',
+  description: 'Save your calculations, track local material rates, and manage construction projects on dakiyBuilds.',
 }
 
 export default async function LoginPage({ searchParams }) {
@@ -14,14 +14,21 @@ export default async function LoginPage({ searchParams }) {
     data: { user },
   } = await supabase.auth.getUser()
 
+  // Default to signup for calculator arrivals, sandbox users, and new visitors, unless explicitly set to 'login'
   const isExplicitLogin = searchParams?.mode === 'login'
   const isExplicitSignup = searchParams?.mode === 'signup'
   const mode = isExplicitLogin ? 'login' : 'signup'
 
-  // Redirect an already authenticated user straight to the companion app
-  // unless they explicitly opened signup/login mode
-  if (user && !isExplicitSignup && !isExplicitLogin) {
-    redirect('/companion')
+  const demoEmail = (process.env.DEMO_USER_EMAIL || 'dakiybuilds@gmail.com').toLowerCase()
+  const isDemo =
+    Boolean(user?.email && user.email.toLowerCase() === demoEmail) ||
+    searchParams?.from === 'demo'
+
+  // Only redirect an already authenticated user to the dashboard IF:
+  // 1. They are NOT the demo user (demo user is free to sign up / create their own account)
+  // 2. They did NOT explicitly navigate to sign up or log in
+  if (user && !isDemo && !isExplicitSignup && !isExplicitLogin) {
+    redirect('/dakiyboard')
   }
 
   return (
@@ -82,39 +89,39 @@ export default async function LoginPage({ searchParams }) {
                 dakiy<span className="font-light text-safety">Builds</span>
               </span>
             </div>
-            <span className="mt-1 font-Roboto text-[10px] font-medium uppercase tracking-[0.25em] text-steel">
-              Client & Landlord Build Companion
+            <span className="mt-1 font-Roboto text-[10px] font-medium tracking-[0.25em] uppercase text-steel">
+              Precision Construction Management
             </span>
           </Link>
         </div>
 
-        {/* Primary Auth Card */}
+        {/* Primary Auth Card with Single Unified Goal */}
         <div className="w-full rounded-2xl border border-line bg-panel/95 p-6 shadow-2xl backdrop-blur-md sm:p-7">
           <HomePageLoginForm initialMode={mode} />
         </div>
 
-        {/* Secondary Links Below Auth Card */}
+        {/* Secondary Non-Distracting Links Below Auth Card */}
         <div className="mt-4 flex flex-col items-center gap-2 text-center font-Roboto text-xs">
-          <Link
-            href="/companion"
-            className="text-chalk/90 underline-offset-4 transition-colors hover:text-chalk hover:underline"
+          <a
+            href="/demo?from=login"
+            className="text-chalk/90 transition-colors hover:text-chalk hover:underline underline-offset-4"
           >
-            ← Continue using the Build Companion without an account
-          </Link>
+            ⚡ Just exploring? Test-drive live sample project (no account needed) →
+          </a>
 
           <div className="mt-2 flex items-center justify-center gap-3 text-[11px] text-steel">
             <Link
               href="https://dakiybuilds.com"
               className="transition-colors hover:text-concrete"
             >
-              dakiybuilds.com
+              ← dakiybuilds.com
             </Link>
             <span>•</span>
             <a
-              href="https://dakiybuilds.online"
+              href="https://dakiybuilds.com/#get-started"
               className="transition-colors hover:text-concrete"
             >
-              dakiybuilds.online
+              Request a walkthrough
             </a>
           </div>
         </div>

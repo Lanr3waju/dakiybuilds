@@ -3,20 +3,19 @@ import { createElement } from 'react'
 import { generateContent } from '@/app/components/ai/geminiClient'
 import {
   THEMES,
-  CALCULATOR_THEMES,
   THEME_STYLES,
   buildSocialPrompt,
-  extractUniqueCycles,
-  pickFreshAngle,
   socialPostResponseSchema,
-  tokenizeNormalized,
 } from '@/app/components/social/buildSocialPrompt'
 import { getBufferChannels, createBufferPost } from '@/app/components/social/bufferClient'
 
 // Four distinct, deterministic visual styles - NOT AI-generated
-// images (Gemini's image-gen model has no free tier). Each theme
-// maps to whichever style fits it best (see THEME_STYLES in
-// buildSocialPrompt.js), so 3-4 daily posts look distinct in the feed.
+// images (see conversation: Gemini's image-gen model has no free
+// tier and needs a separate paid-billing decision). This is the
+// lower-risk way to get real day-to-day visual variety instead of
+// the same template every time: each theme maps to whichever style
+// fits it best (see THEME_STYLES in buildSocialPrompt.js), so the
+// account doesn't read as one repeating card design.
 const PALETTE = {
   ink: '#0E1420',
   panel: '#161E2E',
@@ -43,7 +42,9 @@ function wordmark(color) {
   )
 }
 
-function renderBlueprintCard(headline, subtext, footerText) {
+// The existing look: technical blueprint-grid background. Used for
+// straightforwardly product-focused posts.
+function renderBlueprintCard(headline, subtext) {
   return new ImageResponse(
     createElement(
       'div',
@@ -97,14 +98,17 @@ function renderBlueprintCard(headline, subtext, footerText) {
             display: 'flex',
           },
         },
-        footerText
+        'Free Calculators: dakiybuilds.online'
       )
     ),
     { width: 1080, height: 1080 }
   )
 }
 
-function renderBoldCard(headline, subtext, footerText) {
+// Solid, high-contrast, minimal - built to stop a scroll. For jokes
+// and direct CTAs, where a busy background would fight the line
+// instead of landing it.
+function renderBoldCard(headline, subtext) {
   return new ImageResponse(
     createElement(
       'div',
@@ -148,13 +152,16 @@ function renderBoldCard(headline, subtext, footerText) {
       createElement(
         'div',
         { style: { fontSize: 24, letterSpacing: 4, textTransform: 'uppercase', color: PALETTE.ink, marginTop: 56, display: 'flex' } },
-        footerText
+        'dakiyBuilds'
       )
     ),
     { width: 1080, height: 1080 }
   )
 }
 
+// A large decorative quotation mark behind centered text - for
+// history/behind-the-scenes posts that read more like a shared
+// thought than a product pitch.
 function renderQuoteCard(headline, subtext) {
   return new ImageResponse(
     createElement(
@@ -204,7 +211,10 @@ function renderQuoteCard(headline, subtext) {
   )
 }
 
-function renderStatCard(headline, subtext, _footerText, eyebrowText) {
+// A big accent circle behind a short "spotlight" headline - for
+// facts, figures, and trivia that deserve to feel like a standalone
+// highlight rather than a quote or a pitch.
+function renderStatCard(headline, subtext) {
   return new ImageResponse(
     createElement(
       'div',
@@ -236,7 +246,7 @@ function renderStatCard(headline, subtext, _footerText, eyebrowText) {
       createElement(
         'div',
         { style: { fontSize: 26, letterSpacing: 4, textTransform: 'uppercase', color: PALETTE.chalk, marginBottom: 20, display: 'flex' } },
-        eyebrowText || 'Site Reality Check'
+        'Did you know?'
       ),
       createElement(
         'div',
@@ -272,110 +282,25 @@ const STYLE_RENDERERS = {
   stat: renderStatCard,
 }
 
-function renderCardImage(headline, subtext, style, theme) {
-  const isCalc = CALCULATOR_THEMES.has(theme)
-  const footerText = isCalc
-    ? 'Free Calculators: dakiybuilds.online'
-    : 'Free Build Companion: dakiybuilds.app'
-  const eyebrowText = isCalc
-    ? 'Check Your Numbers'
-    : theme === 'site_inspection_red_flags'
-      ? 'Site Inspection Check'
-      : 'Client Protection'
+function renderCardImage(headline, subtext, style) {
   const render = STYLE_RENDERERS[style] || renderBlueprintCard
-  return render(headline, subtext, footerText, eyebrowText)
+  return render(headline, subtext)
 }
 
-// Picks the least-recently-used theme while guaranteeing we do not repeat
-// any of the last 3 unique cycles' themes on the same day.
-function selectNextTheme(uniqueCycles) {
-  const lastPostedAt = Object.fromEntries(THEMES.map((t) => [t, 0]))
-  for (const cycle of uniqueCycles) {
-    if (cycle.theme && lastPostedAt[cycle.theme] === 0 && cycle.created_at) {
-      lastPostedAt[cycle.theme] = new Date(cycle.created_at).getTime()
-    }
-  }
-
-  const recentThreeThemes = new Set(
-    uniqueCycles.slice(0, 3).map((c) => c.theme).filter(Boolean)
-  )
-  const eligibleThemes = THEMES.filter((t) => !recentThreeThemes.has(t))
-  const pool = eligibleThemes.length > 0 ? eligibleThemes : THEMES
-
-  const minTime = Math.min(...pool.map((t) => lastPostedAt[t]))
-  const candidateThemes = pool.filter((t) => lastPostedAt[t] === minTime)
-  return candidateThemes[Math.floor(Math.random() * candidateThemes.length)]
-}
-
-function jaccardSimilarity(tokensA, tokensB) {
-  if (!tokensA.length || !tokensB.length) return 0
-  const setA = new Set(tokensA)
-  const setB = new Set(tokensB)
-  let intersection = 0
-  for (const t of setA) {
-    if (setB.has(t)) intersection++
-  }
-  const union = setA.size + setB.size - intersection
-  return union > 0 ? intersection / union : 0
-}
-
-function toBigrams(tokens) {
-  const out = []
-  for (let i = 0; i < tokens.length - 1; i++) {
-    out.push(`${tokens[i]}_${tokens[i + 1]}`)
-  }
-  return out
-}
-
-function getOpeningSentence(text = '') {
-  return text.split(/[.!?\n]/)[0]?.trim() || text.slice(0, 100)
-}
-
-// Programmatic duplicate/near-duplicate check against recent cycles
-function findSimilarRecentPost(content, uniqueCycles) {
-  const candidateBody = content.linkedinCaption || content.instagramCaption || content.twitterCaption || ''
-  const candidateOpenTokens = tokenizeNormalized(getOpeningSentence(candidateBody))
-  const candidateBodyTokens = tokenizeNormalized(candidateBody)
-  const candidateBigrams = toBigrams(candidateBodyTokens)
-  const candidateHeadlineTokens = tokenizeNormalized(content.imageHeadline || '')
-
-  for (const past of uniqueCycles.slice(0, 30)) {
-    const pastBody =
-      past.captionsByPlatform.linkedin ||
-      past.captionsByPlatform.instagram ||
-      past.captionsByPlatform.twitter ||
-      past.caption ||
-      ''
-    const pastOpenTokens = tokenizeNormalized(getOpeningSentence(pastBody))
-    const pastBodyTokens = tokenizeNormalized(pastBody)
-    const pastBigrams = toBigrams(pastBodyTokens)
-
-    const openSim = jaccardSimilarity(candidateOpenTokens, pastOpenTokens)
-    if (candidateOpenTokens.length >= 3 && openSim >= 0.65) {
-      return `Opening hook too similar (${Math.round(openSim * 100)}%) to recent ${past.theme} post`
-    }
-
-    const headlineSim = jaccardSimilarity(candidateHeadlineTokens, pastOpenTokens)
-    if (candidateHeadlineTokens.length >= 3 && headlineSim >= 0.65) {
-      return `Headline overlaps heavily (${Math.round(headlineSim * 100)}%) with recent ${past.theme} opening`
-    }
-
-    const wordSim = jaccardSimilarity(candidateBodyTokens, pastBodyTokens)
-    const bigramSim = jaccardSimilarity(candidateBigrams, pastBigrams)
-    if (wordSim >= 0.45 || bigramSim >= 0.28) {
-      return `Body content overlaps (${Math.round(wordSim * 100)}% words / ${Math.round(bigramSim * 100)}% phrases) with recent ${past.theme} post`
-    }
-  }
-  return null
-}
-
+// supabaseClient must be a service-role client (this writes across
+// the social_posts table and a public storage bucket with no
+// per-user RLS angle) - both callers (the cron route, and the manual
+// trigger action) construct one and pass it in, rather than this
+// function creating its own, so each caller's auth context stays
+// explicit at the call site.
 function fitTwitterCaption(caption, targetUrl) {
   if (!caption) {
-    return `Plan construction stages, lock milestones to verified site work, and protect your budget free.\n\n${targetUrl || ''}`.trim()
+    return `Track budgets, schedules, and daily logs on one screen with DakiyBuilds.\n\n${targetUrl || ''}`.trim()
   }
   if (caption.length <= 280) {
     return caption
   }
+  // If caption is longer than 280 chars, preserve targetUrl cleanly rather than slicing through it
   if (targetUrl && caption.includes(targetUrl)) {
     const textBefore = caption.replace(targetUrl, '').trim()
     const maxTextLen = Math.max(40, 275 - targetUrl.length)
@@ -384,54 +309,42 @@ function fitTwitterCaption(caption, targetUrl) {
   return caption.slice(0, 277) + '...'
 }
 
-// supabaseClient must be a service-role client (writes across social_posts and public storage bucket).
 export async function runSocialPostCycle(supabaseClient) {
-  // Fetch up to 120 rows (~30 unique multi-platform cycles) so 3-4 daily runs retain multi-day memory
+  // Fetch a wider window of recent posts (up to 60) to accurately evaluate LRU across all themes
   const { data: recentPosts } = await supabaseClient
     .from('social_posts')
-    .select('platform, theme, caption, image_url, created_at')
+    .select('platform, theme, caption, created_at')
     .eq('status', 'posted')
     .order('created_at', { ascending: false })
-    .limit(120)
+    .limit(60)
 
   const posts = recentPosts || []
-  const uniqueCycles = extractUniqueCycles(posts)
-  const theme = selectNextTheme(uniqueCycles)
 
-  let content = null
-  let rejectedDraft = null
-  let rejectionReason = null
-  const triedAngleKeys = []
-
-  // Generate with up to 3 attempts if similarity guard flags repetition
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const angle = pickFreshAngle(theme, uniqueCycles, triedAngleKeys)
-    triedAngleKeys.push(angle.key)
-    const prompt = await buildSocialPrompt(theme, posts, {
-      angle,
-      rejectedDraft,
-      rejectionReason,
-    })
-
-    const draft = await generateContent({
-      prompt,
-      responseSchema: socialPostResponseSchema,
-      temperature: attempt === 0 ? 0.9 : 0.98,
-    })
-
-    const similarityReason = findSimilarRecentPost(draft, uniqueCycles)
-    if (!similarityReason) {
-      content = draft
-      break
+  // Track the most recent timestamp each theme was posted
+  const lastPostedAt = Object.fromEntries(THEMES.map((t) => [t, 0]))
+  for (const p of posts) {
+    if (p.theme && lastPostedAt[p.theme] === 0 && p.created_at) {
+      lastPostedAt[p.theme] = new Date(p.created_at).getTime()
     }
-
-    console.warn(`[social] Attempt ${attempt + 1} (${theme}/${angle.key}) flagged as repetitive: ${similarityReason}`)
-    rejectedDraft = draft
-    rejectionReason = similarityReason
-    content = draft // keep as final fallback only if all 3 attempts somehow trigger
   }
 
-  const image = renderCardImage(content.imageHeadline, content.imageSubtext, THEME_STYLES[theme], theme)
+  // Find the minimum timestamp among all themes (0 means never posted in recent history, or oldest)
+  const minTime = Math.min(...THEMES.map((t) => lastPostedAt[t]))
+
+  // All themes that share the oldest post date
+  const candidateThemes = THEMES.filter((t) => lastPostedAt[t] === minTime)
+
+  // Pick randomly among candidate themes so there is never a static alphabetical tie-break
+  const theme = candidateThemes[Math.floor(Math.random() * candidateThemes.length)]
+
+  const prompt = await buildSocialPrompt(theme, posts)
+  const content = await generateContent({
+    prompt,
+    responseSchema: socialPostResponseSchema,
+    temperature: 0.85,
+  })
+
+  const image = renderCardImage(content.imageHeadline, content.imageSubtext, THEME_STYLES[theme])
   const imageBuffer = await image.arrayBuffer()
   const imagePath = `${Date.now()}-${theme}.png`
 
@@ -446,7 +359,6 @@ export async function runSocialPostCycle(supabaseClient) {
 
   const channels = await getBufferChannels()
   const results = []
-  const isCalcTheme = CALCULATOR_THEMES.has(theme)
 
   for (const [platform, channel] of [
     ['instagram', channels.instagram],
@@ -468,10 +380,12 @@ export async function runSocialPostCycle(supabaseClient) {
             ? (content.twitterCaption || content.linkedinCaption)
             : content.linkedinCaption
 
+    // Safeguard: Ensure Twitter / X caption never exceeds 280 characters and never corrupts the link
     if (platform === 'twitter') {
-      const targetUrl = isCalcTheme
-        ? 'https://dakiybuilds.online/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
-        : 'https://dakiybuilds.app/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
+      const targetUrl =
+        theme === 'free_calculator'
+          ? 'https://dakiybuilds.online/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
+          : 'https://dakiybuilds.com/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
       caption = fitTwitterCaption(caption, targetUrl)
     }
 
