@@ -42,6 +42,7 @@ function ChatTab({ projectId }) {
       // Server Action call (network drop, gateway timeout) used to
       // throw uncaught here instead of resolving to {data, error}.
       setSending(false)
+      setInput(question)
       showToast('Something went wrong sending that message. Please try again.', 'error')
       setMessages((prev) => prev.filter((m) => !m.id?.startsWith('pending-')))
       return
@@ -50,6 +51,7 @@ function ChatTab({ projectId }) {
     const { data, error } = result
 
     if (error) {
+      setInput(question)
       showToast(error.message, 'error')
       setMessages((prev) => prev.filter((m) => !m.id?.startsWith('pending-')))
       return

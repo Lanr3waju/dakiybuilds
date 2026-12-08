@@ -1,29 +1,27 @@
 'use server'
 
-// Plain fetch against the REST API rather than the @google/genai SDK -
-// avoids adding a dependency I have no way to npm-install/verify in
-// this sandbox, and the REST surface is small enough that it's not a
-// real trade-off here.
-//
-// Model name is env-overridable on purpose: Gemini model versions get
-// deprecated on a rolling few-months basis (gemini-2.5-flash, for
-// example, is already scheduled to shut down October 16, 2026), so
-// hardcoding one with no escape hatch would quietly break this
-// feature on a timer. Check https://ai.google.dev/gemini-api/docs/models
-// for what's current before deploying, and set GEMINI_MODEL in Vercel
-// if the default below has since been retired.
-// Model name is env-overridable on purpose. Default to gemini-3.5-flash with automatic
-// fallback to gemini-3.8-flash if temporary high demand (503) occurs.
-const DEFAULT_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash'
-const FALLBACK_MODEL = DEFAULT_MODEL === 'gemini-3.8-flash' ? 'gemini-3.5-flash' : 'gemini-3.8-flash'
+// Plain fetch against the REST API rather than @google/genai.
+// Env-overridable primary model with automatic fallback across live Flash
+// models so temporary 503 high-demand spikes or retired GEMINI_MODEL env vars
+// do not break Forecasts, Summaries, Chatbot, Reports, or Social Posts.
+const PRIMARY_MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash'
+const FALLBACK_MODELS = [
+  'gemini-3.5-flash',
+  'gemini-3.6-flash',
+  'gemini-3.5-flash-lite',
+  'gemini-3.8-flash',
+  'gemini-3.7-flash',
+  'gemini-flash-latest',
+  'gemini-flash-lite-latest',
+]
+const MODEL_CHAIN = [...new Set([PRIMARY_MODEL, ...FALLBACK_MODELS])]
 const API_BASE = 'https://generativelanguage.googleapis.com/v1beta'
+const RETRYABLE_STATUSES = new Set([404, 429, 500, 502, 503, 504])
 
-// responseSchema (optional): a Gemini-flavored JSON schema object -
-// when provided, the model is constrained to return valid JSON
-// matching it, which is what the forecast feature relies on instead
-// of trying to parse free-form prose into structured fields.
-// temperature (optional): defaults to 0.7 for varied generation when not explicitly set,
-// or pass a specific float (e.g. 0.2 for strict forecasting, 0.85 for social posts).
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 export async function generateContent({ systemInstruction, prompt, responseSchema, temperature }) {
   const apiKey = process.env.GEMINI_API_KEY
   if (!apiKey) {
@@ -50,36 +48,67 @@ export async function generateContent({ systemInstruction, prompt, responseSchem
   }
 
   async function callModel(modelName) {
-    const res = await fetch(`${API_BASE}/models/${modelName}:generateContent`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
-      },
-      body: JSON.stringify(body),
-    })
-    return res
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), 12000)
+    try {
+      return await fetch(`${API_BASE}/models/${modelName}:generateContent`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify(body),
+        signal: controller.signal,
+      })
+    } finally {
+      clearTimeout(timer)
+    }
   }
 
-  let response = await callModel(DEFAULT_MODEL)
+  let lastStatus = null
+  let lastErrorText = ''
 
-  // Automatic retry or model switch if 503 high demand spike occurs
-  if (response.status === 503 && FALLBACK_MODEL) {
-    console.warn(`Gemini 503 on ${DEFAULT_MODEL}, falling back to ${FALLBACK_MODEL}...`)
-    response = await callModel(FALLBACK_MODEL)
+  for (let i = 0; i < MODEL_CHAIN.length; i++) {
+    const modelName = MODEL_CHAIN[i]
+    try {
+      const response = await callModel(modelName)
+
+      if (response.ok) {
+        const data = await response.json()
+        const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || ''
+        if (!text) {
+          throw new Error('Gemini returned an empty response.')
+        }
+        return responseSchema ? JSON.parse(text) : text
+      }
+
+      lastStatus = response.status
+      lastErrorText = await response.text().catch(() => response.statusText)
+
+      if (!RETRYABLE_STATUSES.has(response.status)) {
+        throw new Error(`Gemini API error (${response.status}): ${lastErrorText}`)
+      }
+
+      console.warn(`Gemini ${response.status} on ${modelName}, trying next fallback model...`)
+    } catch (err) {
+      if (err?.message?.startsWith('Gemini API error (')) {
+        throw err
+      }
+      lastStatus = lastStatus || 503
+      lastErrorText = err?.message || String(err)
+      console.warn(`Gemini call error on ${modelName}: ${lastErrorText}`)
+    }
+
+    if (i < MODEL_CHAIN.length - 1) {
+      await sleep(200 + i * 100)
+    }
   }
 
-  if (!response.ok) {
-    const errorText = await response.text().catch(() => response.statusText)
-    throw new Error(`Gemini API error (${response.status}): ${errorText}`)
+  if (lastStatus === 503 || lastStatus === 429) {
+    throw new Error(
+      'Our AI service is temporarily busy due to high demand across Gemini models. Please try again in a few seconds.'
+    )
   }
 
-  const data = await response.json()
-  const text = data?.candidates?.[0]?.content?.parts?.map((p) => p.text || '').join('') || ''
-
-  if (!text) {
-    throw new Error('Gemini returned an empty response.')
-  }
-
-  return responseSchema ? JSON.parse(text) : text
+  throw new Error(`Gemini API error (${lastStatus || 500}): ${lastErrorText}`)
 }
