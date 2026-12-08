@@ -6,10 +6,14 @@ export async function GET(request) {
   const code = requestUrl.searchParams.get('code')
 
   if (code) {
-    const supabase = await createClient()
-    await supabase.auth.exchangeCodeForSession(code)
+    try {
+      const supabase = await createClient()
+      await supabase.auth.exchangeCodeForSession(code)
+    } catch (err) {
+      console.error('[auth/callback] Code exchange failed:', err?.message || err)
+      return NextResponse.redirect(`${requestUrl.origin}/login?error=auth_callback_failed`)
+    }
   }
 
-  // URL to redirect to after sign in process complete
   return NextResponse.redirect(`${requestUrl.origin}/create-profile`)
 }

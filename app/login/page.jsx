@@ -3,16 +3,25 @@ import { createClient } from '../components/utils/supabase/server'
 import HomePageLoginForm from '../components/homepage/HomePageLoginForm'
 import Link from 'next/link'
 
+export const dynamic = 'force-dynamic'
+
 export const metadata = {
   title: 'Sign In or Create Account | dakiyBuilds',
   description: 'Save your calculations, track local material rates, and manage construction projects on dakiyBuilds.',
 }
 
 export default async function LoginPage({ searchParams }) {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  let user = null
+  try {
+    const supabase = await createClient()
+    const { data } = await supabase.auth.getUser()
+    user = data?.user || null
+  } catch (err) {
+    if (err?.digest === 'DYNAMIC_SERVER_USAGE' || String(err?.digest || '').startsWith('NEXT_REDIRECT')) {
+      throw err
+    }
+    console.warn('[login] Non-fatal auth check error:', err?.message || err)
+  }
 
   // Default to signup for calculator arrivals, sandbox users, and new visitors, unless explicitly set to 'login'
   const isExplicitLogin = searchParams?.mode === 'login'

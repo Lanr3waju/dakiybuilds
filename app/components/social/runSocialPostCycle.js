@@ -5,17 +5,13 @@ import {
   THEMES,
   THEME_STYLES,
   buildSocialPrompt,
+  extractUniqueCycles,
+  pickFreshAngle,
   socialPostResponseSchema,
+  tokenizeNormalized,
 } from '@/app/components/social/buildSocialPrompt'
 import { getBufferChannels, createBufferPost } from '@/app/components/social/bufferClient'
 
-// Four distinct, deterministic visual styles - NOT AI-generated
-// images (see conversation: Gemini's image-gen model has no free
-// tier and needs a separate paid-billing decision). This is the
-// lower-risk way to get real day-to-day visual variety instead of
-// the same template every time: each theme maps to whichever style
-// fits it best (see THEME_STYLES in buildSocialPrompt.js), so the
-// account doesn't read as one repeating card design.
 const PALETTE = {
   ink: '#0E1420',
   panel: '#161E2E',
@@ -42,8 +38,6 @@ function wordmark(color) {
   )
 }
 
-// The existing look: technical blueprint-grid background. Used for
-// straightforwardly product-focused posts.
 function renderBlueprintCard(headline, subtext) {
   return new ImageResponse(
     createElement(
@@ -105,9 +99,6 @@ function renderBlueprintCard(headline, subtext) {
   )
 }
 
-// Solid, high-contrast, minimal - built to stop a scroll. For jokes
-// and direct CTAs, where a busy background would fight the line
-// instead of landing it.
 function renderBoldCard(headline, subtext) {
   return new ImageResponse(
     createElement(
@@ -159,9 +150,6 @@ function renderBoldCard(headline, subtext) {
   )
 }
 
-// A large decorative quotation mark behind centered text - for
-// history/behind-the-scenes posts that read more like a shared
-// thought than a product pitch.
 function renderQuoteCard(headline, subtext) {
   return new ImageResponse(
     createElement(
@@ -211,9 +199,6 @@ function renderQuoteCard(headline, subtext) {
   )
 }
 
-// A big accent circle behind a short "spotlight" headline - for
-// facts, figures, and trivia that deserve to feel like a standalone
-// highlight rather than a quote or a pitch.
 function renderStatCard(headline, subtext) {
   return new ImageResponse(
     createElement(
@@ -246,7 +231,7 @@ function renderStatCard(headline, subtext) {
       createElement(
         'div',
         { style: { fontSize: 26, letterSpacing: 4, textTransform: 'uppercase', color: PALETTE.chalk, marginBottom: 20, display: 'flex' } },
-        'Did you know?'
+        'Site Reality Check'
       ),
       createElement(
         'div',
@@ -287,20 +272,107 @@ function renderCardImage(headline, subtext, style) {
   return render(headline, subtext)
 }
 
-// supabaseClient must be a service-role client (this writes across
-// the social_posts table and a public storage bucket with no
-// per-user RLS angle) - both callers (the cron route, and the manual
-// trigger action) construct one and pass it in, rather than this
-// function creating its own, so each caller's auth context stays
-// explicit at the call site.
+function selectNextTheme(uniqueCycles) {
+  const lastPostedAt = Object.fromEntries(THEMES.map((t) => [t, 0]))
+  for (const cycle of uniqueCycles) {
+    if (cycle.theme && lastPostedAt[cycle.theme] === 0 && cycle.created_at) {
+      lastPostedAt[cycle.theme] = new Date(cycle.created_at).getTime()
+    }
+  }
+
+  // Exclude the last 3 cycles' themes so multiple daily posts never cluster on the same theme
+  const recentThreeThemes = new Set(
+    uniqueCycles.slice(0, 3).map((c) => c.theme).filter(Boolean)
+  )
+  const eligibleThemes = THEMES.filter((t) => !recentThreeThemes.has(t))
+  const pool = eligibleThemes.length > 0 ? eligibleThemes : THEMES
+
+  const minTime = Math.min(...pool.map((t) => lastPostedAt[t]))
+  const candidateThemes = pool.filter((t) => lastPostedAt[t] === minTime)
+  return candidateThemes[Math.floor(Math.random() * candidateThemes.length)]
+}
+
+function jaccardSimilarity(tokensA, tokensB) {
+  if (!tokensA.length || !tokensB.length) return 0
+  const setA = new Set(tokensA)
+  const setB = new Set(tokensB)
+  let intersection = 0
+  for (const t of setA) {
+    if (setB.has(t)) intersection++
+  }
+  const union = setA.size + setB.size - intersection
+  return union > 0 ? intersection / union : 0
+}
+
+function toBigrams(tokens) {
+  const out = []
+  for (let i = 0; i < tokens.length - 1; i++) {
+    out.push(`${tokens[i]}_${tokens[i + 1]}`)
+  }
+  return out
+}
+
+function getOpeningSentence(text = '') {
+  return text.split(/[.!?\n]/)[0]?.trim() || text.slice(0, 100)
+}
+
+// Evaluates candidate content against the last 30 unique cycles across platforms.
+// Returns { score, reason } where reason is non-null if overlap exceeds safety thresholds.
+function evaluateSimilarity(content, uniqueCycles) {
+  const candidateBody = content.linkedinCaption || content.instagramCaption || content.twitterCaption || ''
+  const candidateOpenTokens = tokenizeNormalized(getOpeningSentence(candidateBody))
+  const candidateTwitterOpenTokens = tokenizeNormalized(getOpeningSentence(content.twitterCaption || ''))
+  const candidateBodyTokens = tokenizeNormalized(candidateBody)
+  const candidateBigrams = toBigrams(candidateBodyTokens)
+  const candidateHeadlineTokens = tokenizeNormalized(content.imageHeadline || '')
+
+  let highestScore = 0
+  let flagReason = null
+
+  for (const past of uniqueCycles.slice(0, 30)) {
+    const pastBody =
+      past.captionsByPlatform.linkedin ||
+      past.captionsByPlatform.instagram ||
+      past.captionsByPlatform.twitter ||
+      past.caption ||
+      ''
+    const pastOpenTokens = tokenizeNormalized(getOpeningSentence(pastBody))
+    const pastTwitterOpenTokens = tokenizeNormalized(getOpeningSentence(past.captionsByPlatform.twitter || pastBody))
+    const pastBodyTokens = tokenizeNormalized(pastBody)
+    const pastBigrams = toBigrams(pastBodyTokens)
+
+    const openSim = jaccardSimilarity(candidateOpenTokens, pastOpenTokens)
+    const twOpenSim = jaccardSimilarity(candidateTwitterOpenTokens, pastTwitterOpenTokens)
+    const headlineSim = jaccardSimilarity(candidateHeadlineTokens, pastOpenTokens)
+    const wordSim = jaccardSimilarity(candidateBodyTokens, pastBodyTokens)
+    const bigramSim = jaccardSimilarity(candidateBigrams, pastBigrams)
+
+    const maxHere = Math.max(openSim, twOpenSim, headlineSim, wordSim, bigramSim)
+    if (maxHere > highestScore) highestScore = maxHere
+
+    if (!flagReason) {
+      if (candidateOpenTokens.length >= 3 && openSim >= 0.6) {
+        flagReason = `Opening hook overlaps (${Math.round(openSim * 100)}%) with recent ${past.theme} post`
+      } else if (candidateTwitterOpenTokens.length >= 3 && twOpenSim >= 0.65) {
+        flagReason = `Twitter hook overlaps (${Math.round(twOpenSim * 100)}%) with recent ${past.theme} post`
+      } else if (candidateHeadlineTokens.length >= 3 && headlineSim >= 0.6) {
+        flagReason = `Card headline overlaps (${Math.round(headlineSim * 100)}%) with recent ${past.theme} opening`
+      } else if (wordSim >= 0.42 || bigramSim >= 0.25) {
+        flagReason = `Body overlaps (${Math.round(wordSim * 100)}% words / ${Math.round(bigramSim * 100)}% phrases) with recent ${past.theme} post`
+      }
+    }
+  }
+
+  return { score: highestScore, reason: flagReason }
+}
+
 function fitTwitterCaption(caption, targetUrl) {
   if (!caption) {
-    return `Track budgets, schedules, and daily logs on one screen with DakiyBuilds.\n\n${targetUrl || ''}`.trim()
+    return `Stop losing margin in buried site chats. Run every job from one screen.\n\n${targetUrl || ''}`.trim()
   }
   if (caption.length <= 280) {
     return caption
   }
-  // If caption is longer than 280 chars, preserve targetUrl cleanly rather than slicing through it
   if (targetUrl && caption.includes(targetUrl)) {
     const textBefore = caption.replace(targetUrl, '').trim()
     const maxTextLen = Math.max(40, 275 - targetUrl.length)
@@ -309,40 +381,63 @@ function fitTwitterCaption(caption, targetUrl) {
   return caption.slice(0, 277) + '...'
 }
 
+// supabaseClient must be a service-role client (writes across social_posts and public storage bucket).
 export async function runSocialPostCycle(supabaseClient) {
-  // Fetch a wider window of recent posts (up to 60) to accurately evaluate LRU across all themes
-  const { data: recentPosts } = await supabaseClient
+  const { data: recentPosts, error: recentErr } = await supabaseClient
     .from('social_posts')
-    .select('platform, theme, caption, created_at')
+    .select('platform, theme, caption, image_url, created_at')
     .eq('status', 'posted')
     .order('created_at', { ascending: false })
-    .limit(60)
+    .limit(120)
 
-  const posts = recentPosts || []
-
-  // Track the most recent timestamp each theme was posted
-  const lastPostedAt = Object.fromEntries(THEMES.map((t) => [t, 0]))
-  for (const p of posts) {
-    if (p.theme && lastPostedAt[p.theme] === 0 && p.created_at) {
-      lastPostedAt[p.theme] = new Date(p.created_at).getTime()
-    }
+  if (recentErr) {
+    console.warn('[social_posts] Failed to read recent history:', recentErr.message)
   }
 
-  // Find the minimum timestamp among all themes (0 means never posted in recent history, or oldest)
-  const minTime = Math.min(...THEMES.map((t) => lastPostedAt[t]))
+  const posts = recentPosts || []
+  const uniqueCycles = extractUniqueCycles(posts)
+  const theme = selectNextTheme(uniqueCycles)
 
-  // All themes that share the oldest post date
-  const candidateThemes = THEMES.filter((t) => lastPostedAt[t] === minTime)
+  let bestCandidate = null
+  let bestScore = Infinity
+  let rejectedDraft = null
+  let rejectionReason = null
+  const triedAngleKeys = []
 
-  // Pick randomly among candidate themes so there is never a static alphabetical tie-break
-  const theme = candidateThemes[Math.floor(Math.random() * candidateThemes.length)]
+  // Generate up to 3 attempts, stopping as soon as a fresh unique draft passes
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const angle = pickFreshAngle(theme, uniqueCycles, triedAngleKeys)
+    triedAngleKeys.push(angle.key)
 
-  const prompt = await buildSocialPrompt(theme, posts)
-  const content = await generateContent({
-    prompt,
-    responseSchema: socialPostResponseSchema,
-    temperature: 0.85,
-  })
+    const prompt = await buildSocialPrompt(theme, posts, {
+      angle,
+      rejectedDraft,
+      rejectionReason,
+    })
+
+    const draft = await generateContent({
+      prompt,
+      responseSchema: socialPostResponseSchema,
+      temperature: attempt === 0 ? 0.9 : 0.98,
+    })
+
+    const { score, reason } = evaluateSimilarity(draft, uniqueCycles)
+    if (score < bestScore) {
+      bestScore = score
+      bestCandidate = draft
+    }
+
+    if (!reason) {
+      bestCandidate = draft
+      break
+    }
+
+    console.warn(`[social] Attempt ${attempt + 1} (${theme}/${angle.key}) flagged: ${reason}`)
+    rejectedDraft = draft
+    rejectionReason = reason
+  }
+
+  const content = bestCandidate
 
   const image = renderCardImage(content.imageHeadline, content.imageSubtext, THEME_STYLES[theme])
   const imageBuffer = await image.arrayBuffer()
@@ -380,7 +475,6 @@ export async function runSocialPostCycle(supabaseClient) {
             ? (content.twitterCaption || content.linkedinCaption)
             : content.linkedinCaption
 
-    // Safeguard: Ensure Twitter / X caption never exceeds 280 characters and never corrupts the link
     if (platform === 'twitter') {
       const targetUrl =
         theme === 'free_calculator'

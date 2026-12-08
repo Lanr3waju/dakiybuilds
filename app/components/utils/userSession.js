@@ -2,19 +2,20 @@ import { createClient } from '@/app/components/utils/supabase/server'
 
 export const dynamic = 'force-dynamic'
 
-// Uses getUser() rather than getSession(): getSession() only reads
-// whatever is in the cookie without checking it's still valid, which
-// caused a redirect loop right after logout (stale cookie briefly
-// still looked "logged in" here while getUser() elsewhere correctly
-// said otherwise). getUser() always revalidates against Supabase.
 export default async function userSession() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-  if (user) {
+  try {
+    const supabase = await createClient()
+    const {
+      data: { user },
+      error,
+    } = await supabase.auth.getUser()
+    if (error || !user) return false
     return true
-  } else {
+  } catch (err) {
+    if (err?.digest === 'DYNAMIC_SERVER_USAGE' || String(err?.digest || '').startsWith('NEXT_REDIRECT')) {
+      throw err
+    }
+    console.warn('[userSession] Auth check failed cleanly:', err?.message || err)
     return false
   }
 }
