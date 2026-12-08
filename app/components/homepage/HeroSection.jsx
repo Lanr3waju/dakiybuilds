@@ -36,14 +36,6 @@ function HeroSection() {
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a
-              href="https://dakiybuilds.app/demo?from=hero_cta"
-              onClick={() => track('hero_explore_demo_clicked')}
-              className="flex items-center gap-2 rounded-xl bg-chalk/15 border border-chalk/50 px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-wider text-chalk shadow-md transition-all hover:bg-chalk hover:text-ink hover:shadow-chalk/20"
-            >
-              <span>⚡ Explore Live Demo Sandbox</span>
-            </a>
-
-            <a
               href="https://dakiybuilds.app/login?mode=signup"
               onClick={() => track('hero_start_free_clicked')}
               className="flex items-center gap-2 rounded-xl bg-safety px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-safety/20 transition-all hover:bg-safety/90 hover:shadow-safety/30"
@@ -51,6 +43,17 @@ function HeroSection() {
               <span>Start Free Project</span>
               <ArrowForwardRounded fontSize="small" />
             </a>
+
+            <button
+              type="button"
+              onClick={() => {
+                track('demo_modal_opened', { location: 'hero_cta' })
+                document.getElementById('request_demo_modal')?.showModal()
+              }}
+              className="flex cursor-pointer items-center gap-2 rounded-xl bg-chalk/15 border border-chalk/50 px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-wider text-chalk shadow-md transition-all hover:bg-chalk hover:text-ink hover:shadow-chalk/20"
+            >
+              <span>Request a Demo</span>
+            </button>
 
             <a
               href="https://dakiybuilds.online"
@@ -64,24 +67,21 @@ function HeroSection() {
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-2 font-Roboto text-xs text-steel/80">
-            <span>Instant guest access</span>
+            <span>Free account setup</span>
             <span>•</span>
-            <span>Zero sign-up required</span>
+            <span>No credit card required</span>
             <span>•</span>
-            <span>Pre-populated budgets &amp; Gantt schedule</span>
+            <span>Real-time budgets &amp; Gantt schedules</span>
           </div>
 
           <div className="mt-6 flex items-center gap-2 font-Roboto text-xs text-steel">
-            <span>Running a multi-crew project?</span>
-            <button
-              onClick={() => {
-                track('demo_modal_opened', { location: 'hero_subtle' })
-                document.getElementById('request_demo_modal')?.showModal()
-              }}
+            <span>Already have a workspace?</span>
+            <a
+              href="https://dakiybuilds.app/login?mode=login"
               className="cursor-pointer text-chalk underline decoration-chalk/40 underline-offset-2 hover:text-white"
             >
-              Request a 1-on-1 walkthrough
-            </button>
+              Sign in here
+            </a>
           </div>
 
           {/* Clean, quiet trades ticker */}

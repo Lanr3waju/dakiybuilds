@@ -62,7 +62,7 @@ const AddJobForm = () => {
   const [jobData, setJobData] = useState(initialJobData)
   const [errors, setErrors] = useState({})
   const [isLoading, setIsLoading] = useState(false)
-  const { setProjects, projects, setProjectSumAndDate, isDemo } = useContext(DakiyStore)
+  const { setProjects, projects, setProjectSumAndDate } = useContext(DakiyStore)
   const { isOrgAdmin, loading: orgAdminLoading } = useIsOrgAdmin()
   const { showToast } = useToast()
   const [picture, setPicture] = useState(false)
@@ -164,17 +164,6 @@ const AddJobForm = () => {
 
   const handleSubmission = async (event) => {
     event.preventDefault()
-    if (isDemo) {
-      window.dispatchEvent(
-        new CustomEvent('dakiy-demo-guard', {
-          detail: {
-            action: 'create a new project',
-            trigger: 'add_job_form',
-          },
-        })
-      )
-      return
-    }
     const newErrors = validateForm(jobData)
     if (Object.keys(newErrors).length === 0) {
       setIsLoading(true)

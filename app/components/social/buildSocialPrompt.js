@@ -38,7 +38,7 @@ const THEME_BRIEFS = {
   industry_fact:
     'An eye-opening, uncomfortable construction reality about why cost overruns, rework, idle crews, or untracked schedule drift quietly destroy contractor profits—and why clear systems separate thriving builders from stressed ones.',
   demo_cta:
-    'A high-curiosity, zero-friction dare inviting builders to test-drive DakiyBuilds live interactive sandbox projects right now—inspecting real budgets, Gantt schedules, daily logs, and AI briefings with zero signup or sales calls.',
+    'A high-curiosity invitation to book a fast 1-on-1 DakiyBuilds walkthrough via the demo request form—getting your active project, budgets, Gantt schedule, and team loaded cleanly with the founder.',
   how_it_works:
     'A vivid before-and-after contrast showing what changes when a 60-second job setup, 30-second crew phone logs, and automated AI morning briefings replace binders and phone-tag.',
   behind_the_build:
@@ -84,11 +84,10 @@ export const THEME_ANGLES = {
     { key: 'receipt_amnesia', focus: 'Why undocumented cash site expenses vanish from final client billing every single month.' },
   ],
   demo_cta: [
-    { key: 'break_the_sandbox', focus: 'Dare builders to open the live interactive sandbox and inspect real budgets, Gantt bars, and AI logs with zero signup.' },
-    { key: 'no_sales_call_wall', focus: 'Why you should never have to sit through a 45-minute sales call just to see if construction software works.' },
-    { key: '10_second_gantt_peek', focus: 'See how a live construction schedule, critical path, and daily logs look on one screen—zero email required.' },
-    { key: 'spot_the_overrun', focus: 'Step inside a live sample build right now and check how quickly budget variance jumps off the screen.' },
-    { key: 'field_speed_test', focus: 'Open the live sandbox on your phone at lunch—if it takes more than 10 seconds to understand, close the tab.' },
+    { key: 'founder_onboarding', focus: 'Request a fast 1-on-1 demo and let our team load your active project, budget, and trade sequence cleanly.' },
+    { key: 'walkthrough_clarity', focus: 'See how a live construction schedule, critical path, and daily site logs run on one screen in a 15-minute walkthrough.' },
+    { key: 'ditch_spreadsheets', focus: 'Stop babysitting broken job spreadsheets—book a guided demo or create your free workspace today.' },
+    { key: 'spot_the_overrun', focus: 'See firsthand how real-time planned vs. actual spend flags margin leaks before billing closes.' },
   ],
   how_it_works: [
     { key: 'friday_5pm_calm', focus: 'Contrasting chaotic Friday afternoon crew chasing with checking one clean screen before heading home.' },
@@ -147,7 +146,7 @@ What it does: tracks budgets (by category: Labor, Material, Equipment, Subcontra
 
 Built for: construction business owners/admins, project managers, site supervisors, and trades (electricians, plumbers, HVAC, masons, roofers) - not just general contractors.
 
-Honest limitations, never contradict these: no payment/invoicing processing; not a full accounting system; AI summaries/forecasts can be wrong and depend on data quality entered into the project; single currency per project; call to action points to exploring the live interactive demo at https://dakiybuilds.com (or free calculators at https://dakiybuilds.online).
+Honest limitations, never contradict these: no payment/invoicing processing; not a full accounting system; AI summaries/forecasts can be wrong and depend on data quality entered into the project; single currency per project; call to action points to starting free or requesting a 1-on-1 demo at https://dakiybuilds.com (or free calculators at https://dakiybuilds.online).
 
 Never invent: specific customer names, specific user counts, specific revenue figures, or pricing, or a statistic/date/source you are not confident is real.
 `.trim()
@@ -305,10 +304,10 @@ Write a 100% NEW angle, opening line, and headline from scratch.\n`
 - Facebook: End with "🛠️ Try DakiyCalculator free on your phone (no signup): ${FACEBOOK_CALC_URL}"
 - Instagram: Direct to bio: "🛠️ Try DakiyCalculator free via link in our bio (zero signup)"
 - Twitter/X: Under 200 chars total, ending with: "${TWITTER_CALC_URL}"`
-    : `CALL TO ACTION (DakiyBuilds Live Interactive Demo Sandbox focus): Invite builders to test-drive live interactive projects with NO signup required.
-- LinkedIn: End with "Test-drive our live interactive project demo (zero signup): ${LINKEDIN_DEMO_URL}"
-- Facebook: End with "🛠️ Explore our live interactive project sandbox (no signup): ${FACEBOOK_DEMO_URL}"
-- Instagram: Direct to bio: "🛠️ Test-drive the live project sandbox via link in our bio (zero signup)"
+    : `CALL TO ACTION (DakiyBuilds Platform & Demo Request focus): Invite builders to create a free workspace or request a personalized 1-on-1 demo via the form on our site.
+- LinkedIn: End with "Start free or request a 1-on-1 walkthrough: ${LINKEDIN_DEMO_URL}"
+- Facebook: End with "🛠️ Request a quick demo or start your first build free: ${FACEBOOK_DEMO_URL}"
+- Instagram: Direct to bio: "🛠️ Start free or request a quick 1-on-1 demo via link in our bio"
 - Twitter/X: Under 200 chars total, ending with: "${TWITTER_DEMO_URL}"`
 
   return `You are writing scroll-stopping, emotionally resonant social media content for DakiyBuilds.

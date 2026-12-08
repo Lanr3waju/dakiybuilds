@@ -31,10 +31,8 @@ export async function middleware(req) {
     const isOnline = host.includes('dakiybuilds.online')
 
     // Routes that handle their own auth/session state (or don't use user cookies)
-    // should skip the remote getUser() round-trip in Edge Middleware so rapid
-    // redirects like /demo -> /auth/demo -> /dakiyboard stay fast and resilient.
+    // should skip the remote getUser() round-trip in Edge Middleware.
     const skipSessionRefresh =
-      pathname === '/demo' ||
       pathname.startsWith('/auth/') ||
       pathname.startsWith('/api/')
 
@@ -67,7 +65,6 @@ export async function middleware(req) {
       const isAppRoute =
         pathname === '/login' ||
         pathname === '/signup' ||
-        pathname === '/demo' ||
         pathname.startsWith('/auth') ||
         pathname.startsWith('/dakiyboard') ||
         pathname.startsWith('/all-jobs') ||
@@ -89,7 +86,6 @@ export async function middleware(req) {
       const isAppRoute =
         pathname === '/login' ||
         pathname === '/signup' ||
-        pathname === '/demo' ||
         pathname.startsWith('/auth') ||
         pathname.startsWith('/dakiyboard') ||
         pathname.startsWith('/all-jobs') ||

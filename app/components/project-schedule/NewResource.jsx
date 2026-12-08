@@ -1,7 +1,6 @@
 'use client'
-import React, { useState, useContext } from 'react'
+import React, { useState } from 'react'
 import { addResource } from './supabaseTables'
-import { DakiyStore } from '@/context/context'
 
 // Exhaustive list of units used across construction site materials,
 // covering weight, volume, length, area, and common packaging units.
@@ -54,7 +53,6 @@ const emptyForm = {
 }
 
 const NewResourceForm = ({ projectId, onAdded }) => {
-  const { isDemo } = useContext(DakiyStore)
   const [activeTab, setActiveTab] = useState('Materials')
   const [formData, setFormData] = useState(emptyForm)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -74,18 +72,6 @@ const NewResourceForm = ({ projectId, onAdded }) => {
   const handleSubmit = async (event) => {
     event.preventDefault()
     if (!projectId || !formData.name) return
-
-    if (isDemo) {
-      window.dispatchEvent(
-        new CustomEvent('dakiy-demo-guard', {
-          detail: {
-            action: 'add equipment or material resource',
-            trigger: 'mutation',
-          },
-        })
-      )
-      return
-    }
 
     if (formData.isRental && (!formData.ratePeriod || !formData.rentalStartDate)) {
       setError('Set a billing period and a rental start date, or turn off rental billing.')

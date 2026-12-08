@@ -2,7 +2,7 @@
 
 import { createContext, useEffect, useRef, useState } from 'react'
 import { QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
-import { fetchCurrentProjectId, getProjects, checkIsDemoUser } from './supabaseTables'
+import { fetchCurrentProjectId, getProjects } from './supabaseTables'
 import { getBudgetsByProjectId, getExpendituresByProjectId } from '@/app/components/project-finance/supabaseTables'
 import { getLogs } from '@/app/components/project-logs/supabaseTables'
 
@@ -100,37 +100,6 @@ function ContextInner({ children }) {
     queryFn: () => fetchCurrentProjectId(), // see projectsQuery above for why this can't be a bare reference
     staleTime: Infinity,
   })
-
-  const [isDemoActive, setIsDemoActive] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return Boolean(
-      window.__DAKIY_IS_DEMO ||
-      document.cookie.includes('dakiy-is-demo=true') ||
-      window.localStorage?.getItem('dakiy-is-demo') === 'true'
-    )
-  })
-
-  const isDemoQuery = useQuery({
-    queryKey: ['isDemoUser'],
-    queryFn: () => checkIsDemoUser(),
-    staleTime: Infinity,
-  })
-
-  useEffect(() => {
-    if (isDemoQuery.data !== undefined) {
-      const isDemo = Boolean(isDemoQuery.data)
-      setIsDemoActive(isDemo)
-      if (typeof window !== 'undefined') {
-        window.__DAKIY_IS_DEMO = isDemo
-        if (isDemo) {
-          document.cookie = 'dakiy-is-demo=true; path=/; max-age=604800; SameSite=Lax'
-          try {
-            window.localStorage?.setItem('dakiy-is-demo', 'true')
-          } catch {}
-        }
-      }
-    }
-  }, [isDemoQuery.data])
 
   const expendituresQuery = useQuery({
     queryKey: ['expenditures', currentProjectId],
@@ -306,7 +275,6 @@ function ContextInner({ children }) {
         setTotalExpenditure,
         logs,
         setLogs,
-        isDemo: isDemoActive || Boolean(isDemoQuery.data),
       }}
     >
       {children}

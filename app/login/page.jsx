@@ -23,20 +23,14 @@ export default async function LoginPage({ searchParams }) {
     console.warn('[login] Non-fatal auth check error:', err?.message || err)
   }
 
-  // Default to signup for calculator arrivals, sandbox users, and new visitors, unless explicitly set to 'login'
+  // Default to signup for calculator arrivals and new visitors, unless explicitly set to 'login'
   const isExplicitLogin = searchParams?.mode === 'login'
   const isExplicitSignup = searchParams?.mode === 'signup'
   const mode = isExplicitLogin ? 'login' : 'signup'
 
-  const demoEmail = (process.env.DEMO_USER_EMAIL || 'dakiybuilds@gmail.com').toLowerCase()
-  const isDemo =
-    Boolean(user?.email && user.email.toLowerCase() === demoEmail) ||
-    searchParams?.from === 'demo'
-
-  // Only redirect an already authenticated user to the dashboard IF:
-  // 1. They are NOT the demo user (demo user is free to sign up / create their own account)
-  // 2. They did NOT explicitly navigate to sign up or log in
-  if (user && !isDemo && !isExplicitSignup && !isExplicitLogin) {
+  // Redirect an already authenticated user to the dashboard unless they
+  // explicitly navigated to sign up or log in
+  if (user && !isExplicitSignup && !isExplicitLogin) {
     redirect('/dakiyboard')
   }
 
@@ -111,13 +105,6 @@ export default async function LoginPage({ searchParams }) {
 
         {/* Secondary Non-Distracting Links Below Auth Card */}
         <div className="mt-4 flex flex-col items-center gap-2 text-center font-Roboto text-xs">
-          <a
-            href="/demo?from=login"
-            className="text-chalk/90 transition-colors hover:text-chalk hover:underline underline-offset-4"
-          >
-            ⚡ Just exploring? Test-drive live sample project (no account needed) →
-          </a>
-
           <div className="mt-2 flex items-center justify-center gap-3 text-[11px] text-steel">
             <Link
               href="https://dakiybuilds.com"
@@ -130,7 +117,7 @@ export default async function LoginPage({ searchParams }) {
               href="https://dakiybuilds.com/#get-started"
               className="transition-colors hover:text-concrete"
             >
-              Request a walkthrough
+              Request a demo
             </a>
           </div>
         </div>

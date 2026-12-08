@@ -20,30 +20,6 @@ export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([])
 
   const showToast = useCallback((message, type = 'info') => {
-    if (typeof window !== 'undefined') {
-      const msg = String(message || '').toLowerCase()
-      const isDemo = Boolean(
-        window.__DAKIY_IS_DEMO ||
-        document.cookie.includes('dakiy-is-demo=true') ||
-        window.localStorage?.getItem('dakiy-is-demo') === 'true'
-      )
-      if (
-        msg.includes('demo sandbox') ||
-        msg.includes('demo_restricted') ||
-        ((msg.includes('read-only') || msg.includes('violates row-level security')) && isDemo)
-      ) {
-        window.dispatchEvent(
-          new CustomEvent('dakiy-demo-guard', {
-            detail: {
-              trigger: 'mutation',
-              action: 'modify data in demo sandbox',
-              message,
-            },
-          })
-        )
-      }
-    }
-
     const id = Date.now() + Math.random()
     setToasts((prev) => [...prev, { id, message, type }])
     setTimeout(() => {

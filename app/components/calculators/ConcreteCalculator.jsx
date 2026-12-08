@@ -497,11 +497,11 @@ Generated on: https://dakiybuilds.online`
 
             <div className="pt-1 text-center">
               <a
-                href="https://dakiybuilds.app/demo?from=calc_export_concrete"
+                href="https://dakiybuilds.com/#get-started"
                 onClick={() => onExportToDakiy?.('concrete', results)}
                 className="font-Roboto text-[11px] text-steel transition-colors hover:text-chalk underline underline-offset-4"
               >
-                Test-drive live sample project in sandbox →
+                Need a full project walkthrough? Request a demo →
               </a>
             </div>
           </div>

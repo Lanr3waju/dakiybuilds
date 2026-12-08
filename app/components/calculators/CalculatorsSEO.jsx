@@ -219,18 +219,18 @@ export default function CalculatorsSEO({ onTrackCta }) {
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
             <a
-              href="https://dakiybuilds.app/demo?from=calc_seo_banner"
-              onClick={() => onTrackCta?.('bottom_banner_demo')}
+              href="https://dakiybuilds.app/login?mode=signup&from=calc_seo_banner"
+              onClick={() => onTrackCta?.('bottom_banner_signup')}
               className="cursor-pointer rounded-lg bg-safety px-6 py-3 font-Roboto text-xs font-bold uppercase tracking-widest text-white transition-all hover:brightness-110 shadow-lg"
             >
-              ⚡ Explore Live Demo Sandbox →
+              Start Free Project →
             </a>
             <a
-              href="https://dakiybuilds.com"
-              onClick={() => onTrackCta?.('bottom_banner_website')}
+              href="https://dakiybuilds.com/#get-started"
+              onClick={() => onTrackCta?.('bottom_banner_request_demo')}
               className="cursor-pointer rounded-lg border border-line bg-panel px-6 py-3 font-Roboto text-xs uppercase tracking-widest text-concrete transition-colors hover:border-chalk hover:text-chalk"
             >
-              Explore dakiyBuilds Platform
+              Request a Demo
             </a>
           </div>
         </div>

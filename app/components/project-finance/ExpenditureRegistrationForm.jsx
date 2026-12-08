@@ -6,7 +6,7 @@ import { useToast } from '../utils/Toast'
 const fieldLabel = 'mb-1 block font-Roboto text-xs uppercase tracking-widest text-steel'
 
 const ExpenditureRegistrationForm = () => {
-    const { project, expenditures, setExpenditures, setTotalExpenditure, isDemo } = useContext(DakiyStore)
+    const { project, expenditures, setExpenditures, setTotalExpenditure } = useContext(DakiyStore)
     const { showToast } = useToast()
     const [formData, setFormData] = useState({
         amount: '',
@@ -43,18 +43,6 @@ const ExpenditureRegistrationForm = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-
-        if (isDemo) {
-            window.dispatchEvent(
-                new CustomEvent('dakiy-demo-guard', {
-                    detail: {
-                        action: 'record a project expense',
-                        trigger: 'mutation',
-                    },
-                })
-            )
-            return
-        }
 
         setIsLoading(true)
         const validationErrors = validateForm();

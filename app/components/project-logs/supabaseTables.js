@@ -29,15 +29,6 @@ export const logsTable = async (log, projectId) => {
   const supabase = await createClient()
   const user = await getUser()
 
-  const demoEmail = (process.env.DEMO_USER_EMAIL || 'dakiybuilds@gmail.com').toLowerCase()
-  if (user?.email && user.email.toLowerCase() === demoEmail) {
-    return {
-      message: 'Demo Sandbox is read-only. Please create an account or request a demo to save your changes.',
-      isDemo: true,
-      code: 'DEMO_RESTRICTED',
-    }
-  }
-
   // insert logs into logs table on DB - created_at is left to the
   // database's own default (now()), which stores a full timestamp
   // with timezone. Previously this was overridden with
@@ -91,13 +82,6 @@ export const updateLog = async (currentLogID, updatedLog) => {
   if (validationError) return validationError
 
   const supabase = await createClient()
-  const user = await getUser()
-
-  const demoEmail = (process.env.DEMO_USER_EMAIL || 'dakiybuilds@gmail.com').toLowerCase()
-  if (user?.email && user.email.toLowerCase() === demoEmail) {
-    return 'Demo Sandbox is read-only. Please create an account or request a demo to save your changes.'
-  }
-
   const loggerId = await getLoggerId(currentLogID)
   const { error } = await supabase
     .from('logs')

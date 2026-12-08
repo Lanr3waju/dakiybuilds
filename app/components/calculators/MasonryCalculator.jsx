@@ -352,11 +352,11 @@ ${results.wallTies > 0 ? `Wall Ties: ${results.wallTies} pcs\n` : ''}Generated o
             </div>
 
             <a
-              href="https://dakiybuilds.app/demo?from=calc_export_masonry"
+              href="https://dakiybuilds.app/login?mode=signup&from=calc_export_masonry"
               onClick={() => onExportToDakiy?.('masonry', results)}
               className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-safety/15 border border-safety/40 py-2.5 font-Roboto text-xs font-bold uppercase tracking-wider text-safety transition-all hover:bg-safety hover:text-white"
             >
-              <span>See in Live dakiyBuilds Project Plan →</span>
+              <span>Track This Project in dakiyBuilds →</span>
             </a>
           </div>
         </div>

@@ -1,5 +1,5 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import InputField from './InputField'
 import FormHeader from './FormHeader'
@@ -7,19 +7,6 @@ import FormHeader from './FormHeader'
 function HomePageLoginForm({ initialMode = 'login' }) {
   const router = useRouter()
   const [createAccount, setCreateAccount] = useState(initialMode === 'signup')
-
-  useEffect(() => {
-    // If arriving from demo sandbox, ensure client demo state is cleanly wiped
-    if (typeof window !== 'undefined') {
-      window.__DAKIY_IS_DEMO = false
-      document.cookie = 'dakiy-is-demo=; path=/; max-age=0'
-      try {
-        window.localStorage?.removeItem('dakiy-is-demo')
-      } catch (err) {
-        void err
-      }
-    }
-  }, [])
   const [formData, setFormData] = useState({
     email: '',
     password: '',
