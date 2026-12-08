@@ -3,8 +3,23 @@ import { NextResponse } from 'next/server'
 
 export const dynamic = 'force-dynamic'
 
+function getOrigin(request) {
+  const host = request.headers.get('x-forwarded-host') || request.headers.get('host')
+  const proto = request.headers.get('x-forwarded-proto') || 'https'
+  return host ? `${proto}://${host}` : new URL(request.url).origin
+}
+
 export async function GET(request) {
+  const origin = getOrigin(request)
   const supabase = await createClient()
+
+  // Clear any prior local session cookie chunks before signing into the demo account
+  // so stale sb-*-auth-token.* cookies cannot accumulate across logins.
+  try {
+    await supabase.auth.signOut({ scope: 'local' })
+  } catch (err) {
+    void err
+  }
 
   // Track demo sandbox access
   try {
@@ -45,14 +60,14 @@ export async function GET(request) {
 
     if (error) {
       console.error('Demo instant login failed:', error.message)
-      return NextResponse.redirect(new URL('/login?error=demo_failed', request.url))
+      return NextResponse.redirect(new URL('/login?error=demo_failed', origin))
     }
   } catch (authErr) {
     console.error('Demo instant login threw unexpected error:', authErr)
-    return NextResponse.redirect(new URL('/login?error=demo_failed', request.url))
+    return NextResponse.redirect(new URL('/login?error=demo_failed', origin))
   }
 
-  const response = NextResponse.redirect(new URL('/dakiyboard', request.url))
+  const response = NextResponse.redirect(new URL('/dakiyboard', origin))
   response.cookies.set('dakiy-is-demo', 'true', {
     path: '/',
     httpOnly: false,
@@ -65,4 +80,3 @@ export async function GET(request) {
 export async function POST(request) {
   return GET(request)
 }
-
