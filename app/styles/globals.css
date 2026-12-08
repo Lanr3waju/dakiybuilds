@@ -84,15 +84,19 @@ html[data-theme='dakiy-dark'] {
   }
 
   /* Shared hover lift for feature/FAQ cards throughout the marketing
-     site - one deliberate micro-interaction reused everywhere rather
-     than a different effect per section. */
+     site - calm, mature deceleration rather than snappy bounce. */
   .card-lift {
     transition:
-      transform 0.25s ease,
-      border-color 0.25s ease;
+      transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .card-lift:hover {
-    transform: translateY(-4px);
+    transform: translateY(-3px);
+  }
+
+  .panel-enter {
+    animation: panel-fade-slide 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 }
 
@@ -146,11 +150,23 @@ html[data-theme='dakiy-dark'] {
   }
 }
 
+@keyframes panel-fade-slide {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .draw-in,
   .marker-pulse,
   .gauge-sweep,
-  .marquee-track {
+  .marquee-track,
+  .panel-enter {
     animation: none;
     stroke-dashoffset: 0;
   }

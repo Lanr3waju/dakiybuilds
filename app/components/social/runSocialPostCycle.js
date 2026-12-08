@@ -142,8 +142,8 @@ function renderBoldCard(headline, subtext) {
         : null,
       createElement(
         'div',
-        { style: { fontSize: 24, letterSpacing: 4, textTransform: 'uppercase', color: PALETTE.ink, marginTop: 56, display: 'flex' } },
-        'dakiyBuilds'
+        { style: { fontSize: 22, letterSpacing: 3, textTransform: 'uppercase', color: PALETTE.ink, marginTop: 56, display: 'flex' } },
+        'dakiyBuilds · Free Calculator: dakiybuilds.online'
       )
     ),
     { width: 1080, height: 1080 }
@@ -193,7 +193,11 @@ function renderQuoteCard(headline, subtext) {
             subtext
           )
         : null,
-      createElement('div', { style: { marginTop: 56, display: 'flex' } }, wordmark(PALETTE.steel))
+      createElement(
+        'div',
+        { style: { marginTop: 56, fontSize: 22, letterSpacing: 2, textTransform: 'uppercase', color: PALETTE.steel, display: 'flex' } },
+        'dakiyBuilds · Free Calculator: dakiybuilds.online'
+      )
     ),
     { width: 1080, height: 1080 }
   )
@@ -254,7 +258,11 @@ function renderStatCard(headline, subtext) {
             subtext
           )
         : null,
-      createElement('div', { style: { marginTop: 60, display: 'flex' } }, wordmark(PALETTE.safety))
+      createElement(
+        'div',
+        { style: { marginTop: 60, fontSize: 22, letterSpacing: 2, textTransform: 'uppercase', color: PALETTE.safety, display: 'flex' } },
+        'dakiyBuilds · Free Calculator: dakiybuilds.online'
+      )
     ),
     { width: 1080, height: 1080 }
   )
@@ -367,8 +375,9 @@ function evaluateSimilarity(content, uniqueCycles) {
 }
 
 function fitTwitterCaption(caption, targetUrl) {
+  const calcSuffix = `Free construction calculator: ${targetUrl || 'https://dakiybuilds.online'}`.trim()
   if (!caption) {
-    return `Stop losing margin in buried site chats. Run every job from one screen.\n\n${targetUrl || ''}`.trim()
+    return `Stop managing builds across scattered chats and spreadsheets. Try DakiyBuilds free.\n\n${calcSuffix}`
   }
   if (caption.length <= 280) {
     return caption
@@ -378,7 +387,8 @@ function fitTwitterCaption(caption, targetUrl) {
     const maxTextLen = Math.max(40, 275 - targetUrl.length)
     return `${textBefore.slice(0, maxTextLen).trim()}...\n${targetUrl}`
   }
-  return caption.slice(0, 277) + '...'
+  const maxBodyLen = Math.max(40, 274 - calcSuffix.length)
+  return `${caption.slice(0, maxBodyLen).trim()}...\n${calcSuffix}`
 }
 
 // supabaseClient must be a service-role client (writes across social_posts and public storage bucket).
@@ -476,10 +486,7 @@ export async function runSocialPostCycle(supabaseClient) {
             : content.linkedinCaption
 
     if (platform === 'twitter') {
-      const targetUrl =
-        theme === 'free_calculator'
-          ? 'https://dakiybuilds.online/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
-          : 'https://dakiybuilds.com/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
+      const targetUrl = 'https://dakiybuilds.online/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post'
       caption = fitTwitterCaption(caption, targetUrl)
     }
 

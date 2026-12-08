@@ -31,8 +31,9 @@ export default function RootLayout({ children }) {
   }, [])
   let title = removeForwardSlash(pathname)
 
+  const isWhiteMarketingRoute = pathname === '/'
+
   const isPermanentDarkRoute =
-    pathname === '/' ||
     pathname === '/login' ||
     pathname === '/signup' ||
     pathname === '/privacy' ||
@@ -44,12 +45,13 @@ export default function RootLayout({ children }) {
 
   const isNoHeaderRoute =
     isPermanentDarkRoute ||
+    isWhiteMarketingRoute ||
     pathname === '/create-profile' ||
     pathname === '/add-job' ||
     pathname === '/project-schedule/gantt-chart'
 
   if (pathname === '/') {
-    title = 'DakiyBuilds — Run Every Job From One Screen'
+    title = 'DakiyBuilds — Construction Project Visibility, Control & AI Intelligence'
   } else if (pathname === '/login') {
     title = 'Sign In | DakiyBuilds'
   } else if (pathname === '/signup') {
@@ -65,7 +67,11 @@ export default function RootLayout({ children }) {
   }
 
   const effectiveTheme = isPermanentDarkRoute ? 'dakiy-dark' : theme
-  const bodyClass = isPermanentDarkRoute ? 'bg-canvas text-concrete' : 'bg-base-100'
+  const bodyClass = isWhiteMarketingRoute
+    ? 'bg-white text-slate-900'
+    : isPermanentDarkRoute
+      ? 'bg-canvas text-concrete'
+      : 'bg-base-100'
 
   const isCalc = pathname.startsWith('/calculators') || pathname === '/analytics'
 
@@ -86,7 +92,7 @@ export default function RootLayout({ children }) {
         <meta name="google-site-verification" content="bbtqEfiTeo-LGg_EzJ5UE-jPXO65wZh074_bkgVXZ0A" />
       </head>
       <Context>
-        <body className="!scroll-smooth font-Jakarta text-concrete">
+        <body className={`!scroll-smooth font-Jakarta ${isWhiteMarketingRoute ? 'bg-white text-slate-900' : 'text-concrete'}`}>
           <ToastProvider>
             {!isNoHeaderRoute ? <Header>{children}</Header> : children}
           </ToastProvider>

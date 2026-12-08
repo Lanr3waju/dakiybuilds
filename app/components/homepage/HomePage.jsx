@@ -3,23 +3,27 @@
 import HomePageHeader from './HomePageHeader'
 import HomePageFooter from './HomePageFooter'
 import HeroSection from './HeroSection'
-import ProductShowcaseSection from './ProductShowcaseSection'
-import HowItWorksSection from './HowItWorksSection'
-import ComparisonSection from './ComparisonSection'
-import GetStartedSection from './GetStartedSection'
+import ProblemSection from './ProblemSection'
+import AIIntelligenceSection from './AIIntelligenceSection'
+import PlatformCollaborationSection from './PlatformCollaborationSection'
+import WorkflowSection from './WorkflowSection'
+import TrustSection from './TrustSection'
+import PricingAndConversionSection from './PricingAndConversionSection'
 import RequestDemoModal from './RequestDemoModal'
 
 const HomeComponent = () => {
   return (
-    <div className="relative min-h-screen bg-canvas text-concrete">
+    <div className="relative min-h-screen bg-white text-slate-900 antialiased">
       <HomePageHeader />
 
-      <main className="relative z-10 mx-auto max-w-7xl">
+      <main className="relative z-10">
         <HeroSection />
-        <ProductShowcaseSection />
-        <HowItWorksSection />
-        <ComparisonSection />
-        <GetStartedSection />
+        <ProblemSection />
+        <AIIntelligenceSection />
+        <PlatformCollaborationSection />
+        <WorkflowSection />
+        <TrustSection />
+        <PricingAndConversionSection />
       </main>
 
       <HomePageFooter />

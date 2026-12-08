@@ -5,9 +5,9 @@ import userSession from './components/utils/userSession'
 export const dynamic = 'force-dynamic'
 
 export const metadata = {
-  title: 'DakiyBuilds — Run Every Job From One Screen | Construction Management',
+  title: 'DakiyBuilds — Construction Visibility, Control & AI Project Intelligence',
   description:
-    'Whether you run the whole build or just the electrical, DakiyBuilds tracks budgets, crews, schedules, and site logs in real time from one screen.',
+    'Run every construction project with full visibility and control. Coordinate schedules, budgets, documents, permissions, daily logs, and AI briefings from one workspace.',
   applicationName: 'DakiyBuilds',
   keywords: [
     'DakiyBuilds',
@@ -17,14 +17,14 @@ export const metadata = {
     'contractor software',
     'site daily logs',
     'construction scheduling',
-    'gantt schedule',
+    'AI construction forecasting',
     'change order management',
     'construction budget tracker',
   ],
   openGraph: {
-    title: 'DakiyBuilds — Run Every Job From One Screen',
+    title: 'DakiyBuilds — Construction Visibility, Control & AI Project Intelligence',
     description:
-      'Real-time construction project management for general contractors, site engineers, and specialty trades. Track budgets, crews, and daily logs in real time.',
+      'Coordinate budgets, documents, schedules, permissions, and AI briefings in one clean workspace built for contractors and site engineers.',
     url: 'https://dakiybuilds.com',
     siteName: 'DakiyBuilds',
     type: 'website',

@@ -1,154 +1,133 @@
 // Not a Server Action boundary - plain helper imported by social-post cron & actions.
 // Deliberately no 'use server' here because it exports plain objects/constants.
 
-// Rotated LRU across 10 themes with cooldown on the last 3 cycles so
-// even 3-4 posts/day stay completely distinct in theme, visual card style,
-// scenario angle, opening hook, and phrasing.
+// Every cycle spotlights ONE specific DakiyBuilds feature framed through
+// a real construction pain point it solves, ending with a callout to the
+// free construction calculator at https://dakiybuilds.online.
 export const THEMES = [
-  'problem',
-  'feature_explainer',
-  'industry_fact',
-  'demo_cta',
-  'how_it_works',
-  'behind_the_build',
-  'free_calculator',
-  'fun_fact',
-  'joke',
-  'historical_fact',
+  'ai_daily_summary',
+  'ai_forecasting',
+  'ai_reports',
+  'ai_chatbot',
+  'budget_and_variations',
+  'gantt_critical_path',
+  'mobile_daily_logs',
+  'document_vault',
+  'granular_permissions',
+  'boardrooms_and_alerts',
 ]
 
 export const THEME_STYLES = {
-  problem: 'blueprint',
-  feature_explainer: 'blueprint',
-  industry_fact: 'stat',
-  demo_cta: 'bold',
-  how_it_works: 'blueprint',
-  behind_the_build: 'quote',
-  free_calculator: 'bold',
-  fun_fact: 'stat',
-  joke: 'bold',
-  historical_fact: 'quote',
+  ai_daily_summary: 'blueprint',
+  ai_forecasting: 'stat',
+  ai_reports: 'quote',
+  ai_chatbot: 'blueprint',
+  budget_and_variations: 'bold',
+  gantt_critical_path: 'blueprint',
+  mobile_daily_logs: 'stat',
+  document_vault: 'quote',
+  granular_permissions: 'blueprint',
+  boardrooms_and_alerts: 'bold',
 }
 
 const THEME_BRIEFS = {
-  problem:
-    'A gut-punch, emotionally charged moment of real site chaos: late-night phone stress chasing subcontractors, explosive client arguments over buried WhatsApp change orders, silent budget bleed discovered three weeks too late, or spreadsheet mix-ups wrecking margin.',
-  feature_explainer:
-    'Dramatic "why we built it" reveal of ONE DakiyBuilds capability and the sleepless site headache it kills: morning AI project briefings, photo-backed budget-vs-actual tracking, 1-tap critical path bottleneck warnings, pre-sequenced trade templates, permanent Boardroom audit trails, live mobile Gantt charts, or instant task alerts.',
-  industry_fact:
-    'An eye-opening, uncomfortable construction reality about why cost overruns, rework, idle crews, or untracked schedule drift quietly destroy contractor profits—and why clear systems separate thriving builders from stressed ones.',
-  demo_cta:
-    'A high-curiosity invitation to book a fast 1-on-1 DakiyBuilds walkthrough via the demo request form—getting your active project, budgets, Gantt schedule, and team loaded cleanly with the founder.',
-  how_it_works:
-    'A vivid before-and-after contrast showing what changes when a 60-second job setup, 30-second crew phone logs, and automated AI morning briefings replace binders and phone-tag.',
-  behind_the_build:
-    'Raw, unfiltered founder conviction on why traditional construction software fails builders—designed for accountants at desks instead of people standing in mud at 7 AM.',
-  free_calculator:
-    'High-urgency, practical spotlight on our 100% free online contractor calculator suite at https://dakiybuilds.online (concrete slab bags, rebar weight, CMU blocks, drywall, excavation, quick cost check) with zero login required.',
-  fun_fact:
-    'A jaw-dropping, verified fact about architecture, extreme engineering, or astonishing structures around the world—pure share-worthy awe (not a sales pitch).',
-  joke:
-    'A razor-sharp, good-natured, painfully relatable construction joke or site observation that tradespeople immediately send to their crew chat.',
-  historical_fact:
-    'A wild, true historical building feat or ancient engineering secret (Roman marine concrete, medieval master masons, Panama locks, Brooklyn Bridge caissons, skyscrapers) told with dramatic tension.',
+  ai_daily_summary:
+    'PAIN POINT: Waking up blind to what actually happened on site yesterday and digging through 40 chaotic messages before 8 AM. FEATURE SPOTLIGHT (this post ONLY): DakiyBuilds Automatic Daily & Weekly AI Summaries—turning raw field logs, expenses, and schedule updates into a crisp briefing every morning.',
+  ai_forecasting:
+    'PAIN POINT: Only finding out a milestone will slip weeks after it has already stalled downstream crews and burned cash. FEATURE SPOTLIGHT (this post ONLY): DakiyBuilds AI Project Forecasting—predicting Day, Week, Month, Year, or Whole-Project feasibility risks and mitigation actions early.',
+  ai_reports:
+    'PAIN POINT: Losing Sunday evenings manually copying budget numbers, receipts, and daily notes into client progress reports. FEATURE SPOTLIGHT (this post ONLY): DakiyBuilds 1-Click AI-Generated Reports—exporting client-ready PDF and Word executive reports in seconds.',
+  ai_chatbot:
+    'PAIN POINT: Hunting through folders, Excel sheets, and WhatsApp threads just to answer "Which tasks are overdue right now?" FEATURE SPOTLIGHT (this post ONLY): DakiyBuilds Project-Aware AI Chatbot—answering plain questions using your live schedule, budgets, and logs.',
+  budget_and_variations:
+    'PAIN POINT: Profit quietly bleeding out through untracked site purchases and client "small extra favors" never added to the contract sum. FEATURE SPOTLIGHT (this post ONLY): DakiyBuilds Budget vs. Actual Expense Ledger (Labor, Material, Equipment, Subcontractor, Others) & Variation/Change Orders Register.',
+  gantt_critical_path:
+    'PAIN POINT: One delayed inspection or concrete pour setting off a costly domino effect across four downstream trades. FEATURE SPOTLIGHT (this post ONLY): DakiyBuilds Live Gantt Schedule with Critical Path alerts, pre-sequenced trade templates, and MS Project XML import.',
+  mobile_daily_logs:
+    'PAIN POINT: Paper site notebooks getting rained on, lost, or reconstructed inaccurately from memory on Fridays. FEATURE SPOTLIGHT (this post ONLY): DakiyBuilds Mobile Daily Site Logs with automatic weather snapshots and timestamped site activity.',
+  document_vault:
+    'PAIN POINT: Revised architectural drawings, municipal permits, and supplier receipts trapped on different personal phones when someone needs proof. FEATURE SPOTLIGHT (this post ONLY): DakiyBuilds Centralized Project Document Vault with category filters and search.',
+  granular_permissions:
+    'PAIN POINT: Wanting foremen, subcontractors, or clients to check schedules without accidentally exposing confidential company cost margins. FEATURE SPOTLIGHT (this post ONLY): DakiyBuilds Granular Role Presets & Per-Person View/Edit Permissions across every module.',
+  boardrooms_and_alerts:
+    'PAIN POINT: Critical site instructions and scope approvals buried under memes and voice notes in generic group chats. FEATURE SPOTLIGHT (this post ONLY): DakiyBuilds Structured Project Boardrooms & Automated Task Assignment Alerts.',
 }
 
-// Distinct scenario seeds per theme so repeated runs pick fresh sub-topics
+// Distinct pain-point scenario seeds per feature so repeated runs pick fresh angles
 export const THEME_ANGLES = {
-  problem: [
-    { key: 'whatsapp_change_order', focus: 'Client refuses to pay for extra work because the "okay go ahead" WhatsApp message is buried under 400 voice notes.' },
-    { key: 'post_framing_bleed', focus: 'The terrifying silence when budget looks fine on paper until concrete and framing invoices arrive 3 weeks late.' },
-    { key: 'subcontractor_blame', focus: 'Electrician blames plumber, plumber blames framer, and the site supervisor loses 2 hours playing detective.' },
-    { key: 'double_material_order', focus: 'Ordering extra rebar or cement twice because nobody checked yesterday’s site delivery log.' },
-    { key: 'spreadsheet_overwrite', focus: 'The sinking feeling when two managers edit different copies of the same project budget spreadsheet.' },
-    { key: 'weekend_call_burnout', focus: 'Sunday evening phone anxiety—not knowing what actually finished on site Friday without driving back.' },
-    { key: 'vanishing_equipment_cost', focus: 'Small daily equipment rentals quietly turning into five-figure margin leaks nobody tagged to the job.' },
-    { key: 'critical_path_domino', focus: 'One delayed inspection stalling four downstream trades who all still bill for showing up.' },
+  ai_daily_summary: [
+    { key: 'morning_coffee_clarity', focus: 'Pain of reading 50 overnight messages vs. opening one 15-second AI Daily Summary before leaving home.' },
+    { key: 'multi_site_blindness', focus: 'Pain of managing two sites at once without driving across town just to ask what finished yesterday.' },
+    { key: 'monday_weekly_catchup', focus: 'Pain of Monday morning status scramble solved by automated Monday Weekly Summaries alongside daily briefs.' },
+    { key: 'supervisor_no_show_update', focus: 'Pain of chasing foremen by phone at 7 AM solved by yesterday’s field logs turning into an automatic morning digest.' },
   ],
-  feature_explainer: [
-    { key: 'ai_morning_briefing', focus: 'AI Daily Summaries waiting with your morning coffee—every risk, delay, and log condensed before you step on site.' },
-    { key: 'budget_vs_actual', focus: 'Real-time planned vs. actual spend across Labor, Material, Equipment, Subcontractor, and Others with photo receipts.' },
-    { key: 'critical_path_alert', focus: '1-tap Critical Path view showing the exact task that will push your entire completion date back if it slips.' },
-    { key: 'trade_templates', focus: 'Pre-sequenced trade scheduling templates so you never build a 40-line Gantt chart from a blank screen.' },
-    { key: 'boardroom_audit', focus: 'Permanent Project Boardroom audit trail so agreements, decisions, and site notes never vanish.' },
-    { key: 'mobile_daily_logs', focus: '30-second phone daily logs with automatic weather snapshots and site photos right from the field.' },
-    { key: 'ai_feasibility_chat', focus: 'Asking the project AI chatbot directly: "Can we still hit handover if concrete slips 4 days?"' },
-    { key: 'granular_permissions', focus: 'Giving specialty trades exact schedule visibility without exposing your sensitive company margins.' },
+  ai_forecasting: [
+    { key: 'domino_delay_warning', focus: 'Pain of a tiny upstream conduit delay silently pushing handover back 2 weeks—flagged early by AI Project Forecasting.' },
+    { key: 'rain_weather_impact', focus: 'Pain of open slab or exterior work meeting bad weather—caught with mitigation steps before pouring.' },
+    { key: 'burn_rate_mismatch', focus: 'Pain of spending 70% of budget while only 45% physically complete—surfaced early by Whole-Project feasibility forecasting.' },
+    { key: 'milestone_feasibility', focus: 'Pain of promising a client a Friday milestone blindly vs. testing Day/Week/Month forecast feasibility with real action steps.' },
   ],
-  industry_fact: [
-    { key: 'rework_margin_killer', focus: 'How avoidable site rework and miscommunication quietly chew through 5–15% of contract value.' },
-    { key: 'idle_crew_wait', focus: 'Why crews waiting on late decisions or upstream trades cost far more than materials ever do.' },
-    { key: 'unlogged_variations', focus: 'Why contractors rarely lose money on big estimates—they bleed out on unrecorded "small favors" and variations.' },
-    { key: 'late_reporting_lag', focus: 'Why discovering a budget overrun two weeks after it happens leaves zero room to recover it.' },
-    { key: 'schedule_domino', focus: 'How a single 2-day slip on concrete or MEP rough-in turns into a 3-week finish bottleneck.' },
-    { key: 'receipt_amnesia', focus: 'Why undocumented cash site expenses vanish from final client billing every single month.' },
+  ai_reports: [
+    { key: 'sunday_night_reporting', focus: 'Pain of spending 3 hours every Sunday night assembling Excel screenshots into a client update vs. 1-click PDF/Word reports.' },
+    { key: 'client_trust_gap', focus: 'Pain of anxious clients texting "what did my money buy this month?" answered with structured financial & milestone exports.' },
+    { key: 'selective_section_export', focus: 'Pain of 40-page bloated reports nobody reads vs. clean configurable sections (KPIs, variance, milestones, deliveries, AI risk notes).' },
+    { key: 'consultant_signoff_pack', focus: 'Pain of hunting five folders for valuations and logs before a consultant meeting vs. instant Word (.doc) and PDF export.' },
   ],
-  demo_cta: [
-    { key: 'founder_onboarding', focus: 'Request a fast 1-on-1 demo and let our team load your active project, budget, and trade sequence cleanly.' },
-    { key: 'walkthrough_clarity', focus: 'See how a live construction schedule, critical path, and daily site logs run on one screen in a 15-minute walkthrough.' },
-    { key: 'ditch_spreadsheets', focus: 'Stop babysitting broken job spreadsheets—book a guided demo or create your free workspace today.' },
-    { key: 'spot_the_overrun', focus: 'See firsthand how real-time planned vs. actual spend flags margin leaks before billing closes.' },
+  ai_chatbot: [
+    { key: 'which_tasks_overdue', focus: 'Pain of wasting 30 minutes checking spreadsheets just to find overdue tasks vs. asking "Which tasks are overdue on this project?" directly.' },
+    { key: 'material_budget_check_chat', focus: 'Pain of calling an accountant mid-site-walk vs. asking the project chatbot how much Material budget remains today.' },
+    { key: 'yesterday_site_check', focus: 'Pain of paging through logs to recall yesterday’s site deliveries vs. asking the project-aware AI assistant in plain English.' },
+    { key: 'feasibility_followup', focus: 'Pain of guessing schedule buffers on your feet during a client meeting vs. querying live project context on your phone.' },
   ],
-  how_it_works: [
-    { key: 'friday_5pm_calm', focus: 'Contrasting chaotic Friday afternoon crew chasing with checking one clean screen before heading home.' },
-    { key: '60_second_setup', focus: 'Creating a job, loading trade sequences, and seeing your critical path in under a minute.' },
-    { key: '30_second_field_log', focus: 'Crew logs work + photos on mobile in 30 seconds, turning raw site updates into morning executive clarity.' },
-    { key: 'dispute_to_receipt', focus: 'Turning a tense client cost dispute into a calm 5-second look at timestamped logs and variation records.' },
-    { key: 'morning_coffee_clarity', focus: 'Knowing which site needs attention before your truck even leaves the driveway.' },
+  budget_and_variations: [
+    { key: 'whatsapp_change_order_loss', focus: 'Pain of losing thousands on verbal "go ahead" client extras solved by a dedicated Variation / Change Orders register.' },
+    { key: 'silent_cash_bleed', focus: 'Pain of uncategorized petty cash and equipment rentals erasing margin solved by 5-category budget vs. actual alerts.' },
+    { key: 'contract_overrun_blindspot', focus: 'Pain of realizing expenditure passed contract value after money is already spent vs. automatic contract-sum overrun warnings.' },
+    { key: 'receipt_amnesia', focus: 'Pain of missing supplier receipts at closeout solved by logging every payment right alongside its category balance.' },
   ],
-  behind_the_build: [
-    { key: 'boots_vs_desks', focus: 'Traditional construction tools were built for air-conditioned accounting desks, not muddy 7 AM site mornings.' },
-    { key: 'why_we_refused_bloat', focus: 'Why we stripped away 40 enterprise menus so supervisors actually open the app every day.' },
-    { key: 'whatsapp_burial_ground', focus: 'Built because important job decisions should never be buried under memes and voice notes in group chats.' },
-    { key: 'respecting_trades', focus: 'Software only works on site when electricians, masons, and PMs find it faster than calling each other.' },
-    { key: 'single_screen_truth', focus: 'The obsession behind putting budget, schedule, and daily logs on one honest screen.' },
+  gantt_critical_path: [
+    { key: 'idle_downstream_crews', focus: 'Pain of electricians showing up to an unready site and billing anyway solved by 1-screen trade dependencies & critical path.' },
+    { key: 'blank_excel_gantt', focus: 'Pain of spending half a day building Gantt bars from scratch solved by ready trade templates and MS Project XML import.' },
+    { key: 'false_progress_illusion', focus: 'Pain of thinking a job is 70% done while critical work lags behind solved by automatic task-weighted progress rollup.' },
+    { key: 'late_structural_handover', focus: 'Pain of not knowing which single task moves the final handover date solved by instant Critical Path highlighting.' },
   ],
-  free_calculator: [
-    { key: 'slab_cement_check', focus: 'Checking exact concrete slab volume and 50kg cement bag counts in 10 seconds before wiring supplier funds.' },
-    { key: 'rebar_tonnage_audit', focus: 'Verifying Y12/Y16 steel bar weights before a supplier invoice quietly inflates your tonnage.' },
-    { key: 'cmu_block_waste', focus: 'Calculating exact block counts, mortar, and realistic waste margins before masonry starts.' },
-    { key: 'excavation_swell', focus: 'Checking cut volume + soil swell factor so tipper haulage trips do not blindside your earthwork budget.' },
-    { key: 'drywall_quick_takeoff', focus: 'Fast sheet, compound, and screw takeoffs on your phone right during a walkthrough.' },
-    { key: 'local_currency_costing', focus: 'Plugging your own local cement/sand unit prices into the free Quick Cost Estimator with zero login.' },
+  mobile_daily_logs: [
+    { key: 'memory_reconstruction', focus: 'Pain of reconstructing last week’s crew count and concrete pour notes from guesswork on Friday afternoon.' },
+    { key: 'weather_dispute_proof', focus: 'Pain of clients blaming crews for rain delays without timestamped daily logs and automatic weather snapshots.' },
+    { key: 'paper_binder_damage', focus: 'Pain of mud-stained or missing site logbooks replaced by permanent mobile daily field entries.' },
+    { key: 'missing_delivery_record', focus: 'Pain of arguing with a supplier over whether Tuesday’s cement batch landed on site vs. clean daily site log records.' },
   ],
-  fun_fact: [
-    { key: 'burj_chilled_concrete', focus: 'How engineers pumped ice-chilled concrete through the night to pour the Burj Khalifa without thermal cracking.' },
-    { key: 'eiffel_thermal_growth', focus: 'Why the Eiffel Tower literally grows up to 15 cm taller on blazing summer afternoons.' },
-    { key: 'empire_state_speed', focus: 'How crews erected the 102-story Empire State Building at over four floors per week during the 1930s.' },
-    { key: 'hoover_dam_cooling', focus: 'Why Hoover Dam had 580 miles of ice-water pipes embedded inside the pour—and would still be cooling today otherwise.' },
-    { key: 'taipei_tuned_damper', focus: 'The 660-metric-ton golden steel pendulum hanging inside Taipei 101 to tame typhoons and earthquakes.' },
-    { key: 'millau_viaduct_sky', focus: 'How engineers built a bridge taller than the Eiffel Tower across a misty French gorge.' },
+  document_vault: [
+    { key: 'wrong_drawing_revision', focus: 'Pain of a foreman building from outdated Revision A drawings because Revision C sat unshared in someone’s email.' },
+    { key: 'lost_permit_inspector', focus: 'Pain of scrambling when a building inspector asks for approvals or structural permits nowhere near the site.' },
+    { key: 'buried_supplier_receipt', focus: 'Pain of scrolling six months of chat photos for one steel invoice solved by searchable document categories.' },
+    { key: 'handover_folder_chaos', focus: 'Pain of assembling as-built drawings, contracts, and receipts at handover vs. one clean project vault from Day 1.' },
   ],
-  joke: [
-    { key: 'architect_vs_engineer', focus: 'Good-natured tension when the drawing looks gorgeous on screen until gravity joins the chat.' },
-    { key: 'friday_concrete_truck', focus: 'The universal heart-rate spike when a concrete mixer shows up at 4:45 PM on a Friday.' },
-    { key: 'client_tiny_change', focus: 'When a client says "it’s just one quick little wall change" after electrical rough-in passed inspection.' },
-    { key: 'missing_tape_measure', focus: 'The mysterious wormhole that steals every 10mm wrench, sharp pencil, and tape measure on site.' },
-    { key: 'monday_7am_weather', focus: 'Checking clear sunny forecasts only for a sudden downpour the exact minute slab troweling begins.' },
-    { key: 'coffee_and_drawings', focus: 'Deciphering revised Revision-G blueprints before the first cup of coffee kicks in.' },
+  granular_permissions: [
+    { key: 'exposing_company_margin', focus: 'Pain of wanting to share task schedules with subcontractors without letting them see your internal company profit or contract sum.' },
+    { key: 'accidental_schedule_edits', focus: 'Pain of a collaborator accidentally deleting a baseline schedule solved by separate View vs. Edit toggles per module.' },
+    { key: 'client_over_shoulder', focus: 'Pain of sending endless WhatsApp screenshots to owners vs. clean Client role access showing only approved progress and docs.' },
+    { key: 'contractor_team_turnover', focus: 'Pain of tightening project access cleanly across Super Admin, Manager, Supervisor, Consultant, Site Staff, and Client roles.' },
   ],
-  historical_fact: [
-    { key: 'roman_pozzolan_concrete', focus: 'Why 2,000-year-old Roman seawater concrete heals its own micro-cracks while modern steel-reinforced piers corrode.' },
-    { key: 'pantheon_unreinforced_dome', focus: 'How the Pantheon’s 43-meter unreinforced concrete dome still stands nearly two millennia later via graded aggregate.' },
-    { key: 'brooklyn_bridge_caissons', focus: 'The harrowing underwater compressed-air caissons that anchored the Brooklyn Bridge bedrock.' },
-    { key: 'edystone_lighthouse_cement', focus: 'How John Smeaton’s 1756 quest to stop a lighthouse washing into the sea birthed modern hydraulic cement.' },
-    { key: 'chrysler_hidden_spire', focus: 'How crews secretly assembled the Chrysler Building’s 185-foot steel spire inside the tower to beat a rival skyscraper.' },
-    { key: 'roman_aqueduct_grade', focus: 'How Pont du Gard drops just 17 meters across 50 kilometers of stone arches using gravity alone.' },
+  boardrooms_and_alerts: [
+    { key: 'group_chat_graveyard', focus: 'Pain of critical concrete pour decisions buried under casual chatter solved by topic-specific Project Boardrooms.' },
+    { key: 'nobody_saw_the_task', focus: 'Pain of "I didn’t know that task was mine" solved by direct assignee selection and automated task assignment notifications.' },
+    { key: 'consultant_alignment', focus: 'Pain of structural engineers, PMs, and foremen misaligned across private DMs vs. dedicated Boardrooms per team.' },
+    { key: 'client_scope_record', focus: 'Pain of verbal scope amnesia solved by permanent project boardroom threads kept inside the build record.' },
   ],
 }
 
 const PRODUCT_FACTS = `
-dakiyBuilds is a modern construction project management web app engineered specifically for contractors, builders, and trades.
+dakiyBuilds is a construction management web app built for general contractors, site engineers, project managers, and trades.
 
-Why we built it: To replace disjointed binders, lost WhatsApp change orders, and blind cost overruns with one unified, real-time screen.
+Core Rule for this post:
+1. Spotlight ONLY the ONE assigned feature below.
+2. Open with the specific site/management pain point that makes the reader feel "this happened to me last week", then show clearly how this single DakiyBuilds feature eliminates it.
+3. End EVERY post (all platforms) by inviting readers to check DakiyBuilds AND mentioning our 100% free online construction calculator suite (no signup required) at https://dakiybuilds.online.
 
-What it does: tracks budgets (by category: Labor, Material, Equipment, Subcontractor, Others) against actual expenditure; a Gantt chart schedule with milestones, critical path, and automatic progress rollup; daily site logs; document storage; project boardroom chat; team management with granular per-person permissions; and AI Insights - automatic morning executive project summaries, on-demand forecasts that assess feasibility and flag risks, and a chatbot for asking questions about a project's own data.
-
-Built for: construction business owners/admins, project managers, site supervisors, and trades (electricians, plumbers, HVAC, masons, roofers) - not just general contractors.
-
-Honest limitations, never contradict these: no payment/invoicing processing; not a full accounting system; AI summaries/forecasts can be wrong and depend on data quality entered into the project; single currency per project; call to action points to starting free or requesting a 1-on-1 demo at https://dakiybuilds.com (or free calculators at https://dakiybuilds.online).
-
-Never invent: specific customer names, specific user counts, specific revenue figures, or pricing, or a statistic/date/source you are not confident is real.
+Honest limits (never contradict):
+- No invoice/payment processing; single currency per project; AI outputs depend on logged project data.
+- Never invent specific customer names, customer counts, revenue stats, or unverified industry statistics.
 `.trim()
 
 export const socialPostResponseSchema = {
@@ -175,8 +154,9 @@ const STOPWORDS = new Set([
   'the', 'and', 'for', 'that', 'with', 'this', 'from', 'your', 'you', 'are', 'not',
   'but', 'have', 'was', 'were', 'can', 'will', 'what', 'when', 'where', 'why', 'how',
   'before', 'after', 'into', 'about', 'they', 'their', 'them', 'just', 'free', 'dakiybuilds',
-  'dakiycalculator', 'com', 'online', 'https', 'http', 'utm', 'source', 'medium', 'campaign',
-  'social', 'daily', 'post', 'construction', 'project', 'site', 'builders', 'contractors',
+  'dakiycalculator', 'calculator', 'calculators', 'com', 'online', 'https', 'http', 'utm',
+  'source', 'medium', 'campaign', 'social', 'daily', 'post', 'construction', 'project', 'site',
+  'builders', 'contractors',
 ])
 
 export function tokenizeNormalized(text = '') {
@@ -213,7 +193,7 @@ export function extractUniqueCycles(recentPosts = []) {
 
 // Pick the least-covered angle for a theme relative to recent unique cycles
 export function pickFreshAngle(theme, uniqueCycles = [], excludeKeys = []) {
-  const fullPool = THEME_ANGLES[theme] || THEME_ANGLES.problem
+  const fullPool = THEME_ANGLES[theme] || THEME_ANGLES.ai_daily_summary
   const filtered = fullPool.filter((a) => !excludeKeys.includes(a.key))
   const pool = filtered.length > 0 ? filtered : fullPool
   const recentCorpus = uniqueCycles
@@ -245,11 +225,11 @@ export function pickFreshAngle(theme, uniqueCycles = [], excludeKeys = []) {
 
 const HOOK_STYLES = [
   'Confession / raw truth ("Nobody wants to admit this on site, but...")',
-  'Stomach-drop mid-crisis scene ("Friday at 4:50 PM. Three trucks just showed up and...")',
+  'Mid-crisis scene ("Friday at 4:45 PM. Two trades just clashed because...")',
   'Blunt warning ("Read this before another change order dies in WhatsApp...")',
-  'Curiosity gap ("The tiny line item silently eating 14% of your build margin...")',
-  'Challenge / dare ("Pull up last month’s site receipts right now and check one thing...")',
-  'Insider contrast ("Notice how calm jobs never scream on Monday morning?")',
+  'Curiosity gap ("The tiny blind spot quietly eating construction margin...")',
+  'Quick test ("Pull up yesterday’s site updates right now and check one thing...")',
+  'Calm contrast ("Notice how calm project managers never play phone detective on Monday...")',
 ]
 
 export async function buildSocialPrompt(theme, recentPosts = [], options = {}) {
@@ -276,7 +256,7 @@ export async function buildSocialPrompt(theme, recentPosts = [], options = {}) {
   const recentText =
     recentSummaryLines.length > 0
       ? `RECENTLY PUBLISHED POSTS (LAST ${recentSummaryLines.length} UNIQUE CYCLES — STRICT ZERO-REPEAT MANDATE):
-NEVER repeat or paraphrase ANY headline, opening hook, scenario, joke, historical structure, stat, or phrasing from ANY item below:
+NEVER repeat or paraphrase ANY headline, opening hook, scenario, or phrasing from ANY item below:
 ${recentSummaryLines.join('\n')}`
       : 'No recent posts found.'
 
@@ -289,32 +269,29 @@ Write a 100% NEW angle, opening line, and headline from scratch.\n`
   const DEMO_URL = 'https://dakiybuilds.com'
   const LINKEDIN_DEMO_URL = `${DEMO_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
   const FACEBOOK_DEMO_URL = `${DEMO_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=daily_post`
-  const TWITTER_DEMO_URL = `${DEMO_URL}/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post`
 
   const CALC_URL = 'https://dakiybuilds.online'
   const LINKEDIN_CALC_URL = `${CALC_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
   const FACEBOOK_CALC_URL = `${CALC_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=daily_post`
   const TWITTER_CALC_URL = `${CALC_URL}/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post`
 
-  const isCalcTheme = theme === 'free_calculator'
+  const ctaInstruction = `MANDATORY ENDING FOR EVERY PLATFORM (Do NOT skip the free calculator at the end!):
+- LinkedIn: End with:
+"Start free or book a demo: ${LINKEDIN_DEMO_URL}
 
-  const ctaInstruction = isCalcTheme
-    ? `CALL TO ACTION (Calculator focus): Invite readers to check their numbers free with zero signup.
-- LinkedIn: End with "Try DakiyCalculator (100% free, zero signup): ${LINKEDIN_CALC_URL}"
-- Facebook: End with "🛠️ Try DakiyCalculator free on your phone (no signup): ${FACEBOOK_CALC_URL}"
-- Instagram: Direct to bio: "🛠️ Try DakiyCalculator free via link in our bio (zero signup)"
-- Twitter/X: Under 200 chars total, ending with: "${TWITTER_CALC_URL}"`
-    : `CALL TO ACTION (DakiyBuilds Platform & Demo Request focus): Invite builders to create a free workspace or request a personalized 1-on-1 demo via the form on our site.
-- LinkedIn: End with "Start free or request a 1-on-1 walkthrough: ${LINKEDIN_DEMO_URL}"
-- Facebook: End with "🛠️ Request a quick demo or start your first build free: ${FACEBOOK_DEMO_URL}"
-- Instagram: Direct to bio: "🛠️ Start free or request a quick 1-on-1 demo via link in our bio"
-- Twitter/X: Under 200 chars total, ending with: "${TWITTER_DEMO_URL}"`
+Need quick concrete, rebar, block, excavation, or cost checks right now? Use our 100% free construction calculator (no signup): ${LINKEDIN_CALC_URL}"
+- Facebook: End with:
+"Start your free trial or book a demo: ${FACEBOOK_DEMO_URL}
+🛠️ Need fast site estimates? Try our free construction calculator (no signup): ${FACEBOOK_CALC_URL}"
+- Instagram: End with:
+"Start free at dakiybuilds.com — and calculate concrete, rebar, blocks & job costs free on our calculator at dakiybuilds.online (link in bio, zero signup)."
+- Twitter/X: STRICT LIMIT under 235 chars INCLUDING the exact calculator link! Mention DakiyBuilds + this single feature pain point cleanly in 1-2 punchy lines and end with: "Try DakiyBuilds free + free construction calculator: ${TWITTER_CALC_URL}"`
 
   return `You are writing scroll-stopping, emotionally resonant social media content for DakiyBuilds.
-Voice & Tone: Grounded, sharp, candid, emotionally alive—write hooks that genuinely stir curiosity, urgency, tension, or "wait, I need to read this" click energy without turning dishonest or spammy. NO bland corporate intros ("In today's construction world...", "Are you struggling with...").
+Voice & Tone: Grounded, sharp, candid, emotionally alive—start with a relatable construction pain point that makes contractors and project managers stop scrolling, then introduce the ONE DakiyBuilds feature that fixes it, and close with DakiyBuilds + the free construction calculator. NO generic corporate fluff ("In today's fast-paced world...", "Are you struggling with...").
 
-Today's theme: ${theme} — ${THEME_BRIEFS[theme]}
-Mandatory Specific Scenario Angle: [${angle.key}] ${angle.focus}
+Today's SINGLE feature theme: ${theme} — ${THEME_BRIEFS[theme]}
+Mandatory Pain-Point Angle: [${angle.key}] ${angle.focus}
 Suggested Opening Energy: ${hookStyle}
 Uniqueness Seed: ${new Date().toISOString()} | ${Math.random().toString(36).slice(2, 8)}
 ${rejectionBlock}
@@ -322,13 +299,12 @@ ${PRODUCT_FACTS}
 
 ${recentText}
 
-Write ONE completely fresh post idea as JSON with these fields:
-- linkedinCaption: 75-145 words. Arresting, emotion-stirring opening hook, tight punchy story/insight, ends with the exact LinkedIn link and 3-4 hashtags.
-- facebookCaption: 45-85 words. High-relatability hook for contractors and site supervisors scrolling Facebook. Includes exact Facebook link and max 3 hashtags.
-- instagramCaption: 40-75 words. Short punchy lines, emotional pull, 1-2 natural emojis, link-in-bio CTA, max 4-5 hashtags.
-- twitterCaption: STRICT LIMIT under 200 chars INCLUDING the exact Twitter URL and 1-2 hashtags. Sharp, provocative 1-2 line punch.
-- imageHeadline: Bold scroll-stopping display headline under 7 words for the 1080x1080 card.
-- imageSubtext: Punchy supporting line under 12 words (or empty string).
-
-${ctaInstruction}`
+Write ONE completely fresh post idea focusing ONLY on this single feature + pain point as JSON:
+- linkedinCaption: 75-145 words. Emotionally resonant pain-point hook, clear explanation of how this ONE DakiyBuilds feature fixes it, ending with the exact LinkedIn CTA + free calculator mention and 3-4 hashtags.
+- facebookCaption: 45-90 words. High-relatability site pain point + single DakiyBuilds feature reveal, ending with the exact Facebook CTA + free calculator mention and max 3 hashtags.
+- instagramCaption: 40-80 words. Short punchy lines, pain point -> single feature -> free calculator bio CTA at the end, max 4-5 hashtags.
+- twitterCaption: STRICT LIMIT under 235 chars total INCLUDING the exact Twitter calculator URL and 1-2 short hashtags.
+- imageHeadline: Bold scroll-stopping pain-point or feature headline under 7 words for the 1080x1080 card.
+- imageSubtext: Punchy supporting line under 12 words highlighting the single feature.`
+    + `\n\n${ctaInstruction}`
 }

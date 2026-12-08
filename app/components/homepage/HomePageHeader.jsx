@@ -1,57 +1,74 @@
+'use client'
+
 import Logo from '../utils/Logo'
 import { track } from '@vercel/analytics'
 
+const navItems = [
+  { href: '#problem', label: 'The Problem' },
+  { href: '#ai-intelligence', label: 'AI Intelligence' },
+  { href: '#platform', label: 'Platform' },
+  { href: '#workflow', label: 'Workflow' },
+  { href: '#pricing', label: 'Pricing' },
+]
+
 function HomePageHeader() {
   return (
-    <header className="sticky top-0 z-50 flex w-full items-center justify-between border-b border-line/40 bg-canvas/95 px-4 py-3 backdrop-blur md:px-10">
-      <Logo tone="light" />
-
-      {/* Navigation Links */}
-      <nav className="hidden lg:flex items-center gap-8 font-Roboto text-xs font-medium text-steel">
-        <a href="#product-showcase" className="hover:text-chalk transition-colors">
-          Product Tour
-        </a>
-        <a href="#how-it-works" className="hover:text-chalk transition-colors">
-          How It Works
-        </a>
-        <a href="#comparison" className="hover:text-chalk transition-colors">
-          Why DakiyBuilds
-        </a>
-      </nav>
-
-      <div className="flex items-center gap-2 md:gap-3">
-        <a
-          href="#get-started"
-          onClick={() => track('header_request_demo_clicked')}
-          className="inline-flex items-center gap-1.5 rounded-lg border border-chalk/40 bg-chalk/10 px-3 py-2 font-Roboto text-xs font-semibold text-chalk transition-all hover:bg-chalk hover:text-ink md:px-3.5 md:py-2"
-        >
-          <span>Request Demo</span>
+    <header className="sticky top-0 z-50 w-full border-b border-slate-200/80 bg-white/95 backdrop-blur-md transition-colors duration-300">
+      <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-3.5 md:px-10">
+        <a href="#" aria-label="DakiyBuilds Home" className="shrink-0">
+          <Logo tone="dark" />
         </a>
 
-        <a
-          href="https://dakiybuilds.online"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-line/60 bg-panel/80 px-3 py-2 font-Roboto text-xs font-medium text-concrete transition-colors hover:border-chalk hover:text-chalk md:px-3.5 md:py-2"
-        >
-          <span>DakiyCalculator</span>
-          <span className="rounded bg-safety/20 text-safety px-1.5 py-0.5 text-[9px] font-bold uppercase">Free</span>
-        </a>
+        <nav className="hidden items-center gap-7 font-Roboto text-xs font-medium text-slate-600 lg:flex">
+          {navItems.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="transition-colors duration-200 hover:text-slate-950"
+            >
+              {item.label}
+            </a>
+          ))}
+          <a
+            href="https://dakiybuilds.online"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 font-medium text-slate-700 transition-colors duration-200 hover:text-[#0E5A87]"
+          >
+            <span>Calculators</span>
+            <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#0E5A87]">
+              Free
+            </span>
+          </a>
+        </nav>
 
-        <a
-          href="https://dakiybuilds.app/login"
-          className="rounded-lg border border-line/60 px-3.5 py-2 font-Roboto text-xs text-steel transition-colors hover:border-chalk hover:text-concrete md:px-4 md:py-2"
-        >
-          Log in
-        </a>
+        <div className="flex items-center gap-2 md:gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              track('demo_modal_opened', { location: 'header_cta' })
+              document.getElementById('request_demo_modal')?.showModal()
+            }}
+            className="hidden cursor-pointer items-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-Roboto text-xs font-semibold text-slate-700 transition-all duration-200 hover:border-[#0E5A87] hover:text-[#0E5A87] sm:inline-flex"
+          >
+            Book a Demo
+          </button>
 
-        <a
-          href="https://dakiybuilds.app/login?mode=signup"
-          onClick={() => track('header_start_free_clicked')}
-          className="rounded-lg bg-safety px-4 py-2 font-Roboto text-xs font-bold text-white shadow-sm shadow-safety/20 transition-all hover:bg-safety/90 md:px-5 md:py-2"
-        >
-          Start Free
-        </a>
+          <a
+            href="https://dakiybuilds.app/login"
+            className="rounded-lg px-3 py-2 font-Roboto text-xs font-medium text-slate-600 transition-colors duration-200 hover:bg-slate-100 hover:text-slate-900 md:px-3.5"
+          >
+            Log in
+          </a>
+
+          <a
+            href="https://dakiybuilds.app/login?mode=signup"
+            onClick={() => track('header_start_free_clicked')}
+            className="rounded-lg bg-[#C7510C] px-4 py-2 font-Roboto text-xs font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#a84309] md:px-5"
+          >
+            Start Free Trial
+          </a>
+        </div>
       </div>
     </header>
   )
