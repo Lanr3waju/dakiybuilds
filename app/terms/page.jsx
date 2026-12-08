@@ -133,7 +133,7 @@ export default function TermsOfServicePage() {
               <span className="text-safety font-Mono text-sm">06.</span> Subscriptions, Upgrades, &amp; Cancellation
             </h2>
             <p>
-              Pre-launch founder cohort members receive complimentary onboarding and free setup. When paid tier subscriptions are activated, charges will be billed on a recurring monthly or annual basis. You may cancel your subscription at any time without penalty. Upon cancellation, your project data remains accessible for export for 30 calendar days.
+              Subscription plans are billed on a recurring monthly or annual basis according to your selected plan. You may cancel your subscription at any time without penalty. Upon cancellation, your project data remains accessible for export for 30 calendar days.
             </p>
           </section>
 

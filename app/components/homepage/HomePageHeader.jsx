@@ -63,10 +63,10 @@ function HomePageHeader() {
 
           <a
             href="https://dakiybuilds.app/login?mode=signup"
-            onClick={() => track('header_start_free_clicked')}
+            onClick={() => track('header_get_started_clicked')}
             className="rounded-lg bg-[#C7510C] px-4 py-2 font-Roboto text-xs font-bold text-white shadow-sm transition-all duration-200 hover:bg-[#a84309] md:px-5"
           >
-            Start Free Trial
+            Get Started
           </a>
         </div>
       </div>

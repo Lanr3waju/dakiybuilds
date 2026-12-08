@@ -173,7 +173,7 @@ function HomePageLoginForm({ initialMode = 'login' }) {
         </h3>
         <p className="mt-1 font-Roboto text-xs text-steel">
           {createAccount
-            ? 'Store your project calculations, track local material prices, and manage schedules — 100% free.'
+            ? 'Store your project calculations, track local material prices, and manage schedules in one workspace.'
             : 'Sign in to access your saved calculations, project schedules, and daily site logs.'}
         </p>
       </div>
@@ -233,15 +233,15 @@ function HomePageLoginForm({ initialMode = 'login' }) {
             disabled={isLoading}
             className="mt-6 w-full cursor-pointer rounded-xl bg-safety py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-safety/20 transition-all hover:bg-safety/90 hover:shadow-safety/30 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isLoading ? 'Creating account…' : 'Create Free Account →'}
+            {isLoading ? 'Creating account…' : 'Create Account →'}
           </button>
         )}
 
         {createAccount && (
           <div className="mt-3 flex items-center justify-center gap-3 font-Roboto text-[11px] text-steel">
-            <span>✓ 100% Free</span>
+            <span>✓ Real-time budgets</span>
             <span>•</span>
-            <span>✓ No credit card</span>
+            <span>✓ Gantt schedules</span>
             <span>•</span>
             <span>✓ Instant dashboard</span>
           </div>

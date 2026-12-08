@@ -591,10 +591,10 @@ export default function ProductShowcaseSection() {
           <div className="flex flex-wrap items-center gap-3">
             <a
               href="https://dakiybuilds.app/login?mode=signup"
-              onClick={() => track('showcase_start_free_clicked')}
+              onClick={() => track('showcase_get_started_clicked')}
               className="flex items-center gap-2 rounded-xl bg-safety px-6 py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-md shadow-safety/20 transition-all hover:bg-safety/90"
             >
-              <span>Start Free Project</span>
+              <span>Get Started</span>
               <ArrowForwardRounded fontSize="small" />
             </a>
             <button

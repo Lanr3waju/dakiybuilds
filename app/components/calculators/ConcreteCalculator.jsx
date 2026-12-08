@@ -482,17 +482,17 @@ Generated on: https://dakiybuilds.online`
               </button>
             </div>
 
-            {/* Save Calculation Free CTA */}
+            {/* Save Calculation CTA */}
             <button
               type="button"
               onClick={handleSaveCalculation}
               className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-safety px-4 py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-safety/20 transition-all hover:bg-safety/90 hover:shadow-safety/30"
             >
               <BookmarkAddRounded fontSize="small" />
-              <span>Save Calculation Free →</span>
+              <span>Save Calculation →</span>
             </button>
             <p className="text-center font-Roboto text-[11px] text-steel">
-              Preserves this calculation &amp; tracks material prices in your free account.
+              Preserves this calculation &amp; tracks material prices in your DakiyBuilds account.
             </p>
 
             <div className="pt-1 text-center">

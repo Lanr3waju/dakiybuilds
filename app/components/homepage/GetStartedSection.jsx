@@ -4,7 +4,7 @@ import { ArrowForwardRounded, CalculateRounded, CheckCircleRounded } from '@mui/
 import { track } from '@vercel/analytics'
 
 const benefits = [
-  'Zero credit card required for setup',
+  'Guided workspace setup for your build',
   'Real-time budget burn & change order tracking',
   'Mobile field logs for site supervisors & crews',
   'AI daily briefings sent with your morning coffee',
@@ -47,7 +47,7 @@ function GetStartedSection() {
             onClick={() => track('get_started_signup_clicked')}
             className="flex items-center gap-2 rounded-xl bg-safety px-8 py-4 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-lg shadow-safety/20 transition-all hover:bg-safety/90 hover:shadow-safety/30"
           >
-            <span>Start Free Project</span>
+            <span>Get Started</span>
             <ArrowForwardRounded fontSize="small" />
           </a>
 

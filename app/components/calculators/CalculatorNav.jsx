@@ -51,10 +51,10 @@ export default function CalculatorNav({ unitSystem, setUnitSystem, onTrackCta })
         {/* dakiyBuilds Platform CTA */}
         <a
           href="https://dakiybuilds.app/login?mode=signup&from=calc_nav"
-          onClick={() => onTrackCta?.('nav_start_free')}
+          onClick={() => onTrackCta?.('nav_get_started')}
           className="flex cursor-pointer items-center gap-1.5 rounded-lg bg-chalk/15 border border-chalk/40 px-3.5 py-1.5 font-Roboto text-xs font-bold uppercase tracking-wider text-chalk transition-all hover:bg-chalk hover:text-ink md:px-5 md:py-2"
         >
-          <span>Start Free Project</span>
+          <span>Get Started</span>
           <LaunchRounded style={{ fontSize: 14 }} />
         </a>
       </div>

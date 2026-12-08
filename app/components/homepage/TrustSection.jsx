@@ -83,7 +83,7 @@ export default function TrustSection() {
                   Managing an active project this quarter?
                 </p>
                 <p className="mt-1 font-Roboto text-sm text-slate-600">
-                  Join our Founder Onboarding Cohort: we will personally help load your active project schedule and budgets so you can evaluate it against real site work.
+                  Book a guided walkthrough: we will review your active project schedule, budget structure, and team roles together so you can evaluate DakiyBuilds on real work.
                 </p>
               </div>
             </div>

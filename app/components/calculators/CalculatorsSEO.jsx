@@ -223,7 +223,7 @@ export default function CalculatorsSEO({ onTrackCta }) {
               onClick={() => onTrackCta?.('bottom_banner_signup')}
               className="cursor-pointer rounded-lg bg-safety px-6 py-3 font-Roboto text-xs font-bold uppercase tracking-widest text-white transition-all hover:brightness-110 shadow-lg"
             >
-              Start Free Project →
+              Get Started →
             </a>
             <a
               href="https://dakiybuilds.com/#get-started"

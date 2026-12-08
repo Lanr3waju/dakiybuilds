@@ -25,7 +25,7 @@ export default function FormHeader({ createAccount, setCreateAccount, setFormDat
             : 'text-steel hover:text-concrete'
         }`}
       >
-        Create Free Account
+        Create Account
       </button>
       <button
         type="button"

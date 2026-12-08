@@ -363,31 +363,31 @@ function HeroSection() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center gap-3">
-            <a
-              href="https://dakiybuilds.app/login?mode=signup"
-              onClick={() => track('hero_start_trial_clicked')}
-              className="inline-flex items-center gap-2 rounded-xl bg-[#C7510C] px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#a84309] hover:shadow-md"
-            >
-              <span>Start your free trial</span>
-              <ArrowForwardRounded fontSize="small" />
-            </a>
-
             <button
               type="button"
               onClick={() => {
                 track('demo_modal_opened', { location: 'hero_cta' })
                 document.getElementById('request_demo_modal')?.showModal()
               }}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-[#0E5A87]/40 bg-white px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-wider text-[#0E5A87] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0E5A87] hover:bg-blue-50/50"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-xl bg-[#C7510C] px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#a84309] hover:shadow-md"
             >
               <span>Book a demo</span>
+              <ArrowForwardRounded fontSize="small" />
             </button>
+
+            <a
+              href="https://dakiybuilds.app/login?mode=signup"
+              onClick={() => track('hero_get_started_clicked')}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#0E5A87]/40 bg-white px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-wider text-[#0E5A87] transition-all duration-300 hover:-translate-y-0.5 hover:border-[#0E5A87] hover:bg-blue-50/50"
+            >
+              <span>Get Started</span>
+            </a>
           </div>
 
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 font-Roboto text-xs text-slate-500">
-            <span>Free trial workspace</span>
+            <span>Guided 1-on-1 onboarding</span>
             <span className="text-slate-300">•</span>
-            <span>No credit card required</span>
+            <span>Role-based permissions &amp; full data export</span>
             <span className="text-slate-300">•</span>
             <a
               href="https://dakiybuilds.online"

@@ -277,15 +277,15 @@ Write a 100% NEW angle, opening line, and headline from scratch.\n`
 
   const ctaInstruction = `MANDATORY ENDING FOR EVERY PLATFORM (Do NOT skip the free calculator at the end!):
 - LinkedIn: End with:
-"Start free or book a demo: ${LINKEDIN_DEMO_URL}
+"Book a walkthrough or get started: ${LINKEDIN_DEMO_URL}
 
 Need quick concrete, rebar, block, excavation, or cost checks right now? Use our 100% free construction calculator (no signup): ${LINKEDIN_CALC_URL}"
 - Facebook: End with:
-"Start your free trial or book a demo: ${FACEBOOK_DEMO_URL}
+"Book a demo or get started: ${FACEBOOK_DEMO_URL}
 🛠️ Need fast site estimates? Try our free construction calculator (no signup): ${FACEBOOK_CALC_URL}"
 - Instagram: End with:
-"Start free at dakiybuilds.com — and calculate concrete, rebar, blocks & job costs free on our calculator at dakiybuilds.online (link in bio, zero signup)."
-- Twitter/X: STRICT LIMIT under 235 chars INCLUDING the exact calculator link! Mention DakiyBuilds + this single feature pain point cleanly in 1-2 punchy lines and end with: "Try DakiyBuilds free + free construction calculator: ${TWITTER_CALC_URL}"`
+"Book a walkthrough at dakiybuilds.com — and calculate concrete, rebar, blocks & job costs free on our calculator at dakiybuilds.online (link in bio, zero signup)."
+- Twitter/X: STRICT LIMIT under 235 chars INCLUDING the exact calculator link! Mention DakiyBuilds + this single feature pain point cleanly in 1-2 punchy lines and end with: "See DakiyBuilds (dakiybuilds.com) + free construction calculator: ${TWITTER_CALC_URL}"`
 
   return `You are writing scroll-stopping, emotionally resonant social media content for DakiyBuilds.
 Voice & Tone: Grounded, sharp, candid, emotionally alive—start with a relatable construction pain point that makes contractors and project managers stop scrolling, then introduce the ONE DakiyBuilds feature that fixes it, and close with DakiyBuilds + the free construction calculator. NO generic corporate fluff ("In today's fast-paced world...", "Are you struggling with...").

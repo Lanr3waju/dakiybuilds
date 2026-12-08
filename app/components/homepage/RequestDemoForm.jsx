@@ -139,7 +139,7 @@ function RequestDemoForm() {
         </button>
 
         <p className="mt-3 text-center font-Roboto text-[11px] text-slate-500">
-          Free onboarding session · Direct product walkthrough · No obligation
+          Direct 1-on-1 walkthrough · Live workspace demo · Scoped to your builds
         </p>
       </form>
     </div>

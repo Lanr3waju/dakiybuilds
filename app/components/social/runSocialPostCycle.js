@@ -377,7 +377,7 @@ function evaluateSimilarity(content, uniqueCycles) {
 function fitTwitterCaption(caption, targetUrl) {
   const calcSuffix = `Free construction calculator: ${targetUrl || 'https://dakiybuilds.online'}`.trim()
   if (!caption) {
-    return `Stop managing builds across scattered chats and spreadsheets. Try DakiyBuilds free.\n\n${calcSuffix}`
+    return `Stop managing builds across scattered chats and spreadsheets. Book a DakiyBuilds walkthrough.\n\n${calcSuffix}`
   }
   if (caption.length <= 280) {
     return caption

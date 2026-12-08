@@ -10,33 +10,33 @@ import ScrollRevealComponent from './ScrollRevealComponent'
 
 const plans = [
   {
-    name: 'Starter Workspace',
-    audience: 'For individual builders, site engineers & first projects',
-    priceLabel: '$0',
-    priceSub: 'Free self-serve trial account · No credit card needed',
+    name: 'Project Workspace',
+    audience: 'For individual builders, site engineers & single-site teams',
+    tierBadge: 'Single Build',
+    subtitle: 'Tailored onboarding per active project',
     highlighted: false,
-    ctaLabel: 'Start your free trial',
+    ctaLabel: 'Get Started',
     ctaHref: 'https://dakiybuilds.app/login?mode=signup',
     ctaType: 'link',
     features: [
-      'Project setup with currency, dates & contract value',
-      'Category budgets & receipt-backed expenditure tracking',
+      'Full project setup with currency, dates & contract sum tracking',
+      'Category budgets & receipt-backed expenditure ledger',
       'Daily site logs with automatic weather snapshots',
-      'Trade schedule & Critical Path Gantt view',
-      'Searchable Document Vault for drawings & receipts',
-      'Full free access to DakiyCalculator material estimators',
+      'Trade schedule, Critical Path Gantt & MS Project XML import',
+      'Searchable Document Vault for drawings, contracts & receipts',
+      'Role-based access controls across project collaborators',
     ],
   },
   {
-    name: 'Founder Cohort Team Rollout',
+    name: 'Contractor & Firm Rollout',
     audience: 'For contracting firms, multi-site managers & consultants',
-    priceLabel: 'Complimentary Setup',
-    priceSub: 'Free onboarding for pre-launch founder cohort members',
+    tierBadge: 'Multi-Site & Teams',
+    subtitle: 'Custom firm pricing based on project scope & team size',
     highlighted: true,
     ctaLabel: 'Book a 1-on-1 demo',
     ctaType: 'demo',
     features: [
-      '1-on-1 founder walkthrough loading your active build',
+      'Guided 1-on-1 onboarding loading your active builds & budgets',
       'AI Project Intelligence: Daily Summaries, Forecasting & Reports',
       'Project-Aware Chatbot grounded in your live job data',
       'Dedicated Team Boardrooms & automated task assignment alerts',
@@ -56,13 +56,13 @@ export default function PricingAndConversionSection() {
         <ScrollRevealComponent>
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-blue-200 bg-blue-50/80 px-3.5 py-1 font-Roboto text-xs font-semibold uppercase tracking-wider text-[#0E5A87]">
-              Pricing &amp; Getting Started
+              Plans &amp; Getting Started
             </span>
             <h2 className="mt-4 font-Jakarta text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl lg:text-4xl">
-              Clear who it is built for, what you pay today, and everything included.
+              Clear who it is built for, how subscriptions work, and everything included.
             </h2>
             <p className="mt-3 font-Roboto text-base leading-relaxed text-slate-600">
-              Start running your own project workspace free with no credit card required—or book a guided setup where our team loads your first live job and trains your supervisors.
+              Pricing scales with active projects and team coordination needs. Book a walkthrough for a tailored quote or create your account to begin setting up your workspace.
             </p>
           </div>
         </ScrollRevealComponent>
@@ -82,23 +82,24 @@ export default function PricingAndConversionSection() {
                     <h3 className="font-Jakarta text-xl font-bold text-slate-900">
                       {plan.name}
                     </h3>
-                    {plan.highlighted && (
-                      <span className="rounded-full bg-[#0E5A87] px-3 py-1 font-Roboto text-[10px] font-bold uppercase tracking-wider text-white">
-                        Recommended For Teams
-                      </span>
-                    )}
+                    <span
+                      className={`rounded-full px-3 py-1 font-Roboto text-[10px] font-bold uppercase tracking-wider ${
+                        plan.highlighted
+                          ? 'bg-[#0E5A87] text-white'
+                          : 'border border-slate-200 bg-slate-50 text-slate-600'
+                      }`}
+                    >
+                      {plan.tierBadge}
+                    </span>
                   </div>
 
                   <p className="mt-1.5 font-Roboto text-sm text-slate-600">
                     {plan.audience}
                   </p>
 
-                  <div className="mt-6 border-y border-slate-200 py-5">
-                    <p className="font-Jakarta text-3xl font-extrabold text-slate-900">
-                      {plan.priceLabel}
-                    </p>
-                    <p className="mt-1 font-Roboto text-xs font-medium text-slate-500">
-                      {plan.priceSub}
+                  <div className="mt-6 border-y border-slate-200 py-4">
+                    <p className="font-Jakarta text-lg font-bold text-slate-900">
+                      {plan.subtitle}
                     </p>
                   </div>
 
@@ -140,7 +141,7 @@ export default function PricingAndConversionSection() {
                   ) : (
                     <a
                       href={plan.ctaHref}
-                      onClick={() => track('pricing_start_trial_clicked')}
+                      onClick={() => track('pricing_get_started_clicked')}
                       className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#C7510C] px-6 py-3.5 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-sm transition-all duration-300 hover:bg-[#a84309]"
                     >
                       <span>{plan.ctaLabel}</span>
@@ -153,11 +154,11 @@ export default function PricingAndConversionSection() {
           ))}
         </div>
 
-        {/* Transparent subscription policy & free calculator bar */}
+        {/* Subscription terms & companion calculator bar */}
         <ScrollRevealComponent delay={120}>
           <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:flex-row sm:items-center">
             <p className="font-Roboto text-xs leading-relaxed text-slate-600 sm:text-sm">
-              <strong className="text-slate-900">Transparent policy:</strong> Pre-launch founder cohort members receive complimentary setup. When paid commercial plans roll out, teams get advance notice, cancel-anytime terms, and full 30-day data export.
+              <strong className="text-slate-900">Flexible subscription terms:</strong> Billed monthly or annually with cancel-anytime terms, zero lock-in, and full 30-day data export if you ever leave.
             </p>
             <a
               href="https://dakiybuilds.online"
@@ -166,7 +167,7 @@ export default function PricingAndConversionSection() {
               className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-Roboto text-xs font-bold text-slate-800 transition-colors hover:border-[#0E5A87] hover:text-[#0E5A87]"
             >
               <CalculateRounded style={{ fontSize: 16 }} className="text-[#C7510C]" />
-              <span>Use Free Calculators ($0)</span>
+              <span>Open Free Calculators</span>
             </a>
           </div>
         </ScrollRevealComponent>

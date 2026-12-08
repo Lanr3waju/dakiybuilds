@@ -80,7 +80,7 @@ const comparisonRows = [
       status: 'negative',
     },
     dakiy: {
-      text: 'Free founder setup + transparent, scalable pricing',
+      text: 'Guided onboarding + transparent, scalable pricing',
       status: 'positive',
     },
   },
@@ -190,7 +190,7 @@ export default function ComparisonSection() {
             onClick={() => track('comparison_signup_clicked')}
             className="flex items-center gap-1.5 font-bold uppercase text-safety hover:underline"
           >
-            <span>Start your first project free</span>
+            <span>Get started on DakiyBuilds</span>
             <ArrowForwardRounded fontSize="inherit" />
           </a>
         </div>
