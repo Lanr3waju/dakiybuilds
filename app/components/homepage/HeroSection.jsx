@@ -3,7 +3,6 @@
 import { useState } from 'react'
 import {
   ArrowForwardRounded,
-  CalculateRounded,
   AutoAwesome,
   AccountBalanceWalletSharp,
   CalendarMonthSharp,
@@ -395,8 +394,7 @@ function HeroSection() {
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 font-medium text-[#0E5A87] hover:underline"
             >
-              <CalculateRounded style={{ fontSize: 14 }} className="text-[#C7510C]" />
-              Free construction calculators
+              DakiyX Global Marketplace →
             </a>
           </div>
         </div>

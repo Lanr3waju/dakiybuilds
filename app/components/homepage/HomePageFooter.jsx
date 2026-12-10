@@ -69,7 +69,7 @@ const HomePageFooter = () => (
               rel="noopener noreferrer"
               className="w-fit font-semibold text-[#C7510C] hover:underline"
             >
-              Free Calculators →
+              DakiyX Marketplace →
             </a>
             <a
               href="https://dakiybuilds.app/login"

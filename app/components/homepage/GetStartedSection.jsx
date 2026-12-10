@@ -1,6 +1,6 @@
 'use client'
 
-import { ArrowForwardRounded, CalculateRounded, CheckCircleRounded } from '@mui/icons-material'
+import { ArrowForwardRounded, CheckCircleRounded } from '@mui/icons-material'
 import { track } from '@vercel/analytics'
 
 const benefits = [
@@ -69,8 +69,8 @@ function GetStartedSection() {
             rel="noopener noreferrer"
             className="flex items-center gap-2 rounded-xl border border-line bg-panel/80 px-6 py-4 font-Roboto text-xs font-medium tracking-wide text-concrete transition-all hover:border-chalk hover:text-chalk"
           >
-            <CalculateRounded fontSize="small" className="text-safety" />
-            <span>Try Free Calculators</span>
+            <span>Explore DakiyX Marketplace</span>
+            <ArrowForwardRounded fontSize="small" className="text-safety" />
           </a>
         </div>
 

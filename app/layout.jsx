@@ -31,6 +31,17 @@ export default function RootLayout({ children }) {
   }, [])
   let title = removeForwardSlash(pathname)
 
+  const isMarketplaceRoute =
+    Boolean(pathname?.startsWith('/dakiyx')) ||
+    Boolean(pathname?.startsWith('/projects')) ||
+    Boolean(pathname?.startsWith('/professionals')) ||
+    pathname === '/post-project' ||
+    pathname === '/how-it-works' ||
+    Boolean(pathname?.startsWith('/client')) ||
+    Boolean(pathname?.startsWith('/professional')) ||
+    Boolean(pathname?.startsWith('/admin')) ||
+    pathname === '/forgot-password'
+
   const isPublicWhiteRoute =
     pathname === '/' ||
     pathname === '/login' ||
@@ -40,7 +51,8 @@ export default function RootLayout({ children }) {
     pathname === '/analytics' ||
     Boolean(pathname?.startsWith('/analytics')) ||
     Boolean(pathname?.startsWith('/auth')) ||
-    Boolean(pathname?.startsWith('/calculators'))
+    Boolean(pathname?.startsWith('/calculators')) ||
+    isMarketplaceRoute
 
   const isNoHeaderRoute =
     isPublicWhiteRoute ||
@@ -59,29 +71,29 @@ export default function RootLayout({ children }) {
   } else if (pathname === '/terms') {
     title = 'Terms of Service | DakiyBuilds'
   } else if (pathname === '/analytics' || pathname === '/calculators/analytics') {
-    title = 'Usage Telemetry | DakiyCalculator'
+    title = 'Retired Service | DakiyX'
   } else if (pathname === '/calculators') {
-    title = 'DakiyCalculator — Free Construction & Contractor Calculators'
+    title = 'DakiyCalculator Retired — Replaced by DakiyX'
+  } else if (isMarketplaceRoute) {
+    title = 'DakiyX — Global Construction Services Marketplace'
   }
 
   const effectiveTheme = isPublicWhiteRoute ? 'dakiy' : theme
   const bodyClass = isPublicWhiteRoute ? 'bg-white text-slate-900' : 'bg-base-100'
 
-  const isCalc = pathname.startsWith('/calculators') || pathname === '/analytics'
-
   return (
     <html data-theme={effectiveTheme} id="app" lang="en" className={`${bodyClass} ${fontVariables}`}>
       <head>
         <title>{title}</title>
-        <meta name="application-name" content={isCalc ? 'DakiyCalculator' : 'DakiyBuilds'} />
-        <meta name="apple-mobile-web-app-title" content={isCalc ? 'DakiyCalculator' : 'DakiyBuilds'} />
-        <meta property="og:site_name" content={isCalc ? 'DakiyCalculator' : 'DakiyBuilds'} />
-        <link rel="icon" type="image/svg+xml" href={isCalc ? '/dakiycalculator-icon.svg' : '/favicon.svg'} />
-        <link rel="icon" type="image/png" sizes="48x48" href={isCalc ? '/dakiycalculator-48x48.png' : '/favicon-48x48.png'} />
-        <link rel="icon" type="image/png" sizes="32x32" href={isCalc ? '/dakiycalculator-48x48.png' : '/favicon-32x32.png'} />
-        <link rel="icon" type="image/png" sizes="192x192" href={isCalc ? '/dakiycalculator-192x192.png' : '/android-chrome-192x192.png'} />
-        <link rel="apple-touch-icon" sizes="180x180" href={isCalc ? '/dakiycalculator-apple-touch-icon.png' : '/apple-touch-icon.png'} />
-        <link rel="manifest" href={isCalc ? '/dakiycalculator.webmanifest' : '/site.webmanifest'} />
+        <meta name="application-name" content={isMarketplaceRoute ? 'DakiyX' : 'DakiyBuilds'} />
+        <meta name="apple-mobile-web-app-title" content={isMarketplaceRoute ? 'DakiyX' : 'DakiyBuilds'} />
+        <meta property="og:site_name" content={isMarketplaceRoute ? 'DakiyX' : 'DakiyBuilds'} />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+        <link rel="icon" type="image/png" sizes="192x192" href="/android-chrome-192x192.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+        <link rel="manifest" href="/site.webmanifest" />
         <meta name="theme-color" content="#FF6B00" />
         <meta name="google-site-verification" content="bbtqEfiTeo-LGg_EzJ5UE-jPXO65wZh074_bkgVXZ0A" />
       </head>

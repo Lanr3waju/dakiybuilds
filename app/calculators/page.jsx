@@ -1,58 +1,49 @@
-import CalculatorsHub from '../components/calculators/CalculatorsHub'
+import Link from 'next/link'
+import { DakiyXLogo } from '@/components/dakiyx/ui/DakiyXLogo'
 
 export const metadata = {
-  title: 'DakiyCalculator — Free Construction & Contractor Calculators',
+  title: 'DakiyCalculator Retired — Replaced by DakiyX',
   description:
-    'DakiyCalculator is a free, instant online construction calculator suite for contractors, engineers, and quantity surveyors. Calculate concrete slab volume, rebar steel weight, bricks & CMU blocks, mortar, drywall sheets, excavation earthwork, and project labor budgets with 0 sign-up.',
-  applicationName: 'DakiyCalculator',
-  keywords: [
-    'DakiyCalculator',
-    'Dakiy Calculator',
-    'construction calculator',
-    'free concrete calculator',
-    'concrete slab volume calculator',
-    'rebar weight calculator',
-    'brick and block estimator',
-    'drywall calculator',
-    'excavation calculator',
-    'contractor estimating tools',
-    'construction cost calculator',
-    'dakiybuilds online',
-  ],
-  openGraph: {
-    title: 'DakiyCalculator — Free Construction & Contractor Calculators',
-    description:
-      'Instant, precision estimation suite for concrete, masonry, rebar, drywall, earthwork and contractor budgets. 100% free with dual Metric & Imperial support.',
-    url: 'https://dakiybuilds.online',
-    siteName: 'DakiyCalculator',
-    type: 'website',
-    images: [
-      {
-        url: 'https://dakiybuilds.online/dakiycalculator-512x512.png',
-        width: 512,
-        height: 512,
-        alt: 'DakiyCalculator Logo',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary',
-    title: 'DakiyCalculator — Free Construction & Contractor Calculators',
-    description:
-      'Precision estimation suite for concrete, rebar, masonry, drywall, earthworks & project costs. Instant export with 0 sign-up.',
-  },
-  icons: {
-    icon: [
-      { url: '/dakiycalculator-icon.svg', type: 'image/svg+xml' },
-      { url: '/dakiycalculator-48x48.png', sizes: '48x48', type: 'image/png' },
-      { url: '/dakiycalculator-192x192.png', sizes: '192x192', type: 'image/png' },
-    ],
-    apple: [
-      { url: '/dakiycalculator-apple-touch-icon.png', sizes: '180x180', type: 'image/png' },
-    ],
-  },
+    'DakiyCalculator has been retired and replaced by DakiyX, our global construction services marketplace.',
+  robots: { index: false, follow: true },
 }
 
-export default function CalculatorsPage() {
-  return <CalculatorsHub />
+export default function RetiredCalculatorPage() {
+  return (
+    <div className="min-h-screen bg-white px-4 py-16 text-slate-900 flex flex-col items-center justify-center">
+      <div className="max-w-xl text-center">
+        <DakiyXLogo href="/" showSubtitle size="lg" />
+        <span className="mt-6 inline-block rounded-full border border-amber-200 bg-amber-50 px-3 py-1 font-Roboto text-xs font-bold uppercase tracking-wider text-amber-800">
+          Product Notice
+        </span>
+        <h1 className="mt-4 font-Jakarta text-2xl font-extrabold text-slate-900 sm:text-3xl">
+          DakiyCalculator has been retired.
+        </h1>
+        <p className="mt-3 font-Roboto text-sm leading-relaxed text-slate-600 sm:text-base">
+          This domain now hosts <strong>DakiyX</strong>—a global construction services marketplace where clients publish real building projects and verified construction professionals submit competitive proposals.
+        </p>
+
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link
+            href="/post-project"
+            className="rounded-xl bg-[#C7510C] px-6 py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-white shadow-sm hover:bg-[#a84309]"
+          >
+            Post a Construction Project
+          </Link>
+          <Link
+            href="/projects"
+            className="rounded-xl border border-[#0E5A87]/40 bg-white px-5 py-3 font-Roboto text-xs font-bold uppercase tracking-wider text-[#0E5A87] hover:bg-blue-50"
+          >
+            Explore Open Projects
+          </Link>
+          <Link
+            href="/professionals"
+            className="rounded-xl border border-slate-300 bg-white px-5 py-3 font-Roboto text-xs font-semibold text-slate-700 hover:bg-slate-50"
+          >
+            Find Professionals
+          </Link>
+        </div>
+      </div>
+    </div>
+  )
 }

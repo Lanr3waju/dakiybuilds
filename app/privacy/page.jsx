@@ -82,7 +82,7 @@ export default function PrivacyPolicyPage() {
               <li><strong>Account Credentials:</strong> Full name, professional email address, company or trading entity name, phone number, and password hashes (managed securely via Supabase Auth).</li>
               <li><strong>Project Data:</strong> Project titles, contract sums, site locations, Gantt schedules, task milestones, daily field logs, crew headcounts, weather telemetry, and uploaded site photographs.</li>
               <li><strong>Financial Ledgers:</strong> Budget line items, disbursement records, vendor invoices, and change order variations you submit into your project registers.</li>
-              <li><strong>Usage Telemetry:</strong> Anonymized performance telemetry (via Vercel Analytics) to monitor server uptime, page speed, and calculator usage.</li>
+              <li><strong>Usage Telemetry:</strong> Anonymized performance telemetry (via Vercel Analytics) to monitor server uptime, page speed, and marketplace reliability.</li>
             </ul>
           </section>
 

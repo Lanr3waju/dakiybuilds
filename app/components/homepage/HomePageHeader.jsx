@@ -35,7 +35,7 @@ function HomePageHeader() {
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1.5 font-medium text-slate-700 transition-colors duration-200 hover:text-[#0E5A87]"
           >
-            <span>Calculators</span>
+            <span>DakiyX Marketplace</span>
             <span className="rounded bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#0E5A87]">
               Free
             </span>

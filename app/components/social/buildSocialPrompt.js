@@ -2,8 +2,8 @@
 // Deliberately no 'use server' here because it exports plain objects/constants.
 
 // Every cycle spotlights ONE specific DakiyBuilds feature framed through
-// a real construction pain point it solves, ending with a callout to the
-// free construction calculator at https://dakiybuilds.online.
+// a real construction pain point it solves, ending with a callout to
+// DakiyX (our global construction marketplace) at https://dakiybuilds.online.
 export const THEMES = [
   'ai_daily_summary',
   'ai_forecasting',
@@ -123,7 +123,7 @@ dakiyBuilds is a construction management web app built for general contractors, 
 Core Rule for this post:
 1. Spotlight ONLY the ONE assigned feature below.
 2. Open with the specific site/management pain point that makes the reader feel "this happened to me last week", then show clearly how this single DakiyBuilds feature eliminates it.
-3. End EVERY post (all platforms) by inviting readers to check DakiyBuilds AND mentioning our 100% free online construction calculator suite (no signup required) at https://dakiybuilds.online.
+3. End EVERY post (all platforms) by inviting readers to check DakiyBuilds AND directing them to DakiyX (https://dakiybuilds.online) — our global construction services marketplace to post building projects or discover construction professionals for free.
 
 Honest limits (never contradict):
 - No invoice/payment processing; single currency per project; AI outputs depend on logged project data.
@@ -154,7 +154,7 @@ const STOPWORDS = new Set([
   'the', 'and', 'for', 'that', 'with', 'this', 'from', 'your', 'you', 'are', 'not',
   'but', 'have', 'was', 'were', 'can', 'will', 'what', 'when', 'where', 'why', 'how',
   'before', 'after', 'into', 'about', 'they', 'their', 'them', 'just', 'free', 'dakiybuilds',
-  'dakiycalculator', 'calculator', 'calculators', 'com', 'online', 'https', 'http', 'utm',
+  'dakiyx', 'marketplace', 'professionals', 'com', 'online', 'https', 'http', 'utm',
   'source', 'medium', 'campaign', 'social', 'daily', 'post', 'construction', 'project', 'site',
   'builders', 'contractors',
 ])
@@ -270,25 +270,25 @@ Write a 100% NEW angle, opening line, and headline from scratch.\n`
   const LINKEDIN_DEMO_URL = `${DEMO_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
   const FACEBOOK_DEMO_URL = `${DEMO_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=daily_post`
 
-  const CALC_URL = 'https://dakiybuilds.online'
-  const LINKEDIN_CALC_URL = `${CALC_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
-  const FACEBOOK_CALC_URL = `${CALC_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=daily_post`
-  const TWITTER_CALC_URL = `${CALC_URL}/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post`
+  const MARKETPLACE_URL = 'https://dakiybuilds.online'
+  const LINKEDIN_MARKETPLACE_URL = `${MARKETPLACE_URL}/?utm_source=linkedin&utm_medium=social&utm_campaign=daily_post`
+  const FACEBOOK_MARKETPLACE_URL = `${MARKETPLACE_URL}/?utm_source=facebook&utm_medium=social&utm_campaign=daily_post`
+  const TWITTER_MARKETPLACE_URL = `${MARKETPLACE_URL}/?utm_source=twitter&utm_medium=social&utm_campaign=daily_post`
 
-  const ctaInstruction = `MANDATORY ENDING FOR EVERY PLATFORM (Do NOT skip the free calculator at the end!):
+  const ctaInstruction = `MANDATORY ENDING FOR EVERY PLATFORM (Do NOT skip the DakiyX Marketplace callout at the end!):
 - LinkedIn: End with:
-"Book a walkthrough or get started: ${LINKEDIN_DEMO_URL}
+"Book a DakiyBuilds walkthrough: ${LINKEDIN_DEMO_URL}
 
-Need quick concrete, rebar, block, excavation, or cost checks right now? Use our 100% free construction calculator (no signup): ${LINKEDIN_CALC_URL}"
+Hiring vetted builders, engineers & trades—or bidding on active builds worldwide? Join DakiyX (our free global construction marketplace): ${LINKEDIN_MARKETPLACE_URL}"
 - Facebook: End with:
-"Book a demo or get started: ${FACEBOOK_DEMO_URL}
-🛠️ Need fast site estimates? Try our free construction calculator (no signup): ${FACEBOOK_CALC_URL}"
+"Book a DakiyBuilds demo: ${FACEBOOK_DEMO_URL}
+🏗️ Looking to hire construction professionals or win building projects? Post free on DakiyX: ${FACEBOOK_MARKETPLACE_URL}"
 - Instagram: End with:
-"Book a walkthrough at dakiybuilds.com — and calculate concrete, rebar, blocks & job costs free on our calculator at dakiybuilds.online (link in bio, zero signup)."
-- Twitter/X: STRICT LIMIT under 235 chars INCLUDING the exact calculator link! Mention DakiyBuilds + this single feature pain point cleanly in 1-2 punchy lines and end with: "See DakiyBuilds (dakiybuilds.com) + free construction calculator: ${TWITTER_CALC_URL}"`
+"Book a walkthrough at dakiybuilds.com — and find construction pros or win building projects free on DakiyX at dakiybuilds.online (link in bio)."
+- Twitter/X: STRICT LIMIT under 235 chars INCLUDING the exact DakiyX link! Mention DakiyBuilds + this single feature pain point cleanly in 1-2 punchy lines and end with: "Hire pros or bid builds on DakiyX: ${TWITTER_MARKETPLACE_URL}"`
 
   return `You are writing scroll-stopping, emotionally resonant social media content for DakiyBuilds.
-Voice & Tone: Grounded, sharp, candid, emotionally alive—start with a relatable construction pain point that makes contractors and project managers stop scrolling, then introduce the ONE DakiyBuilds feature that fixes it, and close with DakiyBuilds + the free construction calculator. NO generic corporate fluff ("In today's fast-paced world...", "Are you struggling with...").
+Voice & Tone: Grounded, sharp, candid, emotionally alive—start with a relatable construction pain point that makes contractors and project managers stop scrolling, then introduce the ONE DakiyBuilds feature that fixes it, and close with DakiyBuilds + DakiyX (https://dakiybuilds.online). NO generic corporate fluff ("In today's fast-paced world...", "Are you struggling with...").
 
 Today's SINGLE feature theme: ${theme} — ${THEME_BRIEFS[theme]}
 Mandatory Pain-Point Angle: [${angle.key}] ${angle.focus}
@@ -300,10 +300,10 @@ ${PRODUCT_FACTS}
 ${recentText}
 
 Write ONE completely fresh post idea focusing ONLY on this single feature + pain point as JSON:
-- linkedinCaption: 75-145 words. Emotionally resonant pain-point hook, clear explanation of how this ONE DakiyBuilds feature fixes it, ending with the exact LinkedIn CTA + free calculator mention and 3-4 hashtags.
-- facebookCaption: 45-90 words. High-relatability site pain point + single DakiyBuilds feature reveal, ending with the exact Facebook CTA + free calculator mention and max 3 hashtags.
-- instagramCaption: 40-80 words. Short punchy lines, pain point -> single feature -> free calculator bio CTA at the end, max 4-5 hashtags.
-- twitterCaption: STRICT LIMIT under 235 chars total INCLUDING the exact Twitter calculator URL and 1-2 short hashtags.
+- linkedinCaption: 75-145 words. Emotionally resonant pain-point hook, clear explanation of how this ONE DakiyBuilds feature fixes it, ending with the exact LinkedIn CTA + DakiyX Marketplace link and 3-4 hashtags.
+- facebookCaption: 45-90 words. High-relatability site pain point + single DakiyBuilds feature reveal, ending with the exact Facebook CTA + DakiyX Marketplace link and max 3 hashtags.
+- instagramCaption: 40-80 words. Short punchy lines, pain point -> single feature -> DakiyX bio CTA at the end, max 4-5 hashtags.
+- twitterCaption: STRICT LIMIT under 235 chars total INCLUDING the exact Twitter DakiyX URL and 1-2 short hashtags.
 - imageHeadline: Bold scroll-stopping pain-point or feature headline under 7 words for the 1080x1080 card.
 - imageSubtext: Punchy supporting line under 12 words highlighting the single feature.`
     + `\n\n${ctaInstruction}`

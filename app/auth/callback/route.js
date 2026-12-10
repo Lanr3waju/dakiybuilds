@@ -4,6 +4,8 @@ import { NextResponse } from 'next/server'
 export async function GET(request) {
   const requestUrl = new URL(request.url)
   const code = requestUrl.searchParams.get('code')
+  const rawNext = requestUrl.searchParams.get('next') || ''
+  const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : ''
 
   if (code) {
     try {
@@ -15,5 +17,14 @@ export async function GET(request) {
     }
   }
 
-  return NextResponse.redirect(`${requestUrl.origin}/create-profile`)
+  const host = (requestUrl.host || '').toLowerCase()
+  const isOnline = host.includes('dakiybuilds.online') || host.includes('dakibuilds.online')
+
+  if (safeNext) {
+    return NextResponse.redirect(`${requestUrl.origin}${safeNext}`)
+  }
+
+  return NextResponse.redirect(
+    `${requestUrl.origin}${isOnline ? '/professional' : '/create-profile'}`
+  )
 }

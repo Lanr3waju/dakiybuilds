@@ -1,4 +1,5 @@
 'use client'
+import Link from 'next/link'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import InputField from './InputField'
@@ -210,14 +211,24 @@ function HomePageLoginForm({ initialMode = 'login' }) {
           />
         )}
 
-        <label className="mt-2 flex cursor-pointer items-center gap-2 font-Roboto text-xs uppercase tracking-widest text-steel">
-          <input
-            onClick={togglePasswordVisibility}
-            type="checkbox"
-            className="h-4 w-4 accent-chalk"
-          />
-          Show password
-        </label>
+        <div className="mt-2 flex items-center justify-between">
+          <label className="flex cursor-pointer items-center gap-2 font-Roboto text-xs uppercase tracking-widest text-steel">
+            <input
+              onClick={togglePasswordVisibility}
+              type="checkbox"
+              className="h-4 w-4 accent-chalk"
+            />
+            Show password
+          </label>
+          {!createAccount && (
+            <Link
+              href="/forgot-password"
+              className="font-Roboto text-xs font-semibold text-chalk hover:underline"
+            >
+              Forgot password?
+            </Link>
+          )}
+        </div>
 
         {!createAccount ? (
           <button

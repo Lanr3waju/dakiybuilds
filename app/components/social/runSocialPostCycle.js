@@ -92,7 +92,7 @@ function renderBlueprintCard(headline, subtext) {
             display: 'flex',
           },
         },
-        'Free Calculators: dakiybuilds.online'
+        'DakiyX Marketplace: dakiybuilds.online'
       )
     ),
     { width: 1080, height: 1080 }
@@ -143,7 +143,7 @@ function renderBoldCard(headline, subtext) {
       createElement(
         'div',
         { style: { fontSize: 22, letterSpacing: 3, textTransform: 'uppercase', color: PALETTE.ink, marginTop: 56, display: 'flex' } },
-        'dakiyBuilds · Free Calculator: dakiybuilds.online'
+        'dakiyBuilds · DakiyX Marketplace: dakiybuilds.online'
       )
     ),
     { width: 1080, height: 1080 }
@@ -196,7 +196,7 @@ function renderQuoteCard(headline, subtext) {
       createElement(
         'div',
         { style: { marginTop: 56, fontSize: 22, letterSpacing: 2, textTransform: 'uppercase', color: PALETTE.steel, display: 'flex' } },
-        'dakiyBuilds · Free Calculator: dakiybuilds.online'
+        'dakiyBuilds · DakiyX Marketplace: dakiybuilds.online'
       )
     ),
     { width: 1080, height: 1080 }
@@ -261,7 +261,7 @@ function renderStatCard(headline, subtext) {
       createElement(
         'div',
         { style: { marginTop: 60, fontSize: 22, letterSpacing: 2, textTransform: 'uppercase', color: PALETTE.safety, display: 'flex' } },
-        'dakiyBuilds · Free Calculator: dakiybuilds.online'
+        'dakiyBuilds · DakiyX Marketplace: dakiybuilds.online'
       )
     ),
     { width: 1080, height: 1080 }
@@ -375,9 +375,9 @@ function evaluateSimilarity(content, uniqueCycles) {
 }
 
 function fitTwitterCaption(caption, targetUrl) {
-  const calcSuffix = `Free construction calculator: ${targetUrl || 'https://dakiybuilds.online'}`.trim()
+  const mpSuffix = `Hire pros or bid builds on DakiyX: ${targetUrl || 'https://dakiybuilds.online'}`.trim()
   if (!caption) {
-    return `Stop managing builds across scattered chats and spreadsheets. Book a DakiyBuilds walkthrough.\n\n${calcSuffix}`
+    return `Stop managing builds across scattered chats and spreadsheets. Book a DakiyBuilds walkthrough.\n\n${mpSuffix}`
   }
   if (caption.length <= 280) {
     return caption
@@ -387,8 +387,8 @@ function fitTwitterCaption(caption, targetUrl) {
     const maxTextLen = Math.max(40, 275 - targetUrl.length)
     return `${textBefore.slice(0, maxTextLen).trim()}...\n${targetUrl}`
   }
-  const maxBodyLen = Math.max(40, 274 - calcSuffix.length)
-  return `${caption.slice(0, maxBodyLen).trim()}...\n${calcSuffix}`
+  const maxBodyLen = Math.max(40, 274 - mpSuffix.length)
+  return `${caption.slice(0, maxBodyLen).trim()}...\n${mpSuffix}`
 }
 
 // supabaseClient must be a service-role client (writes across social_posts and public storage bucket).

@@ -1,8 +1,6 @@
 import { updateSession } from './app/components/utils/supabase/middleware'
 import { NextResponse } from 'next/server'
 
-// Copy cookies safely from sessionRes onto a redirect/rewrite response
-// without passing `name`/`value` inside the `options` object.
 function copySessionCookies(fromRes, toRes) {
   if (!fromRes?.cookies) return
   try {
@@ -13,7 +11,7 @@ function copySessionCookies(fromRes, toRes) {
           toRes.cookies.set(name, value, options)
         }
       } catch {
-        // Never fail a navigation because of a single cookie attribute
+        // Ignore single cookie attribute failures
       }
     })
   } catch {
@@ -28,10 +26,9 @@ export async function middleware(req) {
 
     const isCom = host.includes('dakiybuilds.com')
     const isApp = host.includes('dakiybuilds.app')
-    const isOnline = host.includes('dakiybuilds.online')
+    const isOnline =
+      host.includes('dakiybuilds.online') || host.includes('dakibuilds.online')
 
-    // Routes that handle their own auth/session state (or don't use user cookies)
-    // should skip the remote getUser() round-trip in Edge Middleware.
     const skipSessionRefresh =
       pathname.startsWith('/auth/') ||
       pathname.startsWith('/api/')
@@ -53,19 +50,16 @@ export async function middleware(req) {
       return rewriteRes
     }
 
-    // 1. DOMAIN: dakiybuilds.online (Free Contractor Calculators & Telemetry)
+    // 1. DOMAIN: dakiybuilds.online (DakiyX Global Construction Marketplace)
     if (isOnline) {
-      if (pathname === '/') {
-        return createRewrite('/calculators')
-      }
-      if (pathname === '/analytics') {
-        return createRewrite('/calculators/analytics')
-      }
+      if (pathname === '/') return createRewrite('/dakiyx')
+      if (pathname === '/login') return createRewrite('/dakiyx/login')
+      if (pathname === '/signup') return createRewrite('/dakiyx/signup')
+      if (pathname === '/privacy') return createRewrite('/dakiyx/privacy')
+      if (pathname === '/terms') return createRewrite('/dakiyx/terms')
 
-      const isAppRoute =
-        pathname === '/login' ||
-        pathname === '/signup' ||
-        pathname.startsWith('/auth') ||
+      // DakiyBuilds PM workspace routes still bounce to dakiybuilds.app
+      const isPmAppRoute =
         pathname.startsWith('/dakiyboard') ||
         pathname.startsWith('/all-jobs') ||
         pathname.startsWith('/add-job') ||
@@ -76,12 +70,12 @@ export async function middleware(req) {
         pathname.startsWith('/account-settings') ||
         pathname.startsWith('/create-profile')
 
-      if (isAppRoute) {
+      if (isPmAppRoute) {
         return createRedirect(`https://dakiybuilds.app${pathname}${search}`)
       }
     }
 
-    // 2. DOMAIN: dakiybuilds.com (Marketing website only)
+    // 2. DOMAIN: dakiybuilds.com (DakiyBuilds Marketing website)
     if (isCom) {
       const isAppRoute =
         pathname === '/login' ||
@@ -102,7 +96,7 @@ export async function middleware(req) {
       }
     }
 
-    // 3. DOMAIN: dakiybuilds.app (Web application only)
+    // 3. DOMAIN: dakiybuilds.app (DakiyBuilds PM application)
     if (isApp) {
       if (pathname === '/') {
         const hasAuthCookie = req.cookies
@@ -119,7 +113,6 @@ export async function middleware(req) {
   }
 }
 
-// Scoping the middleware to actual page navigations (excluding static assets, images, etc.)
 export const config = {
   matcher: [
     '/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)',

@@ -120,10 +120,10 @@ export default function TermsOfServicePage() {
           {/* Section 5 */}
           <section className="space-y-3">
             <h2 className="font-Jakarta text-xl font-bold uppercase text-concrete flex items-center gap-2">
-              <span className="text-safety font-Mono text-sm">05.</span> Free Construction Tools &amp; Calculators
+              <span className="text-safety font-Mono text-sm">05.</span> DakiyX Global Construction Marketplace
             </h2>
             <p>
-              Tools hosted on dakiybuilds.online are made available to the global construction community free of charge. Calculations (concrete volume, rebar tonnage, block counts, mortar batches) are based on standard industry material constants and are intended as preliminary planning estimates. Contractors should always account for site wastage, uneven excavation depths, and specific supplier tolerances.
+              DakiyX (hosted on dakiybuilds.online) connects project owners and construction professionals globally. DakiyX does not process project payments or guarantee work performed between parties; credential verification reflects review of submitted documents only, and contact information is released solely upon explicit project award confirmation.
             </p>
           </section>
 

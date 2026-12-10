@@ -2,7 +2,6 @@
 
 import {
   ArrowForwardRounded,
-  CalculateRounded,
   CheckCircleRounded,
 } from '@mui/icons-material'
 import { track } from '@vercel/analytics'
@@ -154,7 +153,7 @@ export default function PricingAndConversionSection() {
           ))}
         </div>
 
-        {/* Subscription terms & companion calculator bar */}
+        {/* Subscription terms & DakiyX marketplace bar */}
         <ScrollRevealComponent delay={120}>
           <div className="mt-8 flex flex-col items-start justify-between gap-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-5 sm:flex-row sm:items-center">
             <p className="font-Roboto text-xs leading-relaxed text-slate-600 sm:text-sm">
@@ -166,8 +165,8 @@ export default function PricingAndConversionSection() {
               rel="noopener noreferrer"
               className="inline-flex shrink-0 items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 font-Roboto text-xs font-bold text-slate-800 transition-colors hover:border-[#0E5A87] hover:text-[#0E5A87]"
             >
-              <CalculateRounded style={{ fontSize: 16 }} className="text-[#C7510C]" />
-              <span>Open Free Calculators</span>
+              <span>Explore DakiyX Marketplace</span>
+              <ArrowForwardRounded style={{ fontSize: 16 }} className="text-[#C7510C]" />
             </a>
           </div>
         </ScrollRevealComponent>

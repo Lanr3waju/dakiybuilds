@@ -87,10 +87,27 @@ function SetPasswordForm() {
       return
     }
 
-    // Invited users (identified by the metadata the invite email set)
-    // still need to finish their profile. Anyone else setting a
-    // password this way (e.g. a future "forgot password" flow) just
-    // goes straight to their dashboard.
+    const isOnline =
+      typeof window !== 'undefined' &&
+      (window.location.host.includes('dakiybuilds.online') ||
+        window.location.host.includes('dakibuilds.online') ||
+        window.location.host.includes('localhost'))
+
+    if (isOnline) {
+      const meRes = await fetch('/api/dakiyx/auth/me').catch(() => null)
+      const me = meRes ? await meRes.json().catch(() => ({})) : {}
+      if (me?.adminRole) {
+        router.push('/admin')
+      } else if (me?.account?.account_type === 'client') {
+        router.push('/client')
+      } else if (me?.account?.account_type === 'professional') {
+        router.push('/professional')
+      } else {
+        router.push('/login')
+      }
+      return
+    }
+
     const isInvitedUser = !!data.user?.user_metadata?.invited_project_id
     router.push(isInvitedUser ? '/create-profile' : '/dakiyboard')
   }
