@@ -9,10 +9,10 @@ export function CalculatorLogoMark({ className = 'h-8 w-8' }) {
       aria-label="DakiyCalculator mark"
     >
       {/* Precision surveyor corner brackets */}
-      <path d="M6 14V6h8" fill="none" stroke="#4FC3E0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M42 14V6H34" fill="none" stroke="#4FC3E0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M6 34v8h8" fill="none" stroke="#4FC3E0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M42 34v8H34" fill="none" stroke="#4FC3E0" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 14V6h8" fill="none" stroke="#0E5A87" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M42 14V6H34" fill="none" stroke="#0E5A87" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M6 34v8h8" fill="none" stroke="#0E5A87" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M42 34v8H34" fill="none" stroke="#0E5A87" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
 
       {/* Arithmetic math operator grid */}
       {/* Top Left: + */}

@@ -11,7 +11,7 @@ import {
 
 export default function CalculatorNav({ unitSystem, setUnitSystem, onTrackCta }) {
   return (
-    <header className="sticky top-0 z-50 flex w-full flex-wrap items-center justify-between border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur md:px-10">
+    <header className="sticky top-0 z-50 flex w-full flex-wrap items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-md md:px-10">
       <div className="flex items-center gap-3">
         <Link href="/" className="flex items-center gap-2" title="DakiyCalculator Home">
           <CalculatorLogo />

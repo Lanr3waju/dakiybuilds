@@ -204,9 +204,9 @@ export default function CalculatorsHub() {
   }
 
   return (
-    <div className="min-h-screen bg-canvas text-concrete">
-      {/* Background blueprint grid styling */}
-      <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(#262626_1px,transparent_1px)] [background-size:20px_20px]" />
+    <div className="min-h-screen bg-white text-slate-900">
+      {/* Subtle architectural dot grid styling */}
+      <div className="pointer-events-none absolute inset-0 opacity-60 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px]" />
 
       <div className="relative z-10 flex flex-col min-h-screen">
         <CalculatorNav
@@ -327,7 +327,7 @@ export default function CalculatorsHub() {
         </main>
 
         {/* Footer */}
-        <footer className="mt-16 border-t border-line/60 bg-canvas px-4 py-8 text-center font-Roboto text-xs text-steel">
+        <footer className="mt-16 border-t border-slate-200 bg-slate-50 px-4 py-8 text-center font-Roboto text-xs text-slate-500">
           <div className="flex flex-wrap items-center justify-center gap-6">
             <a href="https://dakiybuilds.com/#get-started" className="hover:text-chalk font-bold">
               Request a Demo

@@ -96,10 +96,10 @@ function SetPasswordForm() {
   }
 
   return (
-    <div className="bg-blueprint-grid flex min-h-screen items-center justify-center bg-canvas p-4">
+    <div className="bg-blueprint-grid flex min-h-screen items-center justify-center bg-white p-4">
       <div className="w-full max-w-sm">
         <div className="flex justify-center">
-          <Logo tone="light" />
+          <Logo tone="dark" />
         </div>
 
         {status === 'checking' && (

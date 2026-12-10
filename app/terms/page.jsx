@@ -10,31 +10,31 @@ export const metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <div className="min-h-screen bg-canvas text-concrete font-Roboto">
+    <div className="min-h-screen bg-white text-slate-900 font-Roboto">
       {/* Top Navigation Bar */}
-      <header className="border-b border-line/40 bg-panel/70 px-6 py-4 backdrop-blur md:px-12">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 px-6 py-4 backdrop-blur-md md:px-12">
         <div className="mx-auto flex max-w-5xl items-center justify-between">
           <div className="flex items-center gap-4">
             <Link
               href="/"
-              className="flex items-center gap-1.5 rounded-lg border border-line/40 bg-canvas/60 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-steel hover:border-chalk hover:text-chalk transition-all"
+              className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600 hover:border-[#0E5A87] hover:text-[#0E5A87] transition-all"
             >
               <ArrowBackRounded fontSize="inherit" />
               <span>Back to Home</span>
             </Link>
-            <Logo tone="light" />
+            <Logo tone="dark" />
           </div>
 
           <div className="flex items-center gap-3">
             <a
               href="https://dakiybuilds.app/login"
-              className="rounded-lg border border-line/40 bg-panel px-3.5 py-1.5 text-xs font-semibold text-concrete hover:border-chalk hover:text-chalk transition-all"
+              className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 hover:border-[#0E5A87] hover:text-[#0E5A87] transition-all"
             >
               Log in
             </a>
             <a
               href="https://dakiybuilds.app/signup"
-              className="rounded-lg bg-safety px-3.5 py-1.5 text-xs font-bold text-white shadow hover:bg-safety/90 transition-all"
+              className="rounded-lg bg-safety px-3.5 py-1.5 text-xs font-bold text-white shadow-sm hover:bg-safety/90 transition-all"
             >
               Sign up
             </a>
@@ -88,8 +88,8 @@ export default function TermsOfServicePage() {
             <p>
               dakiyBuilds is an administrative, organizational, and collaboration tool designed for construction project management, field daily reporting, schedule visualization, budget tracking, and AI-assisted summary drafting.
             </p>
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-concrete space-y-1">
-              <strong className="text-amber-400 uppercase tracking-wider">Professional Engineering Notice:</strong>
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-slate-700 space-y-1">
+              <strong className="text-amber-700 uppercase tracking-wider">Professional Engineering Notice:</strong>
               <p>
                 dakiyBuilds provides administrative tools and estimators. It does not provide professional structural, architectural, MEP, or civil engineering sign-offs. All building decisions, load-bearing calculations, and safety certifications must be reviewed and stamped by duly licensed professional engineers and architects in accordance with local municipal building codes.
               </p>
@@ -165,12 +165,12 @@ export default function TermsOfServicePage() {
       </main>
 
       {/* Footer */}
-      <footer className="border-t border-line/40 bg-canvas py-8 text-center text-xs text-steel">
+      <footer className="border-t border-slate-200 bg-slate-50 py-8 text-center text-xs text-slate-500">
         <p>© {new Date().getFullYear()} dakiyBuilds Technologies. All rights reserved.</p>
-        <div className="mt-2 flex justify-center gap-4 text-steel">
-          <Link href="/privacy" className="hover:text-chalk">Privacy Policy</Link>
+        <div className="mt-2 flex justify-center gap-4 text-slate-600">
+          <Link href="/privacy" className="hover:text-[#0E5A87]">Privacy Policy</Link>
           <span>·</span>
-          <Link href="/" className="hover:text-chalk">Home</Link>
+          <Link href="/" className="hover:text-[#0E5A87]">Home</Link>
         </div>
       </footer>
     </div>

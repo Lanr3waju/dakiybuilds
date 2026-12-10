@@ -58,26 +58,26 @@ export default function CalculatorAnalyticsPage() {
   }
 
   const channelColors = {
-    'Search Engines': 'border-sky-500/30 bg-sky-500/10 text-sky-400',
+    'Search Engines': 'border-sky-200 bg-sky-50 text-sky-700',
     'dakiyBuilds Ecosystem': 'border-safety/30 bg-safety/10 text-safety',
-    'Social Media': 'border-purple-500/30 bg-purple-500/10 text-purple-400',
-    'Direct Traffic': 'border-emerald-500/30 bg-emerald-500/10 text-emerald-400',
-    'Web Referrals': 'border-amber-500/30 bg-amber-500/10 text-amber-400',
+    'Social Media': 'border-purple-200 bg-purple-50 text-purple-700',
+    'Direct Traffic': 'border-emerald-200 bg-emerald-50 text-emerald-700',
+    'Web Referrals': 'border-amber-200 bg-amber-50 text-amber-700',
   }
 
   const totalCalcs = data?.totalCalculations || 0
   const maxCalcCount = Math.max(1, ...(Object.values(data?.byCalculator || {})))
 
   return (
-    <div className="min-h-screen bg-canvas text-concrete">
-      <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(#262626_1px,transparent_1px)] [background-size:20px_20px]" />
+    <div className="min-h-screen bg-white text-slate-900">
+      <div className="pointer-events-none absolute inset-0 opacity-60 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px]" />
 
       <div className="relative z-10 flex min-h-screen flex-col">
         {/* Navigation Bar */}
-        <header className="sticky top-0 z-50 flex w-full items-center justify-between border-b border-line bg-canvas/95 px-4 py-3 backdrop-blur md:px-10">
+        <header className="sticky top-0 z-50 flex w-full items-center justify-between border-b border-slate-200 bg-white/95 px-4 py-3 backdrop-blur-md md:px-10">
           <div className="flex items-center gap-3">
             <Link href="/" className="flex items-center gap-2">
-              <Logo tone="light" />
+              <Logo tone="dark" />
             </Link>
             <span className="hidden items-center gap-1.5 rounded-full border border-safety/30 bg-safety/10 px-2.5 py-0.5 font-Roboto text-[11px] font-semibold uppercase tracking-wider text-safety sm:flex">
               <BarChartRounded style={{ fontSize: 13 }} />
@@ -152,7 +152,7 @@ export default function CalculatorAnalyticsPage() {
                 <span className="font-Roboto text-xs font-semibold uppercase tracking-wider text-steel">
                   Spec Sheets Exported
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-500/10 text-sky-400">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-sky-700">
                   <FileDownloadRounded fontSize="small" />
                 </span>
               </div>
@@ -169,7 +169,7 @@ export default function CalculatorAnalyticsPage() {
                 <span className="font-Roboto text-xs font-semibold uppercase tracking-wider text-steel">
                   dakiyBuilds App Referrals
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-400">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                   <TrendingUpRounded fontSize="small" />
                 </span>
               </div>
@@ -186,7 +186,7 @@ export default function CalculatorAnalyticsPage() {
                 <span className="font-Roboto text-xs font-semibold uppercase tracking-wider text-steel">
                   Total Telemetry Events
                 </span>
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-400">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-700">
                   <SpeedRounded fontSize="small" />
                 </span>
               </div>
@@ -358,31 +358,31 @@ export default function CalculatorAnalyticsPage() {
               </div>
 
               <div className="relative rounded-xl border border-line bg-canvas p-5">
-                <span className="font-Roboto text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                <span className="font-Roboto text-[11px] font-bold uppercase tracking-wider text-sky-700">
                   Stage 3: Spec Exports
                 </span>
-                <div className="mt-2 font-Jakarta text-2xl font-black text-sky-400">
+                <div className="mt-2 font-Jakarta text-2xl font-black text-sky-700">
                   {data?.funnel?.exports || 0}
                 </div>
                 <p className="mt-1 font-Roboto text-xs text-steel">
                   PDF &amp; clipboard spec sheet downloads
                 </p>
-                <div className="mt-3 inline-block rounded bg-sky-500/10 px-2 py-0.5 font-Roboto text-[10px] font-bold text-sky-400 uppercase">
+                <div className="mt-3 inline-block rounded bg-sky-50 px-2 py-0.5 font-Roboto text-[10px] font-bold text-sky-700 uppercase">
                   {data?.funnel?.exportRate || 0}% High Intent
                 </div>
               </div>
 
               <div className="relative rounded-xl border border-line bg-canvas p-5">
-                <span className="font-Roboto text-[11px] font-bold uppercase tracking-wider text-emerald-400">
+                <span className="font-Roboto text-[11px] font-bold uppercase tracking-wider text-emerald-700">
                   Stage 4: Platform Conversions
                 </span>
-                <div className="mt-2 font-Jakarta text-2xl font-black text-emerald-400">
+                <div className="mt-2 font-Jakarta text-2xl font-black text-emerald-700">
                   {data?.funnel?.ctaClicks || 0}
                 </div>
                 <p className="mt-1 font-Roboto text-xs text-steel">
                   Jumped to dakiybuilds.app &amp; portal
                 </p>
-                <div className="mt-3 inline-block rounded bg-emerald-500/10 px-2 py-0.5 font-Roboto text-[10px] font-bold text-emerald-400 uppercase">
+                <div className="mt-3 inline-block rounded bg-emerald-50 px-2 py-0.5 font-Roboto text-[10px] font-bold text-emerald-700 uppercase">
                   {data?.funnel?.ctaRate || 0}% Conversion Rate
                 </div>
               </div>

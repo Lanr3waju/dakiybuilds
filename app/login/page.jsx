@@ -35,9 +35,9 @@ export default async function LoginPage({ searchParams }) {
   }
 
   return (
-    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-y-auto bg-canvas px-4 py-8 text-concrete sm:px-6">
-      {/* Background blueprint grid styling */}
-      <div className="pointer-events-none absolute inset-0 opacity-40 bg-[radial-gradient(#262626_1px,transparent_1px)] [background-size:20px_20px]" />
+    <div className="relative flex min-h-[100dvh] w-full flex-col items-center justify-center overflow-y-auto bg-white px-4 py-8 text-slate-900 sm:px-6">
+      {/* Background subtle blueprint grid styling */}
+      <div className="pointer-events-none absolute inset-0 opacity-60 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px]" />
 
       <div className="relative z-10 flex w-full max-w-md flex-col items-center justify-center">
         {/* Prominent Logo & Slogan Header */}
@@ -57,7 +57,7 @@ export default async function LoginPage({ searchParams }) {
                 <path
                   d="M6 16V6h10"
                   fill="none"
-                  stroke="#FFFFFF"
+                  stroke="#112B49"
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -65,7 +65,7 @@ export default async function LoginPage({ searchParams }) {
                 <path
                   d="M42 16V6H32"
                   fill="none"
-                  stroke="#FFFFFF"
+                  stroke="#112B49"
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -73,7 +73,7 @@ export default async function LoginPage({ searchParams }) {
                 <path
                   d="M6 32v10h10"
                   fill="none"
-                  stroke="#FFFFFF"
+                  stroke="#112B49"
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -81,7 +81,7 @@ export default async function LoginPage({ searchParams }) {
                 <path
                   d="M42 32v10H32"
                   fill="none"
-                  stroke="#FFFFFF"
+                  stroke="#112B49"
                   strokeWidth="3.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -99,7 +99,7 @@ export default async function LoginPage({ searchParams }) {
         </div>
 
         {/* Primary Auth Card with Single Unified Goal */}
-        <div className="w-full rounded-2xl border border-line bg-panel/95 p-6 shadow-2xl backdrop-blur-md sm:p-7">
+        <div className="w-full rounded-2xl border border-slate-200 bg-white p-6 shadow-xl sm:p-7">
           <HomePageLoginForm initialMode={mode} />
         </div>
 
